@@ -150,6 +150,25 @@ final class Station {
         }
     }
 
+    /** 승강장 양 끝에서 선로로 오르내리는 점검 계단. 없으면 선로에 떨어진 사람도 좀비도 갇힌다. */
+    private void trackSteps() {
+        for (int side : new int[] {-8, 8}) {
+            for (int end : new int[] {WEST, EAST}) {
+                int out = end == WEST ? 1 : -1;
+                for (int step = 0; step < 3; step++) {
+                    int x = end + out * step;
+                    int y = PLATFORM - 1 - step;
+                    c.fill(x, PLATFORM - 3, side, x, y, side, Mix.STATION_WALL);
+                    c.fill(x, y + 1, side, x, y + 3, side, "air");
+                    if (step > 0) {
+                        c.set(x, y, side, "stone_brick_stairs[facing=" + (out == 1 ? "west" : "east") + "]");
+                    }
+                }
+                c.fill(end, PLATFORM, side < 0 ? -7 : 7, end, PLATFORM + 2, side < 0 ? -7 : 7, "air");
+            }
+        }
+    }
+
     /** 철골 기둥 두 개와 천장보. */
     private void beam(int x) {
         for (int z = -HALF + 1; z < HALF; z++) {
@@ -195,14 +214,15 @@ final class Station {
         for (int x = x0 + 14; x <= 76; x++) {
             c.set(x, CONCOURSE - 1, 5, "yellow_concrete");
         }
-        // 개찰구. 가운데 둘은 부서져 열려 있다.
+        // 개찰구. 가운데 셋은 부서져 열려 있다.
         for (int z = -9; z <= 10; z++) {
             boolean lane = Math.floorMod(z, 3) == 0;
             if (!lane) {
                 c.set(74, CONCOURSE, z, Math.floorMod(z, 3) == 1 ? "smooth_quartz" : "light_gray_concrete");
                 c.set(74, CONCOURSE + 1, z, c.any("smooth_stone_slab", "polished_blackstone_slab", "air"));
-            } else if (z != 0 && z != 3) {
-                c.set(74, CONCOURSE, z, "iron_trapdoor[facing=east,open=true]");
+            } else if (Math.abs(z) > 3) {
+                // 열린 트랩도어를 쓰면 좀비가 지나갈 수 있는 칸으로 알고 계속 부딪힌다.
+                c.set(74, CONCOURSE, z, "iron_bars");
             }
         }
         // 승강장으로 내려가는 계단. 매표 층에서 여덟 단.
@@ -256,6 +276,9 @@ final class Station {
         c.set(60, CONCOURSE + 3, 3, "polished_deepslate");
         c.set(80, CONCOURSE + 3, -5, "waxed_copper_bulb[lit=false]");
         c.rubble(x0, -9, x1, 9, CONCOURSE, 10);
+        for (int z : new int[] {-3, 0, 3}) {
+            c.fill(73, CONCOURSE, z, 75, CONCOURSE + 1, z, "air");
+        }
     }
 
     /** 남쪽 보도의 지상 출입구. x 62에서 53으로 내려간다. */
@@ -280,7 +303,7 @@ final class Station {
             }
         }
         // 계단 아래 매표 층과 이어지는 자리
-        for (int x = 53; x <= 57; x++) {
+        for (int x = 53; x <= 56; x++) {
             for (int z = 7; z <= 10; z++) {
                 for (int y = CONCOURSE; y < CONCOURSE + 3; y++) {
                     c.set(x, y, z, "air");
@@ -422,5 +445,6 @@ final class Station {
             c.set(x, PLATFORM + 1, -4, x == 94 ? "red_terracotta" : "gray_stained_glass");
         }
         c.rubble(WEST, -6, EAST, 6, PLATFORM, 24);
+        trackSteps();
     }
 }

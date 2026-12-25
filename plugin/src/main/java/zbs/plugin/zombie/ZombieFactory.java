@@ -59,13 +59,23 @@ public final class ZombieFactory {
         set(mob, Attribute.ARMOR, 0);
         set(mob, Attribute.SCALE, def.scale());
         set(mob, Attribute.KNOCKBACK_RESISTANCE, def.knockbackResistance());
-        // 경로 탐색 최대 거리. 큰 총성이 들리는 범위에서도 길을 찾아야 한다.
-        set(mob, Attribute.FOLLOW_RANGE, 64);
+        searchWidely(mob, false);
 
         EntityEquipment equipment = mob.getEquipment();
         equipment.clear();
         equipment.setChestplate(cloth(Material.LEATHER_CHESTPLATE, def.chest()));
         equipment.setLeggings(cloth(Material.LEATHER_LEGGINGS, def.legs()));
+    }
+
+    /**
+     * 경로 탐색 최대 거리. 탐색 칸 수도 이 값에 비례하므로 넓을수록 비싸다.
+     * 지상에서 매표 층을 거쳐 승강장까지 가는 길은 직선거리보다 훨씬 넓게 찾아야 나온다.
+     */
+    static void searchWidely(Zombie mob, boolean wide) {
+        double range = wide ? 160 : 64;
+        if (mob.getAttribute(Attribute.FOLLOW_RANGE).getBaseValue() != range) {
+            set(mob, Attribute.FOLLOW_RANGE, range);
+        }
     }
 
     private static void set(Zombie mob, Attribute attribute, double value) {
