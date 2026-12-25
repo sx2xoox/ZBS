@@ -19,7 +19,7 @@ import zbs.plugin.ZbsPlugin;
 import zbs.plugin.config.ConfigException;
 import zbs.plugin.config.ZombieDef;
 import zbs.plugin.loot.LootService;
-import zbs.plugin.world.TestTown;
+import zbs.plugin.world.build.SampleMap;
 
 /** /zbs 관리 명령. */
 public final class ZbsCommand implements TabExecutor {
@@ -46,7 +46,7 @@ public final class ZbsCommand implements TabExecutor {
                     return true;
                 }
                 switch (action) {
-                    case "test" -> test(player);
+                    case "test" -> test(player, args);
                     case "give" -> give(player, args);
                     case "spawn" -> spawn(player, args);
                     case "noise" -> noise(player, args);
@@ -60,10 +60,10 @@ public final class ZbsCommand implements TabExecutor {
         return true;
     }
 
-    private void test(Player player) {
-        World world = TestTown.open(plugin.loot()::mark);
-        player.teleport(world.getSpawnLocation());
-        reply(player, "해안로 테스트 구역. 장비는 /zbs give 로 받음.");
+    private void test(Player player, String[] args) {
+        World world = SampleMap.open(plugin.loot()::mark);
+        player.teleport(SampleMap.spot(world, args.length > 1 ? args[1] : ""));
+        reply(player, "견본 구역. /zbs test coast, town, station 으로 이동. 장비는 /zbs give 로 받음.");
     }
 
     private void give(Player player, String[] args) {

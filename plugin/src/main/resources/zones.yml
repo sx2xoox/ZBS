@@ -1,20 +1,29 @@
 # 위에 적힌 구역이 먼저 적용된다. 어느 구역에도 속하지 않는 곳에는 좀비가 스폰하지 않는다.
 # zombies는 종류별 스폰 가중치.
 
-checkpoint:
-  name: 해안로 검문소
-  world: zbs_test
-  min: { x: 30, z: -22 }
-  max: { x: 62, z: 22 }
+police_box:
+  name: 구도심 파출소
+  world: zbs_sample
+  min: { x: 121, z: -28 }
+  max: { x: 141, z: -8 }
   tier: 2
   loot: tier2
   zombies: { walker: 60, runner: 30, screamer: 10 }
 
-coast_road:
-  name: 해안로 상가
-  world: zbs_test
-  min: { x: -70, z: -50 }
-  max: { x: 80, z: 50 }
+old_town:
+  name: 구도심
+  world: zbs_sample
+  min: { x: 47, z: -80 }
+  max: { x: 168, z: 60 }
+  tier: 1
+  loot: tier1
+  zombies: { walker: 72, runner: 20, screamer: 8 }
+
+south_coast:
+  name: 남부 해안
+  world: zbs_sample
+  min: { x: -126, z: -70 }
+  max: { x: 46, z: 30 }
   tier: 1
   loot: tier1
   zombies: { walker: 80, runner: 15, screamer: 5 }

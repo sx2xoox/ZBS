@@ -27,7 +27,8 @@
 ## 해보기
 
 1. 서버 콘솔에서 `op <이름>`
-2. 게임에서 `/zbs test` — 전용 월드 `zbs_test`에 테스트 거리를 짓고 이동한다. 기존 월드는 건드리지 않는다.
+2. 게임에서 `/zbs test [coast|town|station]` — 전용 월드 `zbs_sample`에 견본 구역(해안 도로, 도심 교차로, 구도심역)을 짓고 이동한다. 기존 월드는 건드리지 않는다.
+   이전 버전을 쓰던 서버는 `plugins/ZBS/zones.yml`을 지우고 다시 시작해야 새 구역의 전리품 등급이 적용된다.
 3. `/zbs give pistol`, `/zbs give ammo_9mm 60`
 
 | 조작 | 동작 |

@@ -26,7 +26,7 @@ import zbs.plugin.pack.PackServer;
 import zbs.plugin.weapon.WeaponListener;
 import zbs.plugin.weapon.WeaponService;
 import zbs.plugin.world.MovementNoise;
-import zbs.plugin.world.TestTown;
+import zbs.plugin.world.build.SampleMap;
 import zbs.plugin.world.WorldGuard;
 import zbs.plugin.zombie.ZombieDirector;
 import zbs.plugin.zombie.ZombieFactory;
@@ -78,7 +78,7 @@ public final class ZbsPlugin extends JavaPlugin implements Listener {
         listen(this, new WeaponListener(weapons, items), new ZombieListener(zombieFactory), loot, corpses, movement,
                 new WorldGuard(this::config));
         startPackServer();
-        TestTown.reopen(loot::mark);
+        SampleMap.reopen(loot::mark);
         ZbsCommand command = new ZbsCommand(this);
         getCommand("zbs").setExecutor(command);
         getCommand("zbs").setTabCompleter(command);
@@ -161,7 +161,7 @@ public final class ZbsPlugin extends JavaPlugin implements Listener {
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
         World world = event.getPlayer().getWorld();
-        if (world.getName().equals(TestTown.WORLD)) {
+        if (world.getName().equals(SampleMap.WORLD)) {
             event.setRespawnLocation(world.getSpawnLocation());
         }
     }
