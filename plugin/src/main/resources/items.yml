@@ -1,0 +1,14 @@
+# 총을 뺀 아이템. 총은 weapons.yml에 있다.
+# food가 있으면 먹을 수 있는 재질이어야 한다.
+# damage·attack-speed가 있으면 근접 무기로 만든다.
+
+ammo_9mm:    { name: 9mm 탄, material: COPPER_NUGGET, model: 'zbs:ammo_9mm', max-stack: 60 }
+ammo_12g:    { name: 12게이지 탄, material: COPPER_NUGGET, model: 'zbs:ammo_12g', max-stack: 24 }
+ammo_556:    { name: 5.56mm 탄, material: COPPER_NUGGET, model: 'zbs:ammo_556', max-stack: 60 }
+ammo_762:    { name: 7.62mm 탄, material: COPPER_NUGGET, model: 'zbs:ammo_762', max-stack: 30 }
+
+canned_tuna: { name: 참치 통조림, material: COOKED_COD, model: 'zbs:canned_tuna', max-stack: 4, food: { nutrition: 7, saturation: 6 } }
+crackers:    { name: 건빵, material: COOKIE, model: 'zbs:crackers', max-stack: 8, food: { nutrition: 3, saturation: 2 } }
+
+pipe:        { name: 쇠파이프, material: IRON_SHOVEL, model: 'zbs:pipe', max-stack: 1, damage: 6, attack-speed: 1.1 }
+kitchen_knife: { name: 식칼, material: IRON_SWORD, model: 'zbs:kitchen_knife', max-stack: 1, damage: 4, attack-speed: 2.2 }

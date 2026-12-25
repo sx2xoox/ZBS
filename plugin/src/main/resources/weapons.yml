@@ -1,0 +1,151 @@
+# 거리는 블록, 각도는 도, 시간은 틱(1/20초).
+#
+# fire-mode    SEMI 클릭당 한 발, AUTO 우클릭을 누르고 있으면 연사
+# reload.style MAGAZINE 탄창 교체, SINGLE 한 발씩(도중에 끊고 사격 가능)
+# recoil       pitch 위로 튐, yaw 좌우 흔들림, recover-factor 스스로 돌아오는 비율
+# sounds.fire  한꺼번에 겹쳐 재생한다. jitter만큼 매번 피치가 달라진다.
+# sounds.reload at은 재장전 진행률(0~1). SINGLE은 한 발마다 처음부터 반복한다.
+
+pistol:
+  name: 권총
+  material: IRON_NUGGET
+  model: zbs:pistol
+  ammo: ammo_9mm
+  magazine: 12
+  fire-mode: SEMI
+  fire-interval-ticks: 4
+  pellets: 1
+  damage: 5.5
+  headshot-multiplier: 2.0
+  range: 70
+  falloff-start: 22
+  falloff-min-factor: 0.45
+  spread: { hip: 2.2, aim: 0.5, moving-factor: 1.6 }
+  aim-slow: 0.25
+  recoil: { pitch: 1.6, yaw: 0.5, recover-ticks: 4, recover-factor: 0.75, aim-factor: 0.7 }
+  noise: pistol
+  casing: GOLD_NUGGET
+  reload: { style: MAGAZINE, ticks: 34 }
+  sounds:
+    fire:
+      - { sound: entity.firework_rocket.blast, volume: 3.0, pitch: 1.55, jitter: 0.07 }
+      - { sound: block.iron_door.close, volume: 0.35, pitch: 1.9, jitter: 0.05 }
+    reload:
+      - { at: 0.05, sound: block.iron_trapdoor.open, volume: 0.5, pitch: 1.8, jitter: 0.05 }
+      - { at: 0.55, sound: block.iron_trapdoor.close, volume: 0.6, pitch: 1.6, jitter: 0.05 }
+      - { at: 0.90, sound: block.piston.contract, volume: 0.35, pitch: 2.0, jitter: 0.03 }
+
+shotgun:
+  name: 펌프 샷건
+  material: IRON_NUGGET
+  model: zbs:shotgun
+  ammo: ammo_12g
+  magazine: 6
+  fire-mode: SEMI
+  fire-interval-ticks: 18
+  pellets: 8
+  damage: 3.4
+  headshot-multiplier: 2.0
+  range: 34
+  falloff-start: 7
+  falloff-min-factor: 0.15
+  spread: { hip: 5.5, aim: 3.8, moving-factor: 1.15 }
+  aim-slow: 0.25
+  recoil: { pitch: 6.0, yaw: 1.4, recover-ticks: 9, recover-factor: 0.8, aim-factor: 0.8 }
+  noise: shotgun
+  casing: RED_CANDLE
+  reload: { style: SINGLE, ticks: 13 }
+  sounds:
+    fire:
+      - { sound: entity.generic.explode, volume: 3.5, pitch: 1.45, jitter: 0.06 }
+      - { sound: entity.firework_rocket.large_blast, volume: 4.0, pitch: 0.75, jitter: 0.05 }
+    reload:
+      - { at: 0.40, sound: block.dispenser.fail, volume: 0.5, pitch: 1.3, jitter: 0.12 }
+      - { at: 0.55, sound: block.wooden_button.click_on, volume: 0.6, pitch: 0.8, jitter: 0.10 }
+
+smg:
+  name: 기관단총
+  material: IRON_NUGGET
+  model: zbs:smg
+  ammo: ammo_9mm
+  magazine: 30
+  fire-mode: AUTO
+  fire-interval-ticks: 2
+  pellets: 1
+  damage: 5.0
+  headshot-multiplier: 2.0
+  range: 60
+  falloff-start: 16
+  falloff-min-factor: 0.35
+  spread: { hip: 3.4, aim: 1.4, moving-factor: 1.3 }
+  aim-slow: 0.2
+  recoil: { pitch: 0.75, yaw: 0.65, recover-ticks: 4, recover-factor: 0.55, aim-factor: 0.75 }
+  noise: smg
+  casing: GOLD_NUGGET
+  reload: { style: MAGAZINE, ticks: 44 }
+  sounds:
+    fire:
+      - { sound: entity.firework_rocket.blast, volume: 3.0, pitch: 1.85, jitter: 0.09 }
+      - { sound: block.wooden_trapdoor.close, volume: 0.45, pitch: 1.7, jitter: 0.10 }
+    reload:
+      - { at: 0.05, sound: block.iron_trapdoor.open, volume: 0.5, pitch: 1.5, jitter: 0.05 }
+      - { at: 0.60, sound: block.iron_trapdoor.close, volume: 0.6, pitch: 1.4, jitter: 0.05 }
+      - { at: 0.88, sound: block.dispenser.fail, volume: 0.5, pitch: 1.7, jitter: 0.05 }
+
+rifle:
+  name: 돌격소총
+  material: IRON_NUGGET
+  model: zbs:rifle
+  ammo: ammo_556
+  magazine: 30
+  fire-mode: AUTO
+  fire-interval-ticks: 2
+  pellets: 1
+  damage: 6.5
+  headshot-multiplier: 2.0
+  range: 110
+  falloff-start: 45
+  falloff-min-factor: 0.55
+  spread: { hip: 3.0, aim: 0.7, moving-factor: 1.8 }
+  aim-slow: 0.35
+  recoil: { pitch: 1.35, yaw: 0.55, recover-ticks: 5, recover-factor: 0.5, aim-factor: 0.7 }
+  noise: rifle
+  casing: GOLD_NUGGET
+  reload: { style: MAGAZINE, ticks: 52 }
+  sounds:
+    fire:
+      - { sound: entity.firework_rocket.large_blast, volume: 4.0, pitch: 1.35, jitter: 0.06 }
+      - { sound: entity.generic.explode, volume: 0.9, pitch: 1.95, jitter: 0.05 }
+    reload:
+      - { at: 0.05, sound: block.iron_trapdoor.open, volume: 0.6, pitch: 1.2, jitter: 0.05 }
+      - { at: 0.58, sound: block.iron_door.close, volume: 0.4, pitch: 1.7, jitter: 0.05 }
+      - { at: 0.86, sound: block.piston.extend, volume: 0.45, pitch: 1.8, jitter: 0.04 }
+
+marksman:
+  name: 지정사수소총
+  material: IRON_NUGGET
+  model: zbs:marksman
+  ammo: ammo_762
+  magazine: 10
+  fire-mode: SEMI
+  fire-interval-ticks: 12
+  pellets: 1
+  damage: 15.0
+  headshot-multiplier: 2.0
+  range: 200
+  falloff-start: 120
+  falloff-min-factor: 0.75
+  spread: { hip: 5.0, aim: 0.12, moving-factor: 2.4 }
+  aim-slow: 0.6
+  recoil: { pitch: 4.2, yaw: 0.8, recover-ticks: 10, recover-factor: 0.7, aim-factor: 0.75 }
+  noise: marksman
+  casing: GOLD_NUGGET
+  reload: { style: MAGAZINE, ticks: 64 }
+  sounds:
+    fire:
+      - { sound: entity.firework_rocket.large_blast, volume: 5.0, pitch: 0.95, jitter: 0.04 }
+      - { sound: entity.lightning_bolt.impact, volume: 1.6, pitch: 1.7, jitter: 0.05 }
+    reload:
+      - { at: 0.06, sound: block.iron_trapdoor.open, volume: 0.6, pitch: 1.0, jitter: 0.04 }
+      - { at: 0.55, sound: block.iron_door.close, volume: 0.45, pitch: 1.3, jitter: 0.04 }
+      - { at: 0.82, sound: block.piston.contract, volume: 0.5, pitch: 1.5, jitter: 0.04 }

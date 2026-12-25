@@ -1,0 +1,46 @@
+# 서버 전반. 틱은 1/20초.
+
+world:
+  # 플레이어의 블록 파괴·설치를 막는다. zbs.build 권한 + 크리에이티브는 예외.
+  protect-blocks: true
+  # 바닐라 몹 자연 스폰을 막는다.
+  block-natural-spawns: true
+
+zombies:
+  limits:
+    global: 300
+    per-chunk: 6
+    per-player: 28
+  # 가장 가까운 플레이어가 이 거리를 넘으면 삭제한다.
+  despawn-distance: 96
+  # 이 거리 밖에서 할 일이 없는 좀비는 판단을 멈춘다.
+  sleep-distance: 64
+  # 한 마리가 판단하는 주기.
+  think-interval-ticks: 4
+  # 모든 좀비를 합친 틱당 경로 탐색 수.
+  paths-per-tick: 12
+  # 웅크린 플레이어를 알아보는 거리 배율.
+  sneak-sight-factor: 0.45
+  ambient:
+    interval-ticks: 40
+    min-distance: 26
+    max-distance: 56
+
+noise:
+  # HUD가 방금 낸 소음을 보여주는 시간.
+  hud-hold-ticks: 40
+  # 이 반경 이상이면 HUD에서 경고색으로 표시한다.
+  hud-warn-radius: 40
+
+corpse:
+  # 사망 시 소지품이 담긴 시체가 남는 시간.
+  lifetime-minutes: 15
+
+resource-pack:
+  # 플러그인이 직접 팩을 내려준다. 방화벽에서 이 포트를 열어야 한다.
+  enabled: true
+  port: 25580
+  # 비워 두면 플레이어가 접속할 때 입력한 주소를 쓴다.
+  public-host: ''
+  # true면 팩을 거절한 플레이어는 접속할 수 없다.
+  required: true

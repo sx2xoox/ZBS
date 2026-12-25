@@ -1,0 +1,17 @@
+name: ZBS
+version: '${version}'
+main: zbs.plugin.ZbsPlugin
+api-version: '26.4'
+description: 지하 전철 생존 서버 코어
+commands:
+  zbs:
+    description: 서버 관리
+    usage: /zbs <test|give|spawn|noise|loot|stats|reload>
+    permission: zbs.admin
+permissions:
+  zbs.admin:
+    description: 관리 명령
+    default: op
+  zbs.build:
+    description: 크리에이티브 모드에서 블록 편집
+    default: op

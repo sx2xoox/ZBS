@@ -1,0 +1,39 @@
+# 티어별 확률표. item은 items.yml 또는 weapons.yml의 이름.
+# weight가 클수록 자주 나온다. 한 상자에서 같은 항목은 한 번만 나온다.
+
+refill-minutes: 25
+
+tables:
+  tier1:
+    rolls: { min: 2, max: 4 }
+    entries:
+      - { item: crackers, weight: 24, min: 1, max: 3 }
+      - { item: canned_tuna, weight: 20, min: 1, max: 2 }
+      - { item: ammo_9mm, weight: 26, min: 5, max: 14 }
+      - { item: ammo_12g, weight: 8, min: 2, max: 4 }
+      - { item: kitchen_knife, weight: 9, min: 1, max: 1 }
+      - { item: pipe, weight: 9, min: 1, max: 1 }
+      - { item: pistol, weight: 5, min: 1, max: 1 }
+
+  tier2:
+    rolls: { min: 3, max: 5 }
+    entries:
+      - { item: ammo_9mm, weight: 22, min: 12, max: 30 }
+      - { item: ammo_12g, weight: 16, min: 3, max: 8 }
+      - { item: ammo_556, weight: 18, min: 10, max: 24 }
+      - { item: canned_tuna, weight: 14, min: 1, max: 2 }
+      - { item: pistol, weight: 8, min: 1, max: 1 }
+      - { item: shotgun, weight: 6, min: 1, max: 1 }
+      - { item: smg, weight: 6, min: 1, max: 1 }
+      - { item: rifle, weight: 3, min: 1, max: 1 }
+
+  tier3:
+    rolls: { min: 3, max: 6 }
+    entries:
+      - { item: ammo_556, weight: 24, min: 20, max: 45 }
+      - { item: ammo_762, weight: 18, min: 6, max: 16 }
+      - { item: ammo_12g, weight: 12, min: 6, max: 12 }
+      - { item: canned_tuna, weight: 10, min: 1, max: 3 }
+      - { item: rifle, weight: 9, min: 1, max: 1 }
+      - { item: smg, weight: 7, min: 1, max: 1 }
+      - { item: marksman, weight: 4, min: 1, max: 1 }

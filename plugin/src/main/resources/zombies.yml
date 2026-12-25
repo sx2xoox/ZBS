@@ -1,0 +1,68 @@
+# speed는 배율이며 실제 속도는 배율의 제곱에 비례한다: 초속 약 2.4 × 배율² (m).
+#   0.95 → 2.2,  1.05 → 2.7,  1.35 → 4.4(플레이어 걷기),  1.5 → 5.5(플레이어 달리기)
+# memory-ticks: 소음이나 놓친 플레이어를 쫓는 시간. 총성이 들리는 거리를 걸어올 만큼 길어야 한다.
+# hearing-threshold: 이 값보다 크게 들린 소음에 반응한다. 낮을수록 귀가 밝다.
+# head-fraction: 키에서 머리로 치는 위쪽 비율.
+# arms-raised: 팔을 앞으로 들고 다니는지. 멀리서 종류를 구분하는 단서다.
+
+walker:
+  entity: ZOMBIE
+  health: 20
+  damage: 4
+  speed: { wander: 0.65, investigate: 0.95, chase: 1.05 }
+  sight-range: 26
+  hearing-threshold: 0.08
+  attack: { reach: 2.0, interval-ticks: 24 }
+  memory-ticks: 1000
+  head-fraction: 0.25
+  scale: 1.0
+  knockback-resistance: 0.6
+  arms-raised: true
+  outfit: { chest: '#4B5343', legs: '#3A3B38' }
+  sounds:
+    ambient: { sound: entity.zombie.ambient, volume: 0.9, pitch: 0.70, jitter: 0.08, interval-ticks: 160 }
+    alert: { sound: entity.zombie_villager.ambient, volume: 1.0, pitch: 0.60, jitter: 0.06 }
+    attack: { sound: entity.zombie.attack_wooden_door, volume: 0.35, pitch: 0.7, jitter: 0.08 }
+
+runner:
+  entity: HUSK
+  health: 13
+  damage: 3
+  speed: { wander: 0.75, investigate: 1.25, chase: 1.50 }
+  sight-range: 30
+  hearing-threshold: 0.05
+  attack: { reach: 1.9, interval-ticks: 12 }
+  memory-ticks: 500
+  head-fraction: 0.25
+  scale: 0.88
+  knockback-resistance: 0.2
+  arms-raised: false
+  # 이 거리 사이에 들어오면 몸을 날린다.
+  lunge: { min: 3.0, max: 6.0, cooldown-ticks: 70, power: 0.85 }
+  outfit: { legs: '#6E4A36' }
+  sounds:
+    ambient: { sound: entity.husk.ambient, volume: 0.7, pitch: 1.45, jitter: 0.10, interval-ticks: 90 }
+    alert: { sound: entity.ravager.attack, volume: 0.8, pitch: 1.70, jitter: 0.08 }
+    attack: { sound: entity.fox.bite, volume: 0.8, pitch: 0.75, jitter: 0.08 }
+
+screamer:
+  entity: ZOMBIE_VILLAGER
+  health: 16
+  damage: 2
+  speed: { wander: 0.45, investigate: 0.85, chase: 1.05 }
+  sight-range: 36
+  hearing-threshold: 0.06
+  attack: { reach: 2.0, interval-ticks: 30 }
+  memory-ticks: 1000
+  head-fraction: 0.30
+  scale: 1.14
+  knockback-resistance: 0.3
+  arms-raised: false
+  # 발견 → windup 동안 멈춤(끊을 기회) → 비명과 증원
+  scream: { windup-ticks: 28, cooldown-ticks: 500, reinforcements: 4, reinforcement: walker, noise: scream }
+  outfit: {}
+  sounds:
+    ambient: { sound: entity.ghast.ambient, volume: 0.35, pitch: 0.60, jitter: 0.06, interval-ticks: 200 }
+    alert: { sound: entity.elder_guardian.ambient, volume: 0.9, pitch: 1.50, jitter: 0.04 }
+    attack: { sound: entity.zombie_villager.hurt, volume: 0.7, pitch: 1.3, jitter: 0.08 }
+    scream: { sound: entity.ghast.scream, volume: 3.0, pitch: 0.72, jitter: 0.04 }

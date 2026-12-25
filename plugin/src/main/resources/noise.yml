@@ -1,0 +1,13 @@
+# radius: 들리는 거리(블록), intensity: 음원에서의 크기(0~1).
+# 거리에 따라 선형으로 줄어들며, 좀비의 hearing-threshold보다 크면 반응한다.
+sneak:       { radius: 2,   intensity: 0.15 }
+walk:        { radius: 6,   intensity: 0.25 }
+sprint:      { radius: 15,  intensity: 0.40 }
+melee:       { radius: 12,  intensity: 0.40 }
+reload:      { radius: 8,   intensity: 0.30 }
+pistol:      { radius: 55,  intensity: 0.80 }
+smg:         { radius: 62,  intensity: 0.80 }
+rifle:       { radius: 85,  intensity: 0.90 }
+shotgun:     { radius: 100, intensity: 1.00 }
+marksman:    { radius: 110, intensity: 1.00 }
+scream:      { radius: 48,  intensity: 0.90 }

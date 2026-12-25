@@ -1,0 +1,16 @@
+# MiniMessage 형식. 색은 바랜 회백색을 기본으로 하고, 주황(#C76D2A)은 경고에만 쓴다.
+
+hud:
+  ammo: '<#C9C5B8>탄약 <loaded> / <reserve>'
+  empty: '<#C76D2A>탄약 0 / <reserve>'
+  reloading: '<#C9C5B8>재장전 <seconds>초'
+  noise: '<#8C8A80>소음 <radius>m'
+  noise-loud: '<#C76D2A>소음 <radius>m'
+  separator: '<#5A5B56>   '
+
+notice:
+  no-ammo: '<#C76D2A><ammo> 없음'
+  corpse-title: '<#2E302F><name>의 소지품'
+  corpse-self: '<#C9C5B8>소지품이 <x>, <y>, <z>에 남음. <minutes>분 뒤 사라짐.'
+  pack-prompt: '<#C9C5B8>총기 모델과 표시 아이콘이 든 리소스팩'
+  pack-required: '<#C9C5B8>리소스팩을 받아야 접속할 수 있음'
