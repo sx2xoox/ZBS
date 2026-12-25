@@ -60,11 +60,18 @@ def texture():
 
 
 class Model:
-    def __init__(self):
+    def __init__(self, shift=0.0):
+        """shift는 모든 부품을 Z축으로 옮기는 거리."""
         self.elements = []
+        self.shift = shift
 
     def box(self, z0, z1, y0, y1, half, material, tilt=0.0, pivot=None, x=0.0):
         """tilt는 X축 회전(도). 0이 아니면 pivot=(y, z)를 중심으로 돌린다."""
+        z0 += self.shift
+        z1 += self.shift
+        # 클라이언트는 이 범위를 벗어난 부품이 하나라도 있으면 모델 전체를 버린다.
+        if min(z0, y0) < -16 or max(z1, y1) > 32:
+            raise ValueError(f"부품이 -16~32를 벗어남: z {z0}~{z1}, y {y0}~{y1}")
         frm = [8 + x - half, y0, z0]
         to = [8 + x + half, y1, z1]
         index = list(MATERIALS).index(material)
@@ -84,7 +91,7 @@ class Model:
         element = {"from": [round(t, 3) for t in frm], "to": [round(t, 3) for t in to], "faces": faces}
         if tilt:
             y, z = pivot
-            element["rotation"] = {"origin": [8, y, z], "axis": "x", "angle": tilt}
+            element["rotation"] = {"origin": [8, y, z + self.shift], "axis": "x", "angle": tilt}
         self.elements.append(element)
         return self
 
@@ -113,7 +120,7 @@ def pistol():
 
 
 def shotgun():
-    m = Model()
+    m = Model(0.5)
     m.box(-16.0, 6.0, 10.2, 11.7, 0.75, "worn")            # 총열
     m.box(-16.2, -15.8, 10.4, 11.5, 0.55, "dark")
     m.box(-15.4, -15.0, 11.7, 12.2, 0.18, "brass")         # 구슬 가늠쇠
@@ -164,7 +171,7 @@ def smg():
 
 
 def rifle():
-    m = Model()
+    m = Model(2.0)
     m.box(-15.0, -4.0, 10.0, 10.9, 0.45, "dark")           # 총열
     m.box(-17.4, -15.0, 9.7, 11.2, 0.72, "steel")          # 소염기
     m.box(-16.8, -16.4, 9.6, 11.3, 0.78, "dark")
@@ -325,6 +332,18 @@ ITEMS = {
 }
 
 
+# 조준선 높이. 이 높이가 화면 중앙 바로 아래에 오도록 총을 옮긴다.
+SIGHTS = {"pistol": 12.3, "shotgun": 12.3, "smg": 14.0, "rifle": 14.5, "marksman": 15.7}
+
+
+def aim_display(sight, scale):
+    # 클라이언트의 손 위치 (0.56, -0.52, -0.72)를 상쇄한다.
+    move = {"rotation": [0, 0, 0], "scale": [scale] * 3,
+            "translation": [round(-0.56 * 16, 3), round(0.48 * 16 - (sight - 8) * scale, 3), -3]}
+    left = {**move, "translation": [-move["translation"][0], *move["translation"][1:]]}
+    return {"firstperson_righthand": move, "firstperson_lefthand": left}
+
+
 def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
@@ -341,6 +360,13 @@ def main():
         # 장전 수가 바뀔 때마다 총을 다시 꺼내는 동작이 나오지 않게 한다.
         write(ASSETS / "items" / f"{name}.json",
               {"model": {"type": "minecraft:model", "model": f"zbs:item/{name}"},
+               "hand_animation_on_swap": False})
+    for name, sight in SIGHTS.items():
+        scale = ITEMS[name][1]["firstperson_righthand"]["scale"][0]
+        write(ASSETS / "models" / "item" / f"{name}_aim.json",
+              {"parent": f"zbs:item/{name}", "display": aim_display(sight, scale)})
+        write(ASSETS / "items" / f"{name}_aim.json",
+              {"model": {"type": "minecraft:model", "model": f"zbs:item/{name}_aim"},
                "hand_animation_on_swap": False})
     write(ROOT / "pack.mcmeta",
           {"pack": {"description": "ZBS", "min_format": 104, "max_format": 104}})

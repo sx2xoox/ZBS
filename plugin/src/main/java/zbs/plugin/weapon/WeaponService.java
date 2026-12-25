@@ -120,6 +120,7 @@ public final class WeaponService {
             session.reload = null;
             session.trigger.release();
         } else {
+            items.setAiming(held, gun, aiming && session.reload == null);
             tickReload(player, session, gun, held, now);
             if (session.trigger.poll(gun.spec(), now)) {
                 shoot(player, session, gun, held, aiming, moving, now);

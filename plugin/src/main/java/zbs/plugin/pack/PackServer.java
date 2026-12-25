@@ -68,9 +68,7 @@ public final class PackServer implements Listener, AutoCloseable {
             return settings.publicHost();
         }
         InetSocketAddress typed = player.getVirtualHost();
-        String host = typed == null ? "127.0.0.1" : typed.getHostString();
-        // SRV 레코드로 접속하면 이름 끝에 점이 붙는다.
-        return host.endsWith(".") ? host.substring(0, host.length() - 1) : host;
+        return typed == null ? "127.0.0.1" : ConnectedHost.of(typed.getHostString());
     }
 
     @Override

@@ -1,5 +1,6 @@
 package zbs.plugin.item;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -102,6 +103,15 @@ public final class ItemFactory {
     public GunDef gunOf(ItemStack stack) {
         String id = idOf(stack);
         return id == null ? null : config.get().guns().get(id);
+    }
+
+    /** 조준 중에는 총을 화면 가운데로 가져온 모델로 바꾼다. */
+    public void setAiming(ItemStack stack, GunDef gun, boolean aiming) {
+        NamespacedKey model = aiming ? new NamespacedKey(gun.model().getNamespace(), gun.model().getKey() + "_aim")
+                : gun.model();
+        if (!model.equals(stack.getData(DataComponentTypes.ITEM_MODEL))) {
+            stack.setData(DataComponentTypes.ITEM_MODEL, model);
+        }
     }
 
     public int rounds(ItemStack gun) {

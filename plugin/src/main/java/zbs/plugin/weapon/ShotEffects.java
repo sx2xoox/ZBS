@@ -18,6 +18,8 @@ final class ShotEffects {
 
     private static final Particle.DustOptions TRACER = new Particle.DustOptions(Color.fromRGB(0xE8D9A8), 0.35f);
     private static final Particle.DustOptions BLOOD = new Particle.DustOptions(Color.fromRGB(0x5A1512), 0.9f);
+    private static final Particle.DustTransition FLASH = new Particle.DustTransition(Color.fromRGB(0xFFE7A6),
+            Color.fromRGB(0xC76D2A), 0.45f);
     private static final double TRACER_GAP = 2.5;
     private static final int TRACER_MAX_POINTS = 28;
 
@@ -26,11 +28,12 @@ final class ShotEffects {
     private static final SoundCue DRY = new SoundCue("minecraft:block.tripwire.click_on", 0.6f, 1.5f, 0.05f);
 
     void muzzle(Player shooter, GunDef gun, boolean aiming) {
-        Location muzzle = muzzleOf(shooter.getEyeLocation(), aiming, 1.1);
-        muzzle.getWorld().spawnParticle(Particle.SMALL_FLAME, muzzle, 2, 0.02, 0.02, 0.02, 0.015);
-        muzzle.getWorld().spawnParticle(Particle.SMOKE, muzzle, 3, 0.03, 0.03, 0.03, 0.01);
-        Location port = muzzleOf(shooter.getEyeLocation(), aiming, 0.45);
-        port.getWorld().spawnParticle(Particle.ITEM, port, 1, 0, 0, 0, 0.06, ItemStack.of(gun.casing()));
+        // 눈에 너무 가까우면 입자 하나가 화면을 덮는다. 불꽃 입자는 허공에 오래 남아 쓰지 않는다.
+        Location muzzle = muzzleOf(shooter.getEyeLocation(), aiming, 2.0);
+        muzzle.getWorld().spawnParticle(Particle.DUST_COLOR_TRANSITION, muzzle, 5, 0.05, 0.05, 0.05, 0, FLASH);
+        muzzle.getWorld().spawnParticle(Particle.SMOKE, muzzle, 1, 0.02, 0.02, 0.02, 0.005);
+        Location port = muzzleOf(shooter.getEyeLocation(), aiming, 1.7);
+        port.getWorld().spawnParticle(Particle.ITEM, port, 1, 0, 0, 0, 0.03, ItemStack.of(gun.casing()));
         gun.fireSounds().forEach(cue -> cue.play(shooter.getEyeLocation(), SoundCategory.PLAYERS));
     }
 
@@ -39,7 +42,7 @@ final class ShotEffects {
     }
 
     void tracer(Location eye, Vector end, boolean aiming) {
-        Location from = muzzleOf(eye, aiming, 1.6);
+        Location from = muzzleOf(eye, aiming, 2.4);
         Vector path = end.clone().subtract(from.toVector());
         double length = path.length();
         if (length < TRACER_GAP) {
