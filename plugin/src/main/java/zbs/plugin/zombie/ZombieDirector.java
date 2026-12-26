@@ -38,7 +38,10 @@ import zbs.plugin.config.ZombieDef;
 public final class ZombieDirector {
 
     private static final int REPATH_TICKS = 20;
+    /** 다른 층으로 가는 길은 찾는 비용이 커서 드물게 다시 찾는다. */
+    private static final int FAR_REPATH_TICKS = 70;
     private static final int RETRY_TICKS = 4;
+    private static final int WIDE_SEARCH_INTERVAL = 4;
 
     private final Supplier<GameConfig> config;
     private final Supplier<ZoneResolver> zones;
@@ -46,6 +49,7 @@ public final class ZombieDirector {
     private final ZombieFactory factory;
     private final List<ActiveZombie> active = new ArrayList<>();
     private PathBudget paths;
+    private long nextWideSearch;
     private int cursor;
     private double averageMicros;
     private double averagePaths;
@@ -182,18 +186,34 @@ public final class ZombieDirector {
     private boolean move(ActiveZombie zombie, Intent intent, long now) {
         Point goal = intent.goal();
         boolean sameGoal = zombie.pathGoal != null && zombie.pathGoal.distanceSquared(goal) < 2.25;
-        if (sameGoal && zombie.pathSpeed == intent.amount() && now < zombie.repathAt) {
+        boolean pathEnded = now >= zombie.pathedAt + REPATH_TICKS && !zombie.mob.getPathfinder().hasPath();
+        if (sameGoal && zombie.pathSpeed == intent.amount() && now < zombie.repathAt && !pathEnded) {
             return true;
         }
-        if (!paths.tryUse()) {
+        Location here = zombie.mob.getLocation();
+        boolean otherFloor = Math.abs(here.getY() - goal.y()) > 2;
+        // 넓은 탐색은 한 번에 수 ms가 든다. 떼가 한꺼번에 몰려도 틱이 밀리지 않게 전체에서 띄엄띄엄 허용한다.
+        if (otherFloor && now < nextWideSearch || !paths.tryUse()) {
             return false;
+        }
+        if (otherFloor) {
+            nextWideSearch = now + WIDE_SEARCH_INTERVAL;
         }
         zombie.pathGoal = goal;
         zombie.pathSpeed = intent.amount();
-        Location destination = new Location(zombie.mob.getWorld(), goal.x(), goal.y(), goal.z());
+        Location destination = new Location(here.getWorld(), goal.x(), goal.y(), goal.z());
+        // 같은 목표로 가는데 제자리면 무언가에 걸린 것이다. 옆으로 비켜난 뒤 다시 찾는다.
+        boolean stuck = sameGoal && now >= zombie.pathedAt + REPATH_TICKS && zombie.pathFrom != null
+                && zombie.pathFrom.distanceSquared(point(here)) < 0.25 && here.distanceSquared(destination) > 9;
+        zombie.pathFrom = stuck ? null : point(here);
+        if (stuck) {
+            destination = scatter(here, 5);
+        }
         // 공중에 떠 있으면 길을 찾지 못한다. 스폰 직후나 도약 뒤에 멈칫하지 않게 바로 다시 시도한다.
+        ZombieFactory.searchWidely(zombie.mob, otherFloor);
         boolean found = zombie.mob.getPathfinder().moveTo(destination, intent.amount());
-        zombie.repathAt = now + (found ? REPATH_TICKS : RETRY_TICKS);
+        zombie.pathedAt = now;
+        zombie.repathAt = now + (!found ? RETRY_TICKS : otherFloor ? FAR_REPATH_TICKS : REPATH_TICKS);
         return true;
     }
 
@@ -388,7 +408,9 @@ public final class ZombieDirector {
         private final ZombieDef def;
         private final ZombieBrain brain;
         private Point pathGoal;
+        private Point pathFrom;
         private double pathSpeed;
+        private long pathedAt;
         private long repathAt;
         private long nextAmbient;
 

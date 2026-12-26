@@ -15,7 +15,7 @@ val resourcePack by tasks.registering(Zip::class) {
 tasks.processResources {
     val version = project.version.toString()
     inputs.property("version", version)
-    filesMatching("plugin.yml") { expand("version" to version) }
+    filesMatching("paper-plugin.yml") { expand("version" to version) }
     from(resourcePack)
 }
 

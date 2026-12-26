@@ -36,8 +36,8 @@ final class Hitscan {
         return applying;
     }
 
-    void fire(Player shooter, GunDef gun, boolean aiming, boolean moving) {
-        Location eye = shooter.getEyeLocation();
+    /** @param eye 눈의 위치와 쏘는 방향 */
+    void fire(Player shooter, Location eye, GunDef gun, boolean aiming, boolean moving) {
         Vector look = eye.getDirection();
         double spread = Ballistics.spreadDegrees(gun.spec(), aiming, moving);
         Map<LivingEntity, Wound> wounds = new HashMap<>();

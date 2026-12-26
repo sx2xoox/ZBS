@@ -2,6 +2,9 @@ package zbs.plugin.zombie;
 
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityCombustByBlockEvent;
+import org.bukkit.event.entity.EntityCombustByEntityEvent;
+import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.entity.EntityTransformEvent;
@@ -25,6 +28,15 @@ public final class ZombieListener implements Listener {
             event.getDrops().clear();
             event.setDroppedExp(0);
             DEATH.play(event.getEntity().getLocation(), SoundCategory.HOSTILE);
+        }
+    }
+
+    /** 햇빛으로는 타지 않는다. 불이나 용암, 다른 개체가 붙인 불은 그대로 둔다. */
+    @EventHandler(ignoreCancelled = true)
+    public void onCombust(EntityCombustEvent event) {
+        if (!(event instanceof EntityCombustByBlockEvent) && !(event instanceof EntityCombustByEntityEvent)
+                && factory.typeOf(event.getEntity()) != null) {
+            event.setCancelled(true);
         }
     }
 

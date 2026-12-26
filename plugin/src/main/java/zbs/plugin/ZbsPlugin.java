@@ -22,11 +22,12 @@ import zbs.plugin.death.CorpseService;
 import zbs.plugin.hud.Hud;
 import zbs.plugin.item.ItemFactory;
 import zbs.plugin.loot.LootService;
+import zbs.plugin.mod.ModLink;
 import zbs.plugin.pack.PackServer;
 import zbs.plugin.weapon.WeaponListener;
 import zbs.plugin.weapon.WeaponService;
 import zbs.plugin.world.MovementNoise;
-import zbs.plugin.world.TestTown;
+import zbs.plugin.world.build.SampleMap;
 import zbs.plugin.world.WorldGuard;
 import zbs.plugin.zombie.ZombieDirector;
 import zbs.plugin.zombie.ZombieFactory;
@@ -49,6 +50,7 @@ public final class ZbsPlugin extends JavaPlugin implements Listener {
     private CorpseService corpses;
     private Hud hud;
     private MovementNoise movement;
+    private ModLink mod;
     private PackServer pack;
 
     @Override
@@ -75,13 +77,13 @@ public final class ZbsPlugin extends JavaPlugin implements Listener {
         hud = new Hud(this::config, items, weapons, messages, noise);
         movement = new MovementNoise(this::config, noise);
 
-        listen(this, new WeaponListener(weapons, items), new ZombieListener(zombieFactory), loot, corpses, movement,
+        mod = new ModLink(this, this::config, weapons);
+
+        listen(this, mod, new WeaponListener(weapons, items), new ZombieListener(zombieFactory), loot, corpses, movement,
                 new WorldGuard(this::config));
         startPackServer();
-        TestTown.reopen(loot::mark);
-        ZbsCommand command = new ZbsCommand(this);
-        getCommand("zbs").setExecutor(command);
-        getCommand("zbs").setTabCompleter(command);
+        SampleMap.reopen(loot::mark);
+        registerCommand("zbs", "서버 관리", new ZbsCommand(this));
         Bukkit.getScheduler().runTaskTimer(this, this::tick, 1, 1);
     }
 
@@ -120,6 +122,7 @@ public final class ZbsPlugin extends JavaPlugin implements Listener {
         apply(GameConfig.load(getDataFolder().toPath()));
         messages.replace(config.messages());
         zombies.reconfigure();
+        mod.resendGuns();
     }
 
     private void apply(GameConfig loaded) {
@@ -161,7 +164,7 @@ public final class ZbsPlugin extends JavaPlugin implements Listener {
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
         World world = event.getPlayer().getWorld();
-        if (world.getName().equals(TestTown.WORLD)) {
+        if (world.getName().equals(SampleMap.WORLD)) {
             event.setRespawnLocation(world.getSpawnLocation());
         }
     }

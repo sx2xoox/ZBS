@@ -21,7 +21,7 @@ import org.bukkit.entity.Interaction;
 import org.bukkit.inventory.EquipmentSlot;
 import zbs.plugin.item.ItemFactory;
 
-/** 우클릭 사격, F 재장전. */
+/** 모드 없는 접속의 우클릭 사격과 모두의 F 재장전. 모드 사용자의 사격은 ModLink로 들어온다. */
 public final class WeaponListener implements Listener {
 
     private final WeaponService weapons;
@@ -43,14 +43,20 @@ public final class WeaponListener implements Listener {
         }
         if (event.getAction().isRightClick()) {
             event.setCancelled(true);
-            weapons.pullTrigger(event.getPlayer(), Bukkit.getCurrentTick());
+            pull(event.getPlayer());
         }
     }
 
-    /** 총을 든 채로도 상자와 문은 쓸 수 있다. 웅크리면(조준) 사격이 우선한다. */
-    private static boolean opens(PlayerInteractEvent event) {
+    private void pull(Player player) {
+        if (!weapons.usesMod(player)) {
+            weapons.pullTrigger(player, Bukkit.getCurrentTick());
+        }
+    }
+
+    /** 총을 든 채로도 상자와 문은 쓸 수 있다. 모드가 없으면 웅크릴 때(조준) 사격이 우선한다. */
+    private boolean opens(PlayerInteractEvent event) {
         var block = event.getClickedBlock();
-        if (event.getPlayer().isSneaking() || block == null) {
+        if (block == null || event.getPlayer().isSneaking() && !weapons.usesMod(event.getPlayer())) {
             return false;
         }
         return block.getState(false) instanceof Container
@@ -73,7 +79,7 @@ public final class WeaponListener implements Listener {
             return;
         }
         cancellable.setCancelled(true);
-        weapons.pullTrigger(event.getPlayer(), Bukkit.getCurrentTick());
+        pull(event.getPlayer());
     }
 
     @EventHandler(ignoreCancelled = true)

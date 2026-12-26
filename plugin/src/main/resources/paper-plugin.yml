@@ -1,13 +1,9 @@
 name: ZBS
 version: '${version}'
 main: zbs.plugin.ZbsPlugin
+bootstrapper: zbs.plugin.ZbsBootstrap
 api-version: '26.4'
 description: 지하 전철 생존 서버 코어
-commands:
-  zbs:
-    description: 서버 관리
-    usage: /zbs <test|give|spawn|noise|loot|stats|reload>
-    permission: zbs.admin
 permissions:
   zbs.admin:
     description: 관리 명령
