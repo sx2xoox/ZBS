@@ -29,11 +29,19 @@ Paper 26.x는 Java 25 이상이 필요하다.
 python3 tools/build_modpack.py
 ```
 
+플레이어용 실행기(윈도우 `ZBS.exe`)는 .NET SDK로 만든다. 위에서 나온 `build/ZBS.zip`을 안에 담는다.
+
+```bash
+dotnet publish launcher -c Release -o build/launcher
+```
+
 ## 접속하는 쪽 설치
 
-1. [Prism Launcher](https://prismlauncher.org/download/)를 깔고 본인의 마인크래프트 계정으로 로그인한다.
-2. `build/ZBS.zip`을 런처 창에 끌어다 놓고 확인을 누른다.
-3. ZBS를 실행한다. 켤 때마다 `modpack/`의 최신 파일을 받는다.
+1. `ZBS.exe`를 더블클릭한다. 서명이 없어 윈도우가 "PC 보호" 창을 띄우면 추가 정보 → 실행.
+2. 처음 한 번, 본인의 마인크래프트 계정(마이크로소프트)으로 로그인한다.
+3. 게임이 켜진다. 다음부터는 바탕화면의 ZBS로 켜고, 모드는 켤 때마다 `modpack/`의 최신 파일로 맞춰진다.
+
+실행기는 `%LOCALAPPDATA%\ZBS`에 휴대용 [Prism Launcher](https://prismlauncher.org/)를 받아 두고 ZBS 인스턴스를 켠다. 지우려면 그 폴더와 바탕화면 바로가기를 삭제한다. 맥과 리눅스는 Prism Launcher를 깔고 `build/ZBS.zip`을 끌어다 놓는다.
 
 ### 모드 업데이트 배포
 
@@ -74,6 +82,7 @@ python3 tools/build_modpack.py
 
 - `core/` — Paper에 의존하지 않는 규칙: 소음, 탄도, 방아쇠·재장전·반동, 좀비 판단, 확률표, 구역. 단위 테스트 대상.
 - `client/` — Fabric 모드. 입력, 반동, 조준 자세만 맡고 명중과 탄약은 서버가 정한다. `core/`의 반동 규칙과 통신 형식을 같은 소스로 쓴다.
+- `launcher/` — 윈도우용 설치 겸 실행기. 담긴 인스턴스나 Prism 버전을 바꾸면 `ZBS.csproj`의 `Version`을 올려야 이미 깐 사람도 다시 설치된다.
 - `modpack/` — 런처가 받아 가는 파일. `tools/build_modpack.py`가 생성한다.
 - `plugin/` — Paper 연동. 모든 수치는 `src/main/resources/*.yml`에 있다.
 - `resourcepack/` — 총기·아이템 모델. `tools/build_models.py`가 생성하므로 JSON을 직접 고치지 않는다. `tools/preview_models.py`로 게임 없이 확인한다.

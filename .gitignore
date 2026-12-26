@@ -7,3 +7,5 @@ run/
 __pycache__/
 # 소스 패키지 이름이 build인 경우는 추적한다.
 !**/src/**/build/
+bin/
+obj/
