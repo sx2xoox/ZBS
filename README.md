@@ -32,7 +32,7 @@ python3 tools/build_modpack.py
 ## 접속하는 쪽 설치
 
 1. [Prism Launcher](https://prismlauncher.org/download/)를 깔고 본인의 마인크래프트 계정으로 로그인한다.
-2. `build/ZBS-Prism.zip`을 런처 창에 끌어다 놓고 확인을 누른다.
+2. `build/ZBS.zip`을 런처 창에 끌어다 놓고 확인을 누른다.
 3. ZBS를 실행한다. 켤 때마다 `modpack/`의 최신 파일을 받는다.
 
 ### 모드 업데이트 배포

@@ -3,7 +3,7 @@
 
 사용법:
     ./gradlew -p client build
-    python3 tools/build_modpack.py          # modpack/ 갱신 + build/ZBS-Prism.zip
+    python3 tools/build_modpack.py          # modpack/ 갱신 + build/ZBS.zip
     python3 tools/build_modpack.py --url http://127.0.0.1:8000/pack.toml   # 시험용 주소
 
 modpack/을 저장소 기본 브랜치에 올리면 그때 배포된다. 플레이어는 다음 실행 때 자동으로 받는다.
@@ -100,7 +100,7 @@ def build_instance(target: Path, url: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default=PACK_URL)
-    parser.add_argument("--out", type=Path, default=ROOT / "build/ZBS-Prism.zip")
+    parser.add_argument("--out", type=Path, default=ROOT / "build/ZBS.zip")
     args = parser.parse_args()
     version = refresh_pack()
     build_instance(args.out, args.url)
