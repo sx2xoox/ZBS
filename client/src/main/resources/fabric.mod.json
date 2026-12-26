@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "zbs",
+  "version": "${version}",
+  "name": "ZBS",
+  "description": "ZBS 서버용 사격 조작. 좌클릭 사격, 우클릭 조준.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["zbs.client.ZbsClient"]
+  },
+  "mixins": ["zbs.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

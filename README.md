@@ -1,6 +1,6 @@
 # ZBS
 
-지하 전철이 다니는 무너진 도시에서 소음과 자원을 관리하는 생존 서버. Paper 플러그인과 리소스팩으로만 만들며, 접속하는 쪽은 모드를 설치하지 않는다.
+지하 전철이 다니는 무너진 도시에서 소음과 자원을 관리하는 생존 서버. 서버는 Paper 플러그인과 리소스팩, 접속하는 쪽은 사격 조작을 맡는 작은 Fabric 모드를 쓴다. 모드는 런처가 자동으로 받고 갱신한다.
 
 설계 기준은 [docs/DAYZ_METRO_MASTER_SPEC.md](docs/DAYZ_METRO_MASTER_SPEC.md). 현재 **Phase 1(코어 플레이어블)** 단계다.
 
@@ -19,6 +19,28 @@ Paper 26.x는 Java 25 이상이 필요하다.
 
 `plugin/build/libs/ZBS-0.1.0.jar`를 서버의 `plugins/`에 넣는다. 리소스팩은 이 파일 안에 들어 있다.
 
+클라이언트 모드와 모드팩은 따로 만든다.
+
+```bash
+./gradlew -p client build
+```
+
+```bash
+python3 tools/build_modpack.py
+```
+
+## 접속하는 쪽 설치
+
+1. [Prism Launcher](https://prismlauncher.org/download/)를 깔고 본인의 마인크래프트 계정으로 로그인한다.
+2. `build/ZBS-Prism.zip`을 런처 창에 끌어다 놓고 확인을 누른다.
+3. ZBS를 실행한다. 켤 때마다 `modpack/`의 최신 파일을 받는다.
+
+### 모드 업데이트 배포
+
+1. `client/`를 고치고 `client/build.gradle.kts`의 `version`을 올린다. 통신 형식을 바꿨으면 `ModMessage.PROTOCOL`도 올리고 서버 플러그인을 함께 교체한다.
+2. 위의 두 명령을 실행하고 `modpack/`을 커밋한다.
+3. 저장소 **기본 브랜치**에 올라가면 배포된다. 기본 브랜치를 바꿀 때는 새 브랜치에 `modpack/`이 있는지 먼저 확인한다.
+
 ## 서버 설정
 
 - 플러그인이 리소스팩을 직접 내려주므로 게임 포트(25565) 외에 **TCP 25580**도 열어야 한다. 포트와 주소는 `plugins/ZBS/config.yml`의 `resource-pack`에서 바꾼다.
@@ -33,9 +55,11 @@ Paper 26.x는 Java 25 이상이 필요하다.
 
 | 조작 | 동작 |
 |---|---|
-| 우클릭 | 사격. 기관단총·돌격소총은 누르고 있으면 연사 |
-| 웅크리기 | 조준. 탄 퍼짐과 반동이 줄고 시야가 좁아진다 |
+| 좌클릭 | 사격. 기관단총·돌격소총은 누르고 있으면 연사 |
+| 우클릭 | 조준. 탄 퍼짐과 반동이 줄고 시야가 좁아진다. 상자·문·시체는 그대로 연다 |
 | F | 재장전 |
+
+모드 없이 접속하면 우클릭 사격, 웅크리기 조준으로 동작한다.
 
 | 명령 | 동작 |
 |---|---|
@@ -49,6 +73,8 @@ Paper 26.x는 Java 25 이상이 필요하다.
 ## 구조
 
 - `core/` — Paper에 의존하지 않는 규칙: 소음, 탄도, 방아쇠·재장전·반동, 좀비 판단, 확률표, 구역. 단위 테스트 대상.
+- `client/` — Fabric 모드. 입력, 반동, 조준 자세만 맡고 명중과 탄약은 서버가 정한다. `core/`의 반동 규칙과 통신 형식을 같은 소스로 쓴다.
+- `modpack/` — 런처가 받아 가는 파일. `tools/build_modpack.py`가 생성한다.
 - `plugin/` — Paper 연동. 모든 수치는 `src/main/resources/*.yml`에 있다.
 - `resourcepack/` — 총기·아이템 모델. `tools/build_models.py`가 생성하므로 JSON을 직접 고치지 않는다. `tools/preview_models.py`로 게임 없이 확인한다.
 

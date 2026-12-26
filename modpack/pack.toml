@@ -1,0 +1,12 @@
+name = "ZBS"
+version = "0.1.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "a30ede4b9806bb41fd01563b15e2b50697391a6f8b002985dff3c857ab007101"
+
+[versions]
+fabric = "0.20.1"
+minecraft = "26.4"

@@ -1,10 +1,13 @@
 package zbs.plugin.weapon;
 
 import io.papermc.paper.math.Angle;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import org.bukkit.Location;
@@ -19,6 +22,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import zbs.core.noise.NoiseBus;
 import zbs.core.noise.NoiseEvent;
+import zbs.core.net.ModMessage;
+import zbs.core.weapon.Cadence;
 import zbs.core.weapon.RecoilState;
 import zbs.core.weapon.Reload;
 import zbs.core.weapon.Trigger;
@@ -31,6 +36,8 @@ import zbs.plugin.item.ItemFactory;
 /** 플레이어별 사격·재장전·반동을 매 틱 진행한다. */
 public final class WeaponService {
 
+    private static final int MAX_QUEUED_SHOTS = 4;
+
     private final Supplier<GameConfig> config;
     private final ItemFactory items;
     private final NoiseBus noise;
@@ -39,6 +46,7 @@ public final class WeaponService {
     private final Hitscan hitscan;
     private final NamespacedKey aimKey;
     private final Map<UUID, Session> sessions = new HashMap<>();
+    private BiConsumer<Player, Boolean> reloadChange = (player, active) -> { };
 
     public WeaponService(Plugin plugin, Supplier<GameConfig> config, ItemFactory items, NoiseBus noise,
                          Messages messages, ToDoubleFunction<Entity> headFraction) {
@@ -54,6 +62,33 @@ public final class WeaponService {
         return hitscan.applying();
     }
 
+    /** 모드 사용자의 재장전이 시작되거나 끝날 때 부른다. */
+    public void onReloadChange(BiConsumer<Player, Boolean> listener) {
+        reloadChange = listener;
+    }
+
+    /** 이 접속은 모드가 입력과 반동을 맡는다. */
+    public void useMod(Player player) {
+        session(player).modded = true;
+    }
+
+    public boolean usesMod(Player player) {
+        Session session = sessions.get(player.getUniqueId());
+        return session != null && session.modded;
+    }
+
+    public void aim(Player player, boolean active) {
+        session(player).modAim = active;
+    }
+
+    public void requestShot(Player player, ModMessage.Shot shot) {
+        Session session = session(player);
+        if (session.modded && session.shots.size() < MAX_QUEUED_SHOTS) {
+            session.shots.add(shot);
+        }
+    }
+
+    /** 모드 없는 접속의 우클릭. */
     public void pullTrigger(Player player, long now) {
         session(player).trigger.signal(now);
     }
@@ -83,6 +118,7 @@ public final class WeaponService {
         if (session != null) {
             session.reload = null;
             session.trigger.release();
+            session.shots.clear();
         }
     }
 
@@ -114,17 +150,31 @@ public final class WeaponService {
 
         ItemStack held = player.getInventory().getItemInMainHand();
         GunDef gun = player.isDead() ? null : items.gunOf(held);
-        boolean aiming = gun != null && player.isSneaking();
+        boolean aiming = gun != null && (session.modded ? session.modAim : player.isSneaking());
         setAiming(player, aiming ? gun.aimSlow() : 0);
         if (gun == null) {
             session.reload = null;
             session.trigger.release();
+            session.shots.clear();
         } else {
-            items.setAiming(held, gun, aiming && session.reload == null);
+            // 모드는 조준 자세를 직접 그린다.
+            items.setAiming(held, gun, !session.modded && aiming && session.reload == null);
             tickReload(player, session, gun, held, now);
-            if (session.trigger.poll(gun.spec(), now)) {
-                shoot(player, session, gun, held, aiming, moving, now);
+            if (session.modded) {
+                for (ModMessage.Shot shot; (shot = session.shots.poll()) != null; ) {
+                    if (session.cadence.allow(now, gun.spec().fireIntervalTicks())) {
+                        Location eye = player.getEyeLocation();
+                        eye.setRotation(shot.yaw(), shot.pitch());
+                        shoot(player, eye, session, gun, held, aiming, moving, now);
+                    }
+                }
+            } else if (session.trigger.poll(gun.spec(), now)) {
+                shoot(player, player.getEyeLocation(), session, gun, held, aiming, moving, now);
             }
+        }
+        if (session.modded && session.toldReloading != (session.reload != null)) {
+            session.toldReloading = session.reload != null;
+            reloadChange.accept(player, session.toldReloading);
         }
         applyRecoil(player, session);
     }
@@ -156,8 +206,8 @@ public final class WeaponService {
         }
     }
 
-    private void shoot(Player player, Session session, GunDef gun, ItemStack held, boolean aiming, boolean moving,
-                       long now) {
+    private void shoot(Player player, Location eye, Session session, GunDef gun, ItemStack held, boolean aiming,
+                       boolean moving, long now) {
         int loaded = items.rounds(held);
         if (session.reload != null) {
             if (gun.spec().reloadStyle() != ReloadStyle.SINGLE || loaded == 0) {
@@ -173,9 +223,11 @@ public final class WeaponService {
         }
         items.setRounds(held, loaded - 1);
         effects.muzzle(player, gun, aiming);
-        hitscan.fire(player, gun, aiming, moving);
+        hitscan.fire(player, eye, gun, aiming, moving);
         publish(player, gun.spec().noiseId());
-        session.recoil.kick(gun.spec().recoil(), aiming, ThreadLocalRandom.current().nextDouble(-1, 1));
+        if (!session.modded) {
+            session.recoil.kick(gun.spec().recoil(), aiming, ThreadLocalRandom.current().nextDouble(-1, 1));
+        }
     }
 
     private void applyRecoil(Player player, Session session) {
@@ -216,6 +268,11 @@ public final class WeaponService {
     private static final class Session {
         private final Trigger trigger = new Trigger();
         private final RecoilState recoil = new RecoilState();
+        private final Cadence cadence = new Cadence();
+        private final Deque<ModMessage.Shot> shots = new ArrayDeque<>();
+        private boolean modded;
+        private boolean modAim;
+        private boolean toldReloading;
         private Reload reload;
         private int nextReloadCue;
         private long noticeUntil;
