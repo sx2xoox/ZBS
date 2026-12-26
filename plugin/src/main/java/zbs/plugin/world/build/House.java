@@ -51,6 +51,7 @@ final class House {
                 c.set(x, y, 1, Mix.TRIM);
             }
         }
+        c.damp(1, w - 2, 1, 0);
         int door = w / 2;
         for (int z = 0; z >= -1; z--) {
             c.set(door, 0, z, "air");

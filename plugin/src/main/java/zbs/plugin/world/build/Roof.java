@@ -40,7 +40,7 @@ final class Roof {
                 boolean corner = (dx == 0 || dx == 3) && (dz == 0 || dz == 3);
                 for (int h = 3; h < 6; h++) {
                     c.set(x + dx, y + h, z + dz, corner ? "stripped_dark_oak_log"
-                            : c.any("light_gray_concrete", "light_gray_concrete", "andesite"));
+                            : "light_gray_concrete");
                 }
                 c.set(x + dx, y + 6, z + dz, "smooth_stone_slab");
             }
@@ -93,12 +93,17 @@ final class Roof {
         }
     }
 
-    /** 고인 물 자국과 이끼, 떨어진 콘크리트. */
+    /** 물이 고이는 난간 구석에만 낀 이끼와 낙엽. */
     static void weather(Canvas c, int w, int d, int y) {
-        for (int x = 1; x < w - 1; x++) {
-            for (int z = -d + 2; z < 0; z++) {
-                if (c.empty(x, y, z) && c.chance(9)) {
-                    c.set(x, y, z, c.any("moss_carpet", "moss_carpet", "leaf_litter", "tuff_slab"));
+        int[][] corners = {{1, -1, 1, -1}, {w - 2, -1, -1, -1}, {1, -d + 2, 1, 1}, {w - 2, -d + 2, -1, 1}};
+        int first = c.between(0, 3);
+        for (int i = 0; i < 2; i++) {
+            int[] corner = corners[(first + i * 2) % 4];
+            int reach = c.between(2, 4);
+            for (int a = 0; a < reach; a++) {
+                for (int b = 0; a + b < reach; b++) {
+                    c.add(corner[0] + a * corner[2], y, corner[1] + b * corner[3], i == 0 ? "moss_carpet"
+                            : "leaf_litter[segment_amount=4]");
                 }
             }
         }

@@ -79,9 +79,7 @@ public final class ZbsPlugin extends JavaPlugin implements Listener {
                 new WorldGuard(this::config));
         startPackServer();
         SampleMap.reopen(loot::mark);
-        ZbsCommand command = new ZbsCommand(this);
-        getCommand("zbs").setExecutor(command);
-        getCommand("zbs").setTabCompleter(command);
+        registerCommand("zbs", "서버 관리", new ZbsCommand(this));
         Bukkit.getScheduler().runTaskTimer(this, this::tick, 1, 1);
     }
 

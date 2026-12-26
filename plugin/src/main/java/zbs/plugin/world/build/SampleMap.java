@@ -13,7 +13,7 @@ import org.bukkit.block.Block;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
- * 시안 세 장을 옮긴 견본 구역. 해안 거리, 구도심 교차로, 구도심역이 한 줄로 이어진다.
+ * 시안을 옮긴 견본 구역. 안개 해안 거리, 늦가을 구도심 교차로, 구도심 남역이 한 줄로 이어진다.
  * 전용 월드에만 짓고, 시드를 고정해 언제 만들어도 같은 모양이다.
  *
  * <p>Phase 3의 전체 맵은 여기 쓰인 {@link Building}, {@link House}, {@link Props}를 부품으로 쓴다.
@@ -101,7 +101,7 @@ public final class SampleMap {
                     c.set(x, y + 1, z, "tall_grass[half=lower]");
                     c.set(x, y + 2, z, "tall_grass[half=upper]");
                 } else if (roll < 395) {
-                    c.set(x, y + 1, z, "azalea_leaves");
+                    c.set(x, y + 1, z, "oak_leaves");
                 }
             }
         }

@@ -103,7 +103,7 @@ final class Canvas {
     }
 
     void set(int x, int y, int z, Mix mix) {
-        set(x, y, z, mix.at(blend(worldX(x, z), originY + y, worldZ(x, z))));
+        set(x, y, z, mix.body());
     }
 
     /** 비어 있을 때만 놓는다. */
@@ -182,13 +182,37 @@ final class Canvas {
         });
     }
 
-    /** 바닥에 잔해를 흩뿌린다. 바닥이 없거나 이미 무언가 있는 칸은 건너뛴다. */
-    void rubble(int x0, int z0, int x1, int z1, int y, int pieces) {
-        for (int i = 0; i < pieces; i++) {
-            int x = between(x0, x1);
-            int z = between(z0, z1);
-            if (empty(x, y, z) && block(x, y - 1, z).getType().isOccluding()) {
-                set(x, y, z, Mix.RUBBLE.at(random().nextDouble()));
+    /** 재질을 낡은 짝으로 바꾼다. 창턱 아래, 배관 옆, 벽 밑단처럼 이유가 있는 자리에만 부른다. */
+    void wear(int x, int y, int z) {
+        String worn = Mix.wornOf(block(x, y, z).getType().getKey().getKey());
+        if (worn != null) {
+            set(x, y, z, worn);
+        }
+    }
+
+    /** 벽 밑단에 젖은 자국을 한 덩어리 낸다. 가운데가 한 칸 더 높다. */
+    void damp(int x0, int x1, int y, int z) {
+        int length = between(3, 5);
+        int start = between(x0, Math.max(x0, x1 - length));
+        for (int x = start; x < start + length && x <= x1; x++) {
+            wear(x, y, z);
+            if (x == start + length / 2) {
+                wear(x, y + 1, z);
+            }
+        }
+    }
+
+    /** 한 재질로 쌓인 잔해 더미 하나. 자리가 없으면 놓지 않는다. */
+    void heap(int x0, int z0, int x1, int z1, int y) {
+        int x = between(x0, x1);
+        int z = between(z0, z1);
+        String stone = any("cobblestone", "stone_brick", "tuff");
+        for (int[] part : new int[][] {{0, 0}, {1, 0}, {0, 1}, {-1, 0}}) {
+            int px = x + part[0];
+            int pz = z + part[1];
+            boolean inside = px >= x0 && px <= x1 && pz >= z0 && pz <= z1;
+            if (inside && empty(px, y, pz) && block(px, y - 1, pz).getType().isOccluding()) {
+                set(px, y, pz, stone + "_slab");
             }
         }
     }
@@ -245,30 +269,6 @@ final class Canvas {
             case 2 -> -z;
             default -> -x;
         };
-    }
-
-    /** 얼룩이 뭉쳐 보이도록 완만한 잡음에 낱칸 난수를 섞는다. */
-    private double blend(int x, int y, int z) {
-        double patch = 0;
-        double fx = Math.floorMod(x, 3) / 3.0;
-        double fy = Math.floorMod(y, 3) / 3.0;
-        double fz = Math.floorMod(z, 3) / 3.0;
-        for (int corner = 0; corner < 8; corner++) {
-            int dx = corner & 1;
-            int dy = corner >> 1 & 1;
-            int dz = corner >> 2;
-            patch += (dx == 1 ? fx : 1 - fx) * (dy == 1 ? fy : 1 - fy) * (dz == 1 ? fz : 1 - fz)
-                    * hash(Math.floorDiv(x, 3) + dx, Math.floorDiv(y, 3) + dy, Math.floorDiv(z, 3) + dz);
-        }
-        double value = patch * 0.62 + shared.random.nextDouble() * 0.38;
-        return Math.clamp((value - 0.5) * 1.75 + 0.5, 0, 0.9999);
-    }
-
-    private static double hash(int x, int y, int z) {
-        long h = x * 73856093L ^ y * 19349663L ^ z * 83492791L;
-        h = (h ^ h >>> 13) * 0x5bd1e995L;
-        h ^= h >>> 15;
-        return (h & 0xFFFF) / 65536.0;
     }
 
     private record Shared(World world, Random random, BiConsumer<Block, String> lootMarker,

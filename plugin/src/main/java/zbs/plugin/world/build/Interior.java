@@ -18,7 +18,7 @@ final class Interior {
             case OFFICE -> office(c, x0, z0, x1, z1, y);
             case HARDWARE -> hardware(c, x0, z0, x1, z1, y);
         }
-        c.rubble(x0, z0, x1, z1, y, (x1 - x0) * (z1 - z0) / 12);
+        c.heap(x0, z0, x1, z1, y);
         // 방 셋 중 하나만 등이 살아 있다.
         int lampX = (x0 + x1) / 2;
         int lampZ = (z0 + z1) / 2;

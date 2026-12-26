@@ -93,6 +93,15 @@ final class Props {
         }
     }
 
+    /** 네모나게 다시 깐 아스팔트. */
+    static void patch(Canvas c, int x0, int z0, int width, int depth) {
+        for (int x = x0; x < x0 + width; x++) {
+            for (int z = z0; z < z0 + depth; z++) {
+                c.wear(x, -1, z);
+            }
+        }
+    }
+
     /** 연석으로 두른 가로수 화단. */
     static void planter(Canvas c, int x, int z) {
         for (int dx = -1; dx <= 1; dx++) {
@@ -105,6 +114,19 @@ final class Props {
             }
         }
         tree(c, x, 0, z);
+    }
+
+    /** 바람에 몰린 낙엽. 가운데가 두껍고 가장자리로 갈수록 얇다. */
+    static void leaves(Canvas c, int x, int z, int reach) {
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                int amount = 4 - Math.abs(dx) * 3 / Math.max(1, reach) - Math.abs(dz);
+                if (amount > 0 && c.block(x + dx, -1, z + dz).getType().isOccluding()) {
+                    c.add(x + dx, 0, z + dz, "leaf_litter[segment_amount=" + amount + ",facing="
+                            + c.any("north", "east", "south", "west") + "]");
+                }
+            }
+        }
     }
 
     static void pole(Canvas c, int x, int z, int height, boolean alongX) {
@@ -138,7 +160,7 @@ final class Props {
             c.set(x, y, z, "andesite_wall");
         }
         if (state == 2) {
-            c.rubble(x - 1, z - 1, x + 3, z + 1, 0, 3);
+            c.heap(x - 1, z + 1, x + 3, z + 1, 0);
             c.add(x + 1, 0, z, "andesite_wall");
             c.add(x + 2, 0, z, "andesite_wall");
             return;
@@ -151,9 +173,9 @@ final class Props {
 
     static void sandbags(Canvas c, int x0, int x1, int z) {
         for (int x = x0; x <= x1; x++) {
-            c.set(x, 0, z, c.any("packed_mud", "packed_mud", "smooth_sandstone"));
+            c.set(x, 0, z, "packed_mud");
             if (x > x0 && x < x1) {
-                c.set(x, 1, z, c.any("mud_brick_slab", "smooth_sandstone_slab", "packed_mud"));
+                c.set(x, 1, z, (x - x0) % 3 == 2 ? "packed_mud" : "mud_brick_slab");
             }
             if (c.chance(35)) {
                 c.add(x, 0, z + 1, "mud_brick_slab");
@@ -163,7 +185,7 @@ final class Props {
 
     static void barrier(Canvas c, int x, int z, int length) {
         for (int i = 0; i < length; i++) {
-            c.set(x + i, 0, z, c.any("smooth_stone", "light_gray_concrete", "andesite"));
+            c.set(x + i, 0, z, "light_gray_concrete");
             if (!c.chance(12)) {
                 c.set(x + i, 1, z, i % 3 == 1 ? "waxed_cut_copper_slab" : "smooth_stone_slab");
             }
@@ -198,7 +220,7 @@ final class Props {
             return;
         }
         double radius = c.between(20, 32) / 10.0;
-        String leaf = c.any("oak_leaves", "oak_leaves", "azalea_leaves", "mangrove_leaves");
+        String leaf = "oak_leaves";
         int reach = (int) Math.ceil(radius);
         for (int dx = -reach; dx <= reach; dx++) {
             for (int dy = -2; dy <= 2; dy++) {

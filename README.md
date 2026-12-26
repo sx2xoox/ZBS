@@ -9,7 +9,7 @@
 - 서버: Paper **26.4** (build 71), Java **25**
 - 클라이언트: 마인크래프트 자바 에디션 **26.4**. 26.4.1은 프로토콜 번호가 달라 이 서버에 바로 접속할 수 없다.
 
-설계서에는 Java 21로 적혀 있지만 Paper 26.x는 Java 25 이상이 필요하다.
+Paper 26.x는 Java 25 이상이 필요하다.
 
 ## 빌드
 
@@ -27,7 +27,7 @@
 ## 해보기
 
 1. 서버 콘솔에서 `op <이름>`
-2. 게임에서 `/zbs test [coast|town|station]` — 전용 월드 `zbs_sample`에 견본 구역(해안 도로, 도심 교차로, 구도심역)을 짓고 이동한다. 기존 월드는 건드리지 않는다.
+2. 게임에서 `/zbs test [coast|town|station]` — 전용 월드 `zbs_sample`에 견본 구역(안개 해안, 늦가을 도심, 구도심 남역)을 짓고 이동한다. 기존 월드는 건드리지 않는다.
    이전 버전을 쓰던 서버는 `plugins/ZBS/zones.yml`을 지우고 다시 시작해야 새 구역의 전리품 등급이 적용된다.
 3. `/zbs give pistol`, `/zbs give ammo_9mm 60`
 
@@ -54,6 +54,7 @@
 
 Phase 2 이후의 연결점:
 
+- 구역별 안개·하늘·잎 색은 `plugin/src/main/resources/datapack`의 바이옴 파일이다. 시작할 때 등록되고 클라이언트로 전달된다.
 - 발전기처럼 소리를 내는 것은 `NoiseBus.publish`만 부르면 좀비와 HUD가 반응한다.
-- 5,000×5,000 티어 지도는 `ZoneResolver`를 새로 구현해 `ZbsPlugin.apply`에서 바꾼다.
+- 7,000×7,000 티어 지도는 `ZoneResolver`를 새로 구현해 `ZbsPlugin.apply`에서 바꾼다.
 - 전리품 표시는 상자 블록 자체에 저장되므로 구조물 템플릿을 복사하면 함께 따라간다.

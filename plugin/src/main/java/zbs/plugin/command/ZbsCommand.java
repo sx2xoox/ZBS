@@ -1,5 +1,8 @@
 package zbs.plugin.command;
 
+import io.papermc.paper.command.brigadier.BasicCommand;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
@@ -8,9 +11,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
-import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import zbs.core.noise.NoiseEvent;
@@ -22,7 +23,7 @@ import zbs.plugin.loot.LootService;
 import zbs.plugin.world.build.SampleMap;
 
 /** /zbs 관리 명령. */
-public final class ZbsCommand implements TabExecutor {
+public final class ZbsCommand implements BasicCommand {
 
     private static final List<String> ACTIONS = List.of("test", "give", "spawn", "noise", "loot", "stats", "reload");
     private static final int MAX_AMOUNT = 640;
@@ -35,7 +36,13 @@ public final class ZbsCommand implements TabExecutor {
     }
 
     @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+    public String permission() {
+        return "zbs.admin";
+    }
+
+    @Override
+    public void execute(CommandSourceStack source, String[] args) {
+        CommandSender sender = source.getSender();
         String action = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
         switch (action) {
             case "stats" -> stats(sender);
@@ -43,7 +50,7 @@ public final class ZbsCommand implements TabExecutor {
             case "test", "give", "spawn", "noise", "loot" -> {
                 if (!(sender instanceof Player player)) {
                     reply(sender, "게임 안에서만 쓸 수 있음");
-                    return true;
+                    return;
                 }
                 switch (action) {
                     case "test" -> test(player, args);
@@ -53,11 +60,8 @@ public final class ZbsCommand implements TabExecutor {
                     default -> loot(player, args);
                 }
             }
-            default -> {
-                return false;
-            }
+            default -> reply(sender, "/zbs <" + String.join("|", ACTIONS) + ">");
         }
-        return true;
     }
 
     private void test(Player player, String[] args) {
@@ -141,7 +145,7 @@ public final class ZbsCommand implements TabExecutor {
     }
 
     @Override
-    public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
+    public Collection<String> suggest(CommandSourceStack source, String[] args) {
         var config = plugin.config();
         Stream<String> options = switch (args.length) {
             case 1 -> ACTIONS.stream();

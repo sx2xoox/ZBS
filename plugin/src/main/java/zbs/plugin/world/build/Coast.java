@@ -20,6 +20,9 @@ final class Coast {
 
     void build() {
         road();
+        Props.patch(c, -88, 1, 6, 3);
+        Props.patch(c, -31, -3, 5, 2);
+        Props.patch(c, 17, 1, 7, 3);
         yards();
         terraces();
         fuelStation(-94);
@@ -28,14 +31,14 @@ final class Coast {
                 List.of(new Shop(Use.HARDWARE, "torn", "gray_terracotta", "brown_terracotta", "", "대성철물", "공구 수도", ""),
                         new Shop(Use.STORE, "shutter", "white_terracotta", "blue_terracotta", "", "남해낚시", "미끼 얼음", "")),
                 Use.APARTMENT, List.of("laundry", "vents"), -1));
-        Building.raise(c.at(-26, 0, -9, 0), new Plan(14, 13, 3, Mix.BRICK, Mix.TRIM,
+        Building.raise(c.at(-26, 0, -9, 0), new Plan(14, 13, 3, Mix.CONCRETE, Mix.TRIM,
                 List.of(new Shop(Use.OFFICE, "window", "red_terracotta", "white_terracotta", "", "해안여관", "2층 접수", "")),
                 Use.APARTMENT, List.of("antenna", "railing"), 3));
         House.raise(c.at(-6, 0, -8, 0), 12, 11, Mix.OLIVE, "mud_brick");
         House.raise(c.at(12, 0, -10, 0), 11, 11, Mix.PALE, "deepslate_tile");
         hillside();
         harbour();
-        Props.car(c.at(-104, 0, -10, 0), true, "granite");
+        Props.car(c.at(-104, 0, -10, 0), true, "smooth_sandstone");
         Props.car(c.at(-52, 0, -4, 0), false, "smooth_quartz");
         for (int x = -114; x < 40; x += 22) {
             Props.pole(c, x, -7, 11, true);
@@ -73,9 +76,9 @@ final class Coast {
                 c.set(x, -1, z, Mix.ROAD);
             }
             for (int z = -7; z <= -5; z++) {
-                c.set(x, -1, z, z == -5 ? Mix.TRIM : Mix.PAVING);
+                c.set(x, -1, z, drain(x + 11) && z == -5 ? Mix.CORNER : z == -5 ? Mix.TRIM : Mix.PAVING);
             }
-            c.set(x, -1, 5, c.chance(9) ? Mix.CORNER : Mix.PAVING);
+            c.set(x, -1, 5, drain(x) ? Mix.CORNER : Mix.PAVING);
             if (!c.chance(4)) {
                 c.set(x, -1, -4, "smooth_stone");
             }
@@ -84,14 +87,29 @@ final class Coast {
                 c.set(x, y, 6, Mix.RETAINING);
                 c.set(x, y, 7, Mix.RETAINING);
             }
+            // 물때는 배수 구멍 아래로만 흐른다.
+            if (Math.floorMod(x, 13) == 3) {
+                for (int y = -6; y < -1; y++) {
+                    c.wear(x, y, 7);
+                    if (y < -4) {
+                        c.wear(x + 1, y, 7);
+                        c.wear(x - 1, y, 7);
+                    }
+                }
+            }
             boolean merlon = Math.floorMod(x, 6) < 4;
             if (merlon && !c.chance(8)) {
                 c.set(x, 0, 6, Mix.TRIM);
-                c.set(x, 1, 6, c.any("smooth_stone_slab", "smooth_stone_slab", "stone_brick_slab", "air"));
+                c.set(x, 1, 6, "smooth_stone_slab");
             } else {
                 c.set(x, 0, 6, "stone_brick_slab");
             }
         }
+    }
+
+    /** 연석 틈에 흙이 쌓이는 배수구 자리. */
+    private static boolean drain(int x) {
+        return Math.floorMod(x, 37) < 3;
     }
 
     /** 비탈을 받치는 돌담과 오르는 계단. */
@@ -139,9 +157,9 @@ final class Coast {
     private void hillside() {
         House.raise(c.at(-112, 4, -29, 0), 13, 11, Mix.PALE, "deepslate_tile");
         House.raise(c.at(-90, 4, -31, 0), 12, 11, Mix.OLIVE, "granite");
-        House.raise(c.at(-60, 4, -28, 0), 14, 11, Mix.BRICK, "brick");
+        House.raise(c.at(-60, 4, -28, 0), 14, 11, Mix.CONCRETE, "deepslate_tile");
         House.raise(c.at(-20, 4, -30, 0), 12, 11, Mix.PALE, "brick");
-        House.raise(c.at(-82, 8, -51, 0), 13, 11, Mix.BRICK, "deepslate_tile");
+        House.raise(c.at(-82, 8, -51, 0), 13, 11, Mix.CONCRETE, "deepslate_tile");
         House.raise(c.at(-48, 8, -52, 0), 11, 11, Mix.OLIVE, "brick");
         House.raise(c.at(-14, 8, -50, 0), 13, 11, Mix.PALE, "deepslate_tile");
         // 텃밭과 울타리
@@ -176,7 +194,7 @@ final class Coast {
                 shop.set(x, -1, z, Mix.FLOOR);
                 for (int y = 0; y < 4; y++) {
                     if (outer) {
-                        shop.set(x, y, z, y == 0 ? Mix.BRICK : Mix.OLIVE);
+                        shop.set(x, y, z, y == 0 ? Mix.CONCRETE : Mix.OLIVE);
                     }
                 }
                 shop.set(x, 4, z, Mix.RETAINING);
@@ -222,7 +240,7 @@ final class Coast {
             for (int z = 0; z < 8; z++) {
                 boolean rim = x == 0 || x == 17 || z == 0 || z == 7;
                 if (rim || !c.chance(6)) {
-                    canopy.set(x, 6, z, Mix.COPPER);
+                    canopy.set(x, 6, z, Mix.OLIVE);
                 }
                 if (rim && !c.chance(6)) {
                     canopy.set(x, 7, z, Mix.COPPER);
@@ -234,7 +252,7 @@ final class Coast {
         for (int x : new int[] {2, 15}) {
             for (int z : new int[] {2, 5}) {
                 for (int y = 0; y < 6; y++) {
-                    canopy.set(x, y, z, y == 0 ? "polished_andesite" : Mix.TRIM.at(c.random().nextDouble()));
+                    canopy.set(x, y, z, y == 0 ? "polished_andesite" : Mix.TRIM.body());
                 }
             }
         }
@@ -276,7 +294,7 @@ final class Coast {
         for (int z = 8; z <= 27; z++) {
             for (int x = -58; x <= -54; x++) {
                 if (!c.chance(6)) {
-                    c.set(x, -1, z, c.any("spruce_planks", "dark_oak_planks", "spruce_planks", "stripped_spruce_log[axis=z]"));
+                    c.set(x, -1, z, "spruce_planks");
                 }
             }
             for (int x : new int[] {-59, -53}) {
@@ -313,13 +331,13 @@ final class Coast {
                 boolean hull = Math.abs(z) == half || x == 0;
                 for (int y = -2; y < 3; y++) {
                     if (hull) {
-                        b.set(x, y, 4 + z, y < 0 ? "brown_concrete" : Mix.COPPER.at(b.random().nextDouble()));
+                        b.set(x, y, 4 + z, y < 0 ? "brown_concrete" : Mix.COPPER.body());
                     } else {
-                        b.set(x, y, 4 + z, y == 2 ? c.any("spruce_planks", "dark_oak_planks") : "air");
+                        b.set(x, y, 4 + z, y == 2 ? "spruce_planks" : "air");
                     }
                 }
                 if (hull && x % 4 != 1) {
-                    b.set(x, 3, 4 + z, "waxed_cut_copper_slab");
+                    b.set(x, 3, 4 + z, "dark_oak_slab");
                 }
             }
         }
@@ -328,9 +346,9 @@ final class Coast {
                 boolean wall = x == 4 || x == 9 || z == 2 || z == 6;
                 for (int y = 3; y < 6; y++) {
                     boolean glass = y == 4 && (x + z) % 2 == 0;
-                    b.set(x, y, z, wall ? glass ? "gray_stained_glass_pane" : Mix.COPPER.at(b.random().nextDouble()) : "air");
+                    b.set(x, y, z, wall ? glass ? "gray_stained_glass_pane" : Mix.COPPER.body() : "air");
                 }
-                b.set(x, 6, z, "waxed_cut_copper_slab");
+                b.set(x, 6, z, "dark_oak_slab");
             }
         }
         b.set(4, 3, 4, "air");

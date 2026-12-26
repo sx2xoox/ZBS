@@ -1,8 +1,11 @@
 package zbs.plugin.world.build;
 
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import java.util.List;
 import java.util.Random;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Biome;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.ChunkGenerator;
@@ -24,9 +27,16 @@ final class Terrain extends ChunkGenerator {
     private final SimplexOctaveGenerator hills = new SimplexOctaveGenerator(20261225L, 4);
     private final SimplexOctaveGenerator detail = new SimplexOctaveGenerator(77L, 2);
 
+    private static final Biome COAST = biome("fog_coast");
+    private static final Biome AUTUMN = biome("late_autumn");
+
     Terrain() {
         hills.setScale(1 / 90.0);
         detail.setScale(1 / 14.0);
+    }
+
+    private static Biome biome(String name) {
+        return RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).getOrThrow(new NamespacedKey("zbs", name));
     }
 
     /** 땅 표면 블록의 y. */
@@ -73,7 +83,7 @@ final class Terrain extends ChunkGenerator {
                 data.setRegion(dx, info.getMinHeight(), dz, dx + 1, info.getMinHeight() + 1, dz + 1, Material.BEDROCK);
                 data.setRegion(dx, info.getMinHeight() + 1, dz, dx + 1, top - 3, dz + 1, Material.STONE);
                 data.setRegion(dx, top - 3, dz, dx + 1, top, dz + 1, Material.DIRT);
-                data.setBlock(dx, top, dz, surface(random, top, slope));
+                data.setBlock(dx, top, dz, surface(x, z, top, slope));
                 if (top < SEA) {
                     data.setRegion(dx, top + 1, dz, dx + 1, SEA + 1, dz + 1, Material.WATER);
                 }
@@ -81,16 +91,15 @@ final class Terrain extends ChunkGenerator {
         }
     }
 
-    private static Material surface(Random random, int top, int slope) {
-        int roll = random.nextInt(100);
+    private Material surface(int x, int z, int top, int slope) {
+        double patch = hills.noise(x * 4.0, z * 4.0, 0.5, 0.5, true);
         if (top <= SEA + 1) {
-            return roll < 45 ? Material.GRAVEL : roll < 80 ? Material.SAND : Material.ANDESITE;
+            return patch < 0.1 ? Material.GRAVEL : Material.SAND;
         }
         if (slope >= 3) {
-            return roll < 50 ? Material.STONE : roll < 80 ? Material.ANDESITE : Material.MOSSY_COBBLESTONE;
+            return Material.STONE;
         }
-        return roll < 94 ? Material.GRASS_BLOCK : roll < 97 ? Material.COARSE_DIRT
-                : roll < 99 ? Material.PODZOL : Material.MOSS_BLOCK;
+        return patch > 0.62 ? Material.COARSE_DIRT : patch < -0.68 ? Material.PODZOL : Material.GRASS_BLOCK;
     }
 
     @Override
@@ -98,12 +107,12 @@ final class Terrain extends ChunkGenerator {
         return new BiomeProvider() {
             @Override
             public Biome getBiome(WorldInfo world, int x, int y, int z) {
-                return Biome.SWAMP;
+                return x < CITY_EDGE + 8 ? COAST : AUTUMN;
             }
 
             @Override
             public List<Biome> getBiomes(WorldInfo world) {
-                return List.of(Biome.SWAMP);
+                return List.of(COAST, AUTUMN);
             }
         };
     }

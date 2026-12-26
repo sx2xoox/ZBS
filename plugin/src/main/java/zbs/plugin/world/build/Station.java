@@ -63,7 +63,7 @@ final class Station {
     /** 밝은 타일 벽. 눈높이에 올리브색 띠를 두르고 바닥 쪽만 어둡다. */
     private void tile(int x, int y, int z, int height) {
         if (height == 3) {
-            c.set(x, y, z, c.chance(92) ? "green_terracotta" : "lime_terracotta");
+            c.set(x, y, z, "green_terracotta");
         } else {
             c.set(x, y, z, height < 0 ? Mix.STATION_WALL : Mix.TILE);
         }
@@ -88,9 +88,9 @@ final class Station {
                     }
                 }
                 for (int dz = -2; dz <= 2; dz++) {
-                    c.set(x, PLATFORM - 4, lane + dz, c.any("gravel", "gravel", "tuff", "cobblestone"));
+                    c.set(x, PLATFORM - 4, lane + dz, "gravel");
                     if (Math.floorMod(x, 2) == 0 && Math.abs(dz) < 2) {
-                        c.set(x, PLATFORM - 4, lane + dz, c.any("dark_oak_planks", "polished_deepslate"));
+                        c.set(x, PLATFORM - 4, lane + dz, "dark_oak_planks");
                     }
                 }
                 if (!c.chance(2)) {
@@ -126,7 +126,7 @@ final class Station {
             for (int side : new int[] {-1, 1}) {
                 c.set(x, PLATFORM - 1, side * 7, "smooth_stone");
                 if (!c.chance(6)) {
-                    c.set(x, PLATFORM - 1, side * 6, c.chance(75) ? "yellow_concrete" : "yellow_concrete_powder");
+                    c.set(x, PLATFORM - 1, side * 6, "yellow_concrete");
                 }
             }
             if (Math.floorMod(x, 8) == 0) {
@@ -139,7 +139,7 @@ final class Station {
             for (int side : new int[] {-1, 1}) {
                 if (side < 0 ? kept : c.chance(22)) {
                     c.set(x, PLATFORM, side * 7, "smooth_quartz");
-                    c.set(x, PLATFORM + 1, side * 7, c.any("white_concrete", "light_gray_concrete"));
+                    c.set(x, PLATFORM + 1, side * 7, "white_concrete");
                     c.set(x, PLATFORM + 2, side * 7, "smooth_stone_slab");
                     c.set(x + 1, PLATFORM, side * 7, "iron_bars");
                     if (!c.chance(30)) {
@@ -176,7 +176,7 @@ final class Station {
         }
         for (int z : new int[] {-3, 3}) {
             for (int y = PLATFORM; y < CONCOURSE - 3; y++) {
-                c.set(x, y, z, y == PLATFORM ? "polished_andesite" : Mix.STEEL.at(c.random().nextDouble()));
+                c.set(x, y, z, y == PLATFORM ? "polished_andesite" : Mix.STEEL.body());
             }
             c.set(x - 1, CONCOURSE - 4, z, "polished_deepslate_stairs[facing=east,half=top]");
             c.set(x + 1, CONCOURSE - 4, z, "polished_deepslate_stairs[facing=west,half=top]");
@@ -249,7 +249,7 @@ final class Station {
         for (int x = x0; x <= x0 + 9; x++) {
             for (int y = CONCOURSE; y < CONCOURSE + 4; y++) {
                 boolean window = y == CONCOURSE + 1 && x > x0 + 4;
-                c.set(x, y, -4, window ? c.any("gray_stained_glass_pane", "air") : Mix.PLASTER.at(c.random().nextDouble()));
+                c.set(x, y, -4, window ? c.any("gray_stained_glass_pane", "air") : Mix.PLASTER.body());
             }
         }
         for (int z = -9; z < -4; z++) {
@@ -275,7 +275,7 @@ final class Station {
         c.set(60, CONCOURSE + 2, 3, "lantern[hanging=true]");
         c.set(60, CONCOURSE + 3, 3, "polished_deepslate");
         c.set(80, CONCOURSE + 3, -5, "waxed_copper_bulb[lit=false]");
-        c.rubble(x0, -9, x1, 9, CONCOURSE, 10);
+        c.heap(x0 + 1, -8, x0 + 8, 9, CONCOURSE);
         for (int z : new int[] {-3, 0, 3}) {
             c.fill(73, CONCOURSE, z, 75, CONCOURSE + 1, z, "air");
         }
@@ -335,7 +335,7 @@ final class Station {
         for (int z : new int[] {8, 9, 10}) {
             c.set(67, 3, z, "orange_terracotta");
         }
-        c.at(67, 0, 9, 3).sign(0, 3, 1, "birch", DyeColor.BLACK, "1호선", "구도심역", "", "전력 꺼짐");
+        c.at(67, 0, 9, 3).sign(0, 3, 1, "birch", DyeColor.BLACK, "1호선", "구도심 남역", "", "전력 꺼짐");
         c.set(65, 2, 8, "iron_chain");
         c.set(67, -1, 9, "yellow_concrete");
         c.set(67, -1, 8, "yellow_concrete");
@@ -375,7 +375,7 @@ final class Station {
                 b.set(x, y, 0, frame ? "polished_blackstone" : y == 1 ? "orange_terracotta" : "white_concrete");
             }
         }
-        b.text(4.5, 2.05, 1.02, 3.4f, 0x2E302F, "구도심");
+        b.text(4.5, 2.05, 1.02, 3.4f, 0x2E302F, "구도심 남");
         b.text(4.5, 1.2, 1.02, 1.7f, 0xF2EFE6, northWall ? "남부 해안  ◀  1호선  ▶  중앙 환승역"
                 : "중앙 환승역  ◀  1호선  ▶  남부 해안");
     }
@@ -444,7 +444,9 @@ final class Station {
             c.set(x, PLATFORM, -4, x == 94 ? "red_concrete" : "light_gray_concrete");
             c.set(x, PLATFORM + 1, -4, x == 94 ? "red_terracotta" : "gray_stained_glass");
         }
-        c.rubble(WEST, -6, EAST, 6, PLATFORM, 24);
+        for (int x = WEST + 6; x < EAST; x += 26) {
+            c.heap(x, 4, x + 8, 5, PLATFORM);
+        }
         trackSteps();
     }
 }

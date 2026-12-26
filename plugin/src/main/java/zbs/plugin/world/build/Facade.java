@@ -12,6 +12,7 @@ final class Facade {
     /** 창 하나. 온전한 창, 깨진 창, 판자로 막은 창, 방범창이 섞인다. */
     static void window(Canvas c, int x, int y, int width, int height, String sill) {
         int state = c.between(0, 99);
+        String board = c.any("spruce_planks", "dark_oak_planks");
         for (int i = x; i < x + width; i++) {
             for (int j = y; j < y + height; j++) {
                 c.set(i, j, 0, "air");
@@ -19,7 +20,7 @@ final class Facade {
                 boolean shard = state >= 42 && state < 62 && c.chance(25);
                 c.set(i, j, -1, whole || shard ? "gray_stained_glass_pane" : "air");
                 if (state >= 62 && state < 88) {
-                    c.set(i, j, -1, c.any("spruce_planks", "dark_oak_planks", "spruce_planks", "stripped_spruce_log[axis=x]"));
+                    c.set(i, j, -1, board);
                     if (c.chance(55)) {
                         c.set(i, j, 0, "spruce_trapdoor[facing=south,open=true,half=" + c.any("top", "bottom") + "]");
                     }
@@ -29,21 +30,31 @@ final class Facade {
             }
             c.add(i, y - 1, 1, sill + "[type=top]");
         }
+        // 창턱 끝으로 빗물이 흘러내린 자국
+        if (c.chance(45)) {
+            int side = c.chance(50) ? x : x + width - 1;
+            c.wear(side, y - 1, 0);
+            c.wear(side, y - 2, 0);
+        }
     }
 
     /** 실외기. 벽에서 한 칸 튀어나온다. */
     static void airConditioner(Canvas c, int x, int y) {
         if (c.empty(x, y, 1) && c.empty(x, y, 2)) {
-            c.set(x, y, 1, c.any("smooth_quartz", "white_concrete", "light_gray_concrete"));
+            c.set(x, y, 1, "smooth_quartz");
             c.set(x, y, 2, "iron_trapdoor[facing=south,open=true]");
             c.add(x, y - 1, 1, "iron_chain");
+            c.wear(x, y - 1, 0);
         }
     }
 
     static void pipe(Canvas c, int x, int y0, int y1) {
         for (int y = y0; y <= y1; y++) {
-            c.add(x, y, 1, c.chance(80) ? "waxed_lightning_rod[facing=up]" : "waxed_lightning_rod[facing=up]");
+            c.add(x, y, 1, "waxed_lightning_rod[facing=up]");
         }
+        c.wear(x, y0, 0);
+        c.wear(x, y0 + 1, 0);
+        c.wear(x + 1, y0, 0);
     }
 
     static void vines(Canvas c, int x, int top, int length) {
@@ -52,7 +63,7 @@ final class Facade {
                 int fade = (top - y) * 100 / Math.max(1, length);
                 if (c.chance(dx == 0 ? 95 : 62 - fade / 2) && c.empty(x + dx, y, 1)
                         && c.block(x + dx, y, 0).getType().isOccluding()) {
-                    c.set(x + dx, y, 1, c.chance(38) ? c.any("azalea_leaves", "oak_leaves", "mangrove_leaves")
+                    c.set(x + dx, y, 1, c.chance(38) ? "oak_leaves"
                             : "vine[north=true]");
                 }
             }
@@ -68,12 +79,12 @@ final class Facade {
                 c.set(i, y, 0, "air");
                 c.set(i, y, -1, "air");
                 if (y >= gap && !(torn && c.chance(20))) {
-                    c.set(i, y, -1, c.chance(10) ? "brown_terracotta" : slat);
+                    c.set(i, y, -1, slat);
                 }
             }
         }
         if (torn) {
-            c.rubble(x, 1, x + width - 1, 2, 0, 3);
+            c.heap(x, 1, x + width - 1, 2, 0);
         }
     }
 
@@ -84,7 +95,7 @@ final class Facade {
                 c.set(i, y, 0, "air");
                 boolean base = y == 0 && i != doorX;
                 c.set(i, y, -1, base ? "polished_andesite" : i == doorX || c.chance(45) ? "air"
-                        : c.any("gray_stained_glass_pane", "gray_stained_glass_pane", "light_gray_stained_glass_pane"));
+                        : "gray_stained_glass_pane");
             }
         }
         for (int i = x; i < x + width; i++) {
@@ -100,7 +111,7 @@ final class Facade {
         String canvas = c.any("granite", "mud_brick", "stone_brick", "brick");
         for (int i = x; i < x + width; i++) {
             if (!c.chance(12)) {
-                c.set(i, y + 1, 1, c.chance(18) ? "light_gray_terracotta" : i % 3 == 0 ? stripe : cloth);
+                c.set(i, y + 1, 1, i % 3 == 0 ? stripe : cloth);
             }
             if (!c.chance(22)) {
                 c.set(i, y, 1, canvas + "_stairs[facing=north,half=top]");

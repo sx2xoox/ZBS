@@ -1,0 +1,18 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.5,
+  "downfall": 0.6,
+  "attributes": {
+    "minecraft:audio/background_music": {},
+    "minecraft:visual/fog_color": "#d6c8b2",
+    "minecraft:visual/sky_color": "#93a9c4"
+  },
+  "effects": {
+    "water_color": "#4d5f63",
+    "grass_color": "#8f8449",
+    "foliage_color": "#b8702a",
+    "dry_foliage_color": "#a8642a"
+  },
+  "carvers": [],
+  "features": []
+}

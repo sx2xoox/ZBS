@@ -26,35 +26,35 @@ final class Downtown {
         ground();
         cornerStore(c.at(89, 0, -10, 0));
         // 편의점 서쪽, 동서 도로를 바라보는 줄
-        Building.raise(c.at(71, 0, -11, 0), new Plan(17, 16, 5, Mix.DARK, Mix.TRIM,
+        Building.raise(c.at(71, 0, -11, 0), new Plan(17, 16, 5, Mix.BRICK, Mix.TRIM,
                 List.of(new Shop(Use.STORE, "shutter", "brown_terracotta", "light_gray_terracotta", "", "한일정육", "", ""),
                         new Shop(Use.HARDWARE, "torn", "mud_bricks", "gray_terracotta", "", "삼우전파사", "수리 매입", "")),
                 Use.APARTMENT, List.of("railing", "antenna", "tank"), -1));
-        Building.raise(c.at(52, 0, -12, 0), new Plan(16, 14, 3, Mix.CONCRETE, Mix.CONCRETE,
+        Building.raise(c.at(52, 0, -12, 0), new Plan(16, 14, 3, Mix.OCHRE, Mix.TRIM,
                 List.of(new Shop(Use.CLINIC, "window", "green_terracotta", "white_terracotta", "", "구도심의원", "내과 외과", "")),
                 Use.OFFICE, List.of("vents", "laundry"), -1));
         // 편의점 북쪽, 남북 도로를 바라보는 줄
-        Building.raise(c.at(102, 0, -25, 3), new Plan(19, 16, 4, Mix.OCHRE, Mix.CONCRETE,
+        Building.raise(c.at(102, 0, -25, 3), new Plan(19, 16, 4, Mix.BRICK, Mix.TRIM,
                 List.of(new Shop(Use.STORE, "torn", "white_terracotta", "red_terracotta", "", "명성세탁", "", ""),
                         new Shop(Use.OFFICE, "window", "gray_terracotta", "brown_terracotta", "", "대한부동산", "월세 전세", "")),
                 Use.APARTMENT, List.of("tank", "vents", "antenna"), 0));
-        Building.raise(c.at(101, 0, -47, 3), new Plan(17, 14, 3, Mix.BRICK, Mix.TRIM,
+        Building.raise(c.at(101, 0, -47, 3), new Plan(17, 14, 3, Mix.BROWN, Mix.TRIM,
                 List.of(new Shop(Use.HARDWARE, "window", "blue_terracotta", "white_terracotta", "", "우진상사", "", "")),
                 Use.APARTMENT, List.of("railing", "laundry"), -1));
         // 길 건너 동쪽
-        Building.raise(c.at(122, 0, -11, 0), new Plan(18, 15, 3, Mix.CONCRETE, Mix.DARK,
+        Building.raise(c.at(122, 0, -11, 0), new Plan(18, 15, 3, Mix.DARK, Mix.TRIM,
                 List.of(new Shop(Use.POLICE, "window", "blue_terracotta", "white_terracotta", "", "구도심파출소", "", "")),
                 Use.OFFICE, List.of("antenna", "vents", "railing"), 3));
-        Building.raise(c.at(122, 0, -50, 1), new Plan(20, 15, 4, Mix.DARK, Mix.CONCRETE,
+        Building.raise(c.at(122, 0, -50, 1), new Plan(20, 15, 4, Mix.BRICK, Mix.TRIM,
                 List.of(new Shop(Use.STORE, "torn", "yellow_terracotta", "brown_terracotta", "", "중앙식당", "백반", ""),
                         new Shop(Use.STORE, "shutter", "light_gray_terracotta", "gray_terracotta", "", "임대", "", "")),
                 Use.APARTMENT, List.of("tank", "laundry"), -1));
         // 남쪽. 정면이 북쪽이라 오른쪽 끝을 기준으로 놓는다.
-        Building.raise(c.at(101, 0, 12, 2), new Plan(18, 15, 4, Mix.OCHRE, Mix.DARK,
+        Building.raise(c.at(101, 0, 12, 2), new Plan(18, 15, 4, Mix.BRICK, Mix.TRIM,
                 List.of(new Shop(Use.CLINIC, "torn", "white_terracotta", "green_terracotta", "", "온누리약국", "처방 조제", ""),
                         new Shop(Use.OFFICE, "window", "brown_terracotta", "gray_terracotta", "", "서광학원", "3층", "")),
                 Use.OFFICE, List.of("antenna", "tank"), 1));
-        Building.raise(c.at(139, 0, 12, 2), new Plan(17, 14, 5, Mix.CONCRETE, Mix.TRIM,
+        Building.raise(c.at(139, 0, 12, 2), new Plan(17, 14, 5, Mix.BROWN, Mix.TRIM,
                 List.of(new Shop(Use.APARTMENT, "window", "light_gray_terracotta", "gray_terracotta", "", "한양맨션", "", "")),
                 Use.APARTMENT, List.of("railing", "laundry", "vents"), -1));
         backRow();
@@ -64,23 +64,23 @@ final class Downtown {
 
     /** 거리 뒤로 겹쳐 보이는 건물들. 하늘선이 비지 않게 높이를 어긋나게 둔다. */
     private void backRow() {
-        Building.raise(c.at(66, 0, -34, 0), new Plan(18, 14, 4, Mix.BRICK, Mix.CONCRETE,
+        Building.raise(c.at(66, 0, -34, 0), new Plan(18, 14, 4, Mix.BRICK, Mix.TRIM,
                 List.of(new Shop(Use.HARDWARE, "torn", "gray_terracotta", "brown_terracotta", "", "삼성공업사", "", "")),
                 Use.OFFICE, List.of("tank", "railing"), -1));
-        Building.raise(c.at(48, 0, -38, 0), new Plan(15, 13, 5, Mix.PALE, Mix.DARK,
+        Building.raise(c.at(48, 0, -38, 0), new Plan(15, 13, 5, Mix.DARK, Mix.TRIM,
                 List.of(new Shop(Use.APARTMENT, "window", "white_terracotta", "gray_terracotta", "", "은하연립", "", "")),
                 Use.APARTMENT, List.of("vents", "antenna"), -1));
-        Building.raise(c.at(145, 0, -13, 0), new Plan(16, 15, 5, Mix.BRICK, Mix.DARK,
+        Building.raise(c.at(145, 0, -13, 0), new Plan(16, 15, 5, Mix.BRICK, Mix.TRIM,
                 List.of(new Shop(Use.STORE, "shutter", "yellow_terracotta", "white_terracotta", "", "동방중화", "", ""),
                         new Shop(Use.STORE, "torn", "gray_terracotta", "red_terracotta", "", "꽃나라", "", "")),
                 Use.APARTMENT, List.of("laundry", "railing"), -1));
-        Building.raise(c.at(160, 0, 12, 2), new Plan(16, 14, 2, Mix.OCHRE, Mix.CONCRETE,
+        Building.raise(c.at(160, 0, 12, 2), new Plan(16, 14, 2, Mix.OCHRE, Mix.TRIM,
                 List.of(new Shop(Use.HARDWARE, "torn", "blue_terracotta", "gray_terracotta", "", "교차로카센터", "정비", "")),
                 Use.OFFICE, List.of("vents", "antenna"), -1));
         Building.raise(c.at(101, 0, 46, 3), new Plan(18, 15, 3, Mix.BRICK, Mix.TRIM,
                 List.of(new Shop(Use.OFFICE, "window", "green_terracotta", "white_terracotta", "", "한빛인쇄", "", "")),
                 Use.OFFICE, List.of("tank", "vents"), -1));
-        Building.raise(c.at(122, 0, 32, 1), new Plan(17, 15, 4, Mix.DARK, Mix.CONCRETE,
+        Building.raise(c.at(122, 0, 32, 1), new Plan(17, 15, 4, Mix.BROWN, Mix.TRIM,
                 List.of(new Shop(Use.STORE, "torn", "brown_terracotta", "white_terracotta", "", "형제쌀집", "", "")),
                 Use.APARTMENT, List.of("laundry", "antenna"), -1));
     }
@@ -110,13 +110,13 @@ final class Downtown {
             Props.planter(c, bed[0], bed[1]);
         }
         Props.car(c.at(56, 0, NORTH + 11, 3), false, "polished_deepslate");
-        Props.car(c.at(150, 0, SOUTH - 9, 1), true, "granite");
+        Props.car(c.at(150, 0, SOUTH - 9, 1), true, "smooth_sandstone");
         for (int x = WEST; x <= EAST; x++) {
             for (int z = -10; z <= 11; z++) {
                 boolean road = z >= -5 && z <= 6;
                 c.set(x, -1, z, road ? Mix.ROAD : Mix.PAVING);
                 if (z == -6 || z == 7) {
-                    c.set(x, -1, z, c.chance(7) ? Mix.CORNER : Mix.TRIM);
+                    c.set(x, -1, z, Math.floorMod(x + z * 5, 41) < 3 ? Mix.CORNER : Mix.TRIM);
                     if (Math.abs(x - CROSS) > 7 && !c.chance(9)) {
                         c.set(x, 0, z, "smooth_stone_slab");
                     }
@@ -164,7 +164,7 @@ final class Downtown {
 
     private void worn(int x, int z) {
         if (!c.chance(16)) {
-            c.set(x, -1, z, c.any("white_concrete", "white_concrete", "calcite"));
+            c.set(x, -1, z, "white_concrete");
         }
     }
 
@@ -179,10 +179,8 @@ final class Downtown {
                 if (ring == 0) {
                     boolean beside = ring(x - 1, z) > 0 || ring(x + 1, z) > 0 || ring(x, z - 1) > 0 || ring(x, z + 1) > 0;
                     if (beside && street) {
-                        s.set(x, 3, z, c.chance(14) ? "light_gray_terracotta"
-                                : Math.floorMod(x - z, 4) == 0 ? "red_terracotta" : "white_terracotta");
-                        s.set(x, 4, z, c.chance(16) ? "tuff"
-                                : Math.floorMod(x - z, 4) < 2 ? "green_terracotta" : "white_terracotta");
+                        s.set(x, 3, z, Math.floorMod(x - z, 4) == 0 ? "red_terracotta" : "white_terracotta");
+                        s.set(x, 4, z, Math.floorMod(x - z, 4) < 2 ? "green_terracotta" : "white_terracotta");
                         s.set(x, 5, z, c.chance(85) ? "smooth_stone_slab" : "air");
                     }
                     continue;
@@ -322,7 +320,17 @@ final class Downtown {
         Props.trash(c, 86, -9);
         Props.trash(c, 124, 10);
         Props.trash(c, 103, -22);
-        c.rubble(WEST, -10, EAST, 11, 0, 14);
-        c.rubble(CROSS - 9, NORTH, CROSS + 9, SOUTH, 0, 8);
+        Props.patch(c, 72, 2, 7, 3);
+        Props.patch(c, 128, -4, 5, 3);
+        Props.patch(c, 109, -40, 4, 6);
+        Props.patch(c, 113, 24, 3, 7);
+        for (int[] tree : new int[][] {{74, -8}, {127, -8}, {153, -8}, {92, 9}, {136, 9}}) {
+            Props.planter(c, tree[0], tree[1]);
+            Props.leaves(c, tree[0] + 1, tree[1] < 0 ? -5 : 6, 5);
+            Props.leaves(c, tree[0] - 2, tree[1] < 0 ? -10 : 11, 4);
+        }
+        for (int[] drift : new int[][] {{58, -10}, {104, -10}, {119, 11}, {147, 11}, {110, -52}, {114, 40}}) {
+            Props.leaves(c, drift[0], drift[1], 4);
+        }
     }
 }

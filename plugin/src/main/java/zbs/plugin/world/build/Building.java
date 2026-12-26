@@ -79,6 +79,11 @@ final class Building {
         }
     }
 
+    /** 벽돌 건물은 1층만 석재로 둘러 거리와 이어지게 한다. */
+    private Mix base() {
+        return plan.wall() == Mix.BRICK || plan.wall() == Mix.BROWN ? Mix.DARK : plan.wall();
+    }
+
     private void shell() {
         for (int x = 0; x < w; x++) {
             for (int z = -d + 1; z <= 0; z++) {
@@ -87,7 +92,7 @@ final class Building {
                 c.set(x, -1, z, Mix.FLOOR);
                 for (int y = 0; y < top; y++) {
                     if (outer) {
-                        c.set(x, y, z, plan.wall());
+                        c.set(x, y, z, y < GROUND_HEIGHT - 1 ? base() : plan.wall());
                     } else if (inner) {
                         c.set(x, y, z, Mix.PLASTER);
                     } else {
@@ -97,7 +102,7 @@ final class Building {
                 for (int level = 1; level < floors.length && !outer; level++) {
                     c.set(x, floors[level] - 1, z, plan.upper() == Use.APARTMENT ? Mix.WOOD_FLOOR : Mix.FLOOR);
                 }
-                c.set(x, top - 1, z, plan.wall());
+                c.set(x, top - 1, z, outer ? plan.wall() : Mix.CONCRETE);
             }
         }
     }
@@ -112,7 +117,8 @@ final class Building {
         for (int column : columns) {
             int from = front && column != 0 && column != length - 1 ? GROUND_HEIGHT : 0;
             for (int y = from; y < top; y++) {
-                side.set(column, y, 1, column == 0 || column == length - 1 ? plan.trim() : plan.wall());
+                boolean corner = column == 0 || column == length - 1;
+                side.set(column, y, 1, corner && (y < GROUND_HEIGHT || base() == plan.wall()) ? plan.trim() : plan.wall());
             }
         }
         for (int level = 1; level < floors.length; level++) {
@@ -133,6 +139,7 @@ final class Building {
                 side.set(x, top, 1, side.chance(80) ? "smooth_stone_slab" : "stone_brick_slab");
             }
         }
+        side.damp(1, length - 2, 0, 0);
         if (side.chance(75)) {
             Facade.pipe(side, columns.get(columns.size() / 2) + 1, front ? GROUND_HEIGHT + 1 : 0, top - 2);
         }
@@ -234,7 +241,7 @@ final class Building {
             for (int dz = -1; dz <= 2; dz++) {
                 boolean wall = x == STAIR_X - 1 || x == x1 || dz == -1 || dz == 2;
                 for (int y = top; y < top + 3; y++) {
-                    c.set(x, y, z + dz, wall ? plan.wall().at(c.random().nextDouble()) : "air");
+                    c.set(x, y, z + dz, wall ? plan.wall().body() : "air");
                 }
                 c.set(x, top + 3, z + dz, "smooth_stone_slab");
             }
@@ -298,7 +305,7 @@ final class Building {
             Roof.antenna(c, STAIR_X + 1, -d + 3, top + 4, 6);
         }
         Roof.weather(c, w, d, top);
-        c.rubble(2, -d + 3, w - 3, -2, top, 5);
+        c.heap(2, -5, w - 3, -2, top);
         clear(STAIR_X + FLOOR_HEIGHT + 1, top, -d + 4);
         clear(STAIR_X + FLOOR_HEIGHT + 2, top, -d + 4);
         if (c.chance(50)) {
