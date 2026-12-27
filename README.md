@@ -75,7 +75,7 @@ dotnet publish launcher -c Release -o build/launcher
 | `/zbs start` | 준비를 기다리지 않고 시작 |
 | `/zbs skip` | 지금 단계를 바로 끝냄 |
 | `/zbs map <subway\|yard\|town>` | 다음 경기 맵 |
-| `/zbs gun <이름> [플레이어]` | 총 바꾸기 |
+| `/zbs gun <이름> [플레이어]` | 총 바꾸기. 라운드 중에는 모두의 총이 바뀐다 |
 | `/zbs augment <이름> [플레이어]` | 증강 주기, 다시 치면 빼기 |
 | `/zbs heal [플레이어]` | 체력 채우기 |
 | `/zbs look <맵>` | 맵 둘러보기 |
