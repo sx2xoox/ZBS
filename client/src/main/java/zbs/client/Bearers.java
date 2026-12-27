@@ -1,6 +1,9 @@
 package zbs.client;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -22,6 +25,7 @@ public final class Bearers {
 
     private static final double AIM_SECONDS = 0.16;
     private static final double FLASH_SECONDS = 0.055;
+    private static final double CASING_SECONDS = 0.7;
     /** 다리가 시선과 벌어질 수 있는 각도(도). */
     private static final float TWIST = 28;
 
@@ -37,6 +41,9 @@ public final class Bearers {
         private double reloadSince;
         private double flashUntil;
         private float flashAngle;
+        private boolean casings;
+        /** 탄피가 나오는 때들. */
+        private final Deque<Double> ejected = new ArrayDeque<>();
 
         private boolean reloading() {
             return posture != null && posture.reloadTicks() > 0;
@@ -74,6 +81,10 @@ public final class Bearers {
         bearer.back.hit(0.9 * weight);
         bearer.rise.hit(3.6 * weight * Stance.Carry.of(bearer.gun).rise);
         bearer.motion.shotAt = bearer.motion.clock;
+        if (bearer.casings) {
+            GunRig rig = bearer.motion.rig();
+            bearer.ejected.add(bearer.motion.clock + (rig.rack > 0 ? rig.rack + 0.05 : 0.02));
+        }
         if (!bearer.posture.quiet()) {
             bearer.flashUntil = bearer.motion.clock + FLASH_SECONDS;
             bearer.flashAngle = ThreadLocalRandom.current().nextFloat() * Mth.TWO_PI;
@@ -118,7 +129,9 @@ public final class Bearers {
         if (!bearer.gun.equals(gun)) {
             bearer.gun = gun;
             Gun known = state.gun(gun);
-            motion.take(gun, known == null ? java.util.List.of() : known.reload(), 2);
+            motion.take(gun, known == null ? List.of() : known.reload(), 2);
+            bearer.casings = known != null && !known.casing().isEmpty();
+            bearer.ejected.clear();
         }
 
         // 다리도 겨누는 쪽으로 따라 돌아 허리가 꺾이지 않는다.
@@ -133,10 +146,12 @@ public final class Bearers {
         float breath = (float) Math.sin(render.ageInTicks * 0.085f) * 0.12f;
         Vector3f shift = new Vector3f(-0.4f * low, bounce + breath - 0.6f * low, bearer.back.get() - 0.4f * low);
         Vector3f tilt = motion.reloadTilt().mul(low).add(bearer.rise.get(), 0, 0);
+        bearer.ejected.removeIf(at -> motion.clock - at > CASING_SECONDS);
+        List<Double> flying = bearer.ejected.stream().map(at -> motion.clock - at).filter(age -> age > 0).toList();
         boolean flash = motion.clock < bearer.flashUntil;
         render.setData(STANCE, Stance.of(gun, motion, new Stance.Look((float) Math.toRadians(render.xRot),
                 (float) Math.toRadians(render.yRot), render.isCrouching ? 4.2f : 0, render.isCrouching), aim, shift,
-                tilt, flash ? 1.2f : 0, bearer.flashAngle));
+                tilt, flash ? 1 : 0, bearer.flashAngle, flying));
     }
 
     /** 총이 아니면 null. */

@@ -1,5 +1,6 @@
 package zbs.client;
 
+import java.util.List;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import org.joml.Matrix4f;
@@ -19,9 +20,10 @@ import org.joml.Vector3fc;
  * @param lean     몸통을 숙이는 각도
  * @param headRoll 개머리판 쪽으로 고개를 기울이는 각도
  * @param flash    총구 화염의 크기. 보이지 않으면 0
+ * @param casings  날아가는 탄피들의 자리
  */
 public record Stance(String id, GunMotion motion, Matrix4f gun, Vector3f right, Vector3f left, float bodyYaw,
-                     float lean, float headRoll, float flash, float flashAngle) {
+                     float lean, float headRoll, float flash, float flashAngle, List<Matrix4f> casings) {
 
     /** 총을 드는 세 가지 방법. */
     enum Carry {
@@ -61,6 +63,8 @@ public record Stance(String id, GunMotion motion, Matrix4f gun, Vector3f right, 
     private static final float LONGEST = 1.24f;
     private static final float SHORTEST = 0.72f;
     private static final float WAIST = 12;
+    /** 주먹은 손잡이보다 조금 아래에 둔다. 팔이 굵어 그대로 두면 총을 가린다. */
+    private static final float UNDER = 1.5f;
 
     /**
      * @param look   시선. x는 아래로 숙인 각도, y는 몸에서 오른쪽으로 돌린 각도
@@ -70,7 +74,7 @@ public record Stance(String id, GunMotion motion, Matrix4f gun, Vector3f right, 
      * @param tilt   총을 드는 각도, 왼쪽으로 트는 각도, 눕히는 각도(도)
      */
     static Stance of(String id, GunMotion motion, Look look, float aim, Vector3fc shift, Vector3fc tilt, float flash,
-                     float flashAngle) {
+                     float flashAngle, List<Double> ejected) {
         GunRig rig = motion.rig();
         Carry carry = Carry.of(id);
         float bodyYaw = look.yaw + carry.blade;
@@ -85,17 +89,26 @@ public record Stance(String id, GunMotion motion, Matrix4f gun, Vector3f right, 
                 .rotateZ((float) Math.PI + (float) Math.toRadians(tilt.z())).scale(rig.worn)
                 .translate(GunRender.point(rig.right).negate());
 
-        Vector3f right = place(gun, rig.right);
+        Matrix4f palm = new Matrix4f(gun).translate(0, -UNDER / 16 / rig.worn, 0);
+        Vector3f right = place(palm, rig.right);
         Vector3f shoulder = shoulder(neck, look, bodyYaw, 1);
         GunMotion.Hand hand = motion.leftHand();
-        Vector3f left = place(gun, hand.at());
+        Vector3f left = place(palm, hand.at());
         if (motion.reload <= 0) {
             // 팔이 닿는 데까지만 총열 아래를 앞으로 잡는다.
             for (float along = 0.95f; along > 0.3f && left.distance(shoulder) > ARM * LONGEST; along -= 0.05f) {
-                left = place(gun, new Vector3f(rig.right).lerp(hand.at(), along));
+                left = place(palm, new Vector3f(rig.right).lerp(hand.at(), along));
             }
         }
-        return new Stance(id, motion, gun, right, left, bodyYaw, lean, -carry.cheek * aim, flash, flashAngle);
+        return new Stance(id, motion, gun, right, left, bodyYaw, lean, -carry.cheek * aim, flash, flashAngle,
+                ejected.stream().map(age -> casing(gun, rig, look.yaw, age.floatValue())).toList());
+    }
+
+    /** 오른쪽 위로 튀어 떨어지는 탄피. */
+    private static Matrix4f casing(Matrix4f gun, GunRig rig, float yaw, float age) {
+        return new Matrix4f().translate(gun.transformPosition(GunRender.point(rig.port()))).rotateY(yaw)
+                .translate(-1.3f * age, -1.1f * age + 3.6f * age * age, 0.25f * age)
+                .rotateXYZ(11 * age, 8 * age, 16 * age).scale(0.5f);
     }
 
     /** 몸이 보고 서 있는 모습. 각도는 라디안이다. */

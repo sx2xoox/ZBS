@@ -73,6 +73,8 @@ public final class GunRender {
             render.flash(stance.id(), stance.motion().rig(), stance.flashAngle(), stance.flash(), null);
         }
         stack.popPose();
+        String casing = stance.id().startsWith("s12") ? "casing_shell" : "casing_brass";
+        stance.casings().forEach(at -> render.part(casing, at, null));
     }
 
     private void gun(GunControl control, GunView view, GunRig rig, boolean rightArm, boolean flash) {
@@ -118,7 +120,9 @@ public final class GunRender {
 
     private void flash(String id, GunRig rig, float angle, float size, Matrix4f hipBack) {
         Vector3f at = point(rig.muzzle);
-        part(id + "_flash", new Matrix4f().translate(at).rotateZ(angle).scale(size).translate(at.negate()), hipBack);
+        Matrix4f turned = new Matrix4f().translate(at).rotateZ(angle).scale(size);
+        // 화염 모델은 원점에 있고, 1인칭에서만 모델의 자세가 총구로 옮긴다.
+        part(id + "_flash", hipBack == null ? turned : turned.translate(at.negate()), hipBack);
     }
 
     /** 모델 좌표를 블록 단위로. 모델의 가운데가 원점이다. */
@@ -176,9 +180,7 @@ public final class GunRender {
 
     /** 탄피와 연기. 총을 떠난 뒤에는 총을 따라 움직이지 않는다. */
     private void loose(GunView view, GunRig rig, Matrix4f eye) {
-        Vector3f port = new Vector3f(rig.bolt == GunRig.Bolt.NONE ? rig.right : rig.handle);
-        port.set(9.2f, Math.max(port.y, 10), port.z - 1);
-        view.place(eye.transformPosition(point(rig.muzzle)), eye.transformPosition(point(port)),
+        view.place(eye.transformPosition(point(rig.muzzle)), eye.transformPosition(point(rig.port())),
                 eye.transformPosition(point(new Vector3f(rig.hold).add(rig.mag == GunRig.Mag.CYLINDER ? rig.out
                         : new Vector3f()))));
         Matrix4f back = view().invert();

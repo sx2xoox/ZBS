@@ -72,9 +72,9 @@ public final class Effects {
         if (gun.casing() != null) {
             Location port = muzzle(eye, shooter.aiming, 0.8);
             Vector right = eye.getDirection().crossProduct(new Vector(0, 1, 0)).multiply(0.14);
-            // 쏜 사람의 탄피는 모드가 총에서 직접 튀어나오게 그린다.
+            // 쏜 사람과 자세를 그리는 모드는 탄피가 총에서 직접 튀어나오게 그린다.
             for (Fighter other : audience.get()) {
-                if (other != shooter && other.player().getWorld() == world) {
+                if (other != shooter && !other.watchesPostures && other.player().getWorld() == world) {
                     other.player().spawnParticle(Particle.ITEM, port, 0, right.getX(), 0.12, right.getZ(), 1,
                             ItemStack.of(gun.casing()));
                 }

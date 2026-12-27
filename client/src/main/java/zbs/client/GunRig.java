@@ -105,6 +105,12 @@ final class GunRig {
         return new Vector3f(values.get(0).getAsFloat(), values.get(1).getAsFloat(), values.get(2).getAsFloat());
     }
 
+    /** 탄피가 나오는 자리. */
+    Vector3f port() {
+        Vector3fc bolted = bolt == Bolt.NONE ? right : handle;
+        return new Vector3f(9.2f, Math.max(bolted.y(), 10), bolted.z() - 1);
+    }
+
     /** 허리에서 조준까지 progress만큼 옮긴 자세. */
     Matrix4f pose(float progress, boolean rightArm) {
         return hip.toward(aim, progress).matrix(rightArm);
