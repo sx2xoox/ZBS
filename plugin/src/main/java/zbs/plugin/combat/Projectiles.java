@@ -75,7 +75,7 @@ public final class Projectiles {
         Location eye = owner.eye();
         ItemDisplay body = body(eye, item, 0.45f);
         Vector velocity = eye.getDirection().multiply(1.05).add(new Vector(0, 0.16, 0));
-        effects.sound(eye, "entity.snowball.throw", 1, 0.7f);
+        effects.sound(eye, "zbs:part.toss", 1, 1);
         World world = eye.getWorld();
         field.run(new Field.Task() {
             private final Vector at = eye.toVector();
@@ -92,7 +92,7 @@ public final class Projectiles {
                             normal.getX(), normal.getY(), normal.getZ());
                     velocity.setX(r[0]).setY(r[1]).setZ(r[2]).multiply(0.5);
                     if (length > 0.25) {
-                        effects.sound(at.toLocation(world), "block.copper.hit", 1, 1.3f);
+                        effects.sound(at.toLocation(world), "zbs:part.clank", 1, 1);
                     }
                 } else {
                     at.add(velocity);
@@ -168,7 +168,7 @@ public final class Projectiles {
                 velocity.setX(r[0]).setY(r[1]).setZ(r[2]);
                 at.add(normal.multiply(0.03));
                 left *= length <= 0 ? 0 : 1 - reach / length;
-                effects.sound(at.toLocation(world), "entity.slime.squish_small", 1, 1.4f);
+                effects.sound(at.toLocation(world), "zbs:part.squish", 1, 1);
             }
             velocity.setY(velocity.getY() - shape.gravity());
             body.teleport(at.toLocation(world));

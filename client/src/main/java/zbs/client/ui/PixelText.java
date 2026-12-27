@@ -44,6 +44,10 @@ enum PixelText {
         return Component.literal(text).withStyle(style -> style.withFont(font));
     }
 
+    int width(String text, int size) {
+        return Minecraft.getInstance().font.width(of(text, size));
+    }
+
     List<FormattedCharSequence> split(String text, int size, int width) {
         return Minecraft.getInstance().font.split(of(text, size), width);
     }

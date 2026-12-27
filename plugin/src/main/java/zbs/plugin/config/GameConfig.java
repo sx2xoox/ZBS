@@ -133,7 +133,8 @@ public record GameConfig(Rules rules, Map<String, GunDef> guns, Map<Augment, Aug
     }
 
     private static SoundCue cue(Node node) {
-        return new SoundCue("minecraft:" + node.text("sound"), (float) node.number("volume"),
+        String sound = node.text("sound");
+        return new SoundCue(sound.contains(":") ? sound : "minecraft:" + sound, (float) node.number("volume"),
                 (float) node.number("pitch"), (float) node.number("jitter"));
     }
 

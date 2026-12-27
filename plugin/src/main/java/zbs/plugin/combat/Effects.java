@@ -89,7 +89,7 @@ public final class Effects {
     }
 
     public void sound(Location at, String sound, float volume, float pitch) {
-        at.getWorld().playSound(at, "minecraft:" + sound, SoundCategory.PLAYERS, volume, pitch);
+        at.getWorld().playSound(at, sound.contains(":") ? sound : "minecraft:" + sound, SoundCategory.PLAYERS, volume, pitch);
     }
 
     void tracer(Vector from, Vector to, World world, boolean first, Location eye, boolean aiming) {
@@ -144,7 +144,7 @@ public final class Effects {
         World world = at.getWorld();
         world.spawnParticle(radius > 3.5 ? Particle.EXPLOSION_EMITTER : Particle.EXPLOSION, at, 1);
         world.spawnParticle(Particle.SMOKE, at, 24, radius * 0.25, radius * 0.2, radius * 0.25, 0.05);
-        sound(at, "entity.generic.explode", 2.2f, 1.35f);
+        sound(at, "zbs:part.explosion", 2.2f, 1.1f);
         for (Fighter near : audience.get()) {
             double distance = near.player().getWorld() == world ? near.player().getLocation().distance(at) : 99;
             if (distance < 12) {
@@ -171,7 +171,7 @@ public final class Effects {
 
     public void poof(Location at) {
         at.getWorld().spawnParticle(Particle.POOF, at.clone().add(0, 1, 0), 24, 0.25, 0.5, 0.25, 0.04);
-        sound(at, "entity.firework_rocket.blast", 1.6f, 1.6f);
+        sound(at, "zbs:part.pop", 1.6f, 1);
     }
 
     /** 서로 가리는 벽이 없는지. */

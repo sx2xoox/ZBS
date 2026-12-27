@@ -73,7 +73,7 @@ public final class GunControl {
             bloom.clear();
             clickedAt = Double.NEGATIVE_INFINITY;
             draw = 0;
-            Sounds.play("minecraft:item.armor.equip_chain", 0.5f, 1.2f);
+            Sounds.play("zbs:part.gear", 0.5f, 1);
         }
         spec = weapon.spec();
         crouchRecoil = weapon.crouchRecoil();

@@ -4,7 +4,6 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import zbs.client.GameState;
 import zbs.client.ZbsClient;
-import zbs.client.ui.Theme.Face;
 import zbs.core.match.Side;
 import zbs.core.net.ModMessage;
 import zbs.core.net.ModMessage.Member;
@@ -14,8 +13,11 @@ import zbs.core.net.ModMessage.Wish;
 /** 팀을 고르고 준비한다. 닫으면 사격장에서 총을 쏴 볼 수 있다. */
 public final class LobbyScreen extends Panel {
 
-    private static final int WIDTH = 330;
-    private static final int HEIGHT = 196;
+    private static final int PANEL_WIDTH = 424;
+    private static final int PANEL_HEIGHT = 372;
+    private static final int TOP = 164;
+    private static final int SEATS = 4;
+    private static final int SEAT_HEIGHT = 68;
 
     public LobbyScreen() {
         super("대기실");
@@ -24,65 +26,106 @@ public final class LobbyScreen extends Panel {
     @Override
     void draw(GuiGraphicsExtractor g) {
         GameState state = ZbsClient.state();
-        int x = (width - WIDTH) / 2;
-        int y = (height - HEIGHT) / 2;
-        g.fill(x, y, x + WIDTH, y + HEIGHT, Theme.alpha(Theme.IRON, 0.96f));
-        g.fill(x, y, x + WIDTH, y + 26, Theme.OLIVE);
-        Theme.text(g, Face.TITLE, "대기실", x + 12, y + 8, Theme.PAPER);
         boolean lobby = state.stage().phase() == Phase.LOBBY;
-        if (!lobby) {
-            Theme.right(g, Face.UI, state.alone() ? "혼자 연습 중" : "경기 중. 끝나면 들어갈 수 있음", x + WIDTH - 12, y + 10, Theme.PAPER);
-            roster(g, state, x, y);
-            if (state.alone()) {
-                button(g, "연습 끝내기", x + WIDTH - 102, y + HEIGHT - 30, 90, 20, false,
-                        () -> ZbsClient.send(new ModMessage.Ready(false)));
-            }
-            return;
+        Sheet.ornaments(g);
+        Sheet page = Sheet.page(g);
+        page.header(lobby ? "대기실" : state.alone() ? "혼자 연습 중" : "경기 중", lobby ? "맵  " + state.stage().map()
+                : state.stage().map());
+        team(page, state, Side.OLIVE, -PANEL_WIDTH - 88, lobby);
+        team(page, state, Side.RUST, 88, lobby);
+        waiting(page, state);
+        if (lobby) {
+            controls(page, state);
+        } else if (state.alone()) {
+            button(page, "연습 끝내기", -134, 580, 268, 50, 20, false,
+                    () -> ZbsClient.send(new ModMessage.Ready(false)));
+        } else {
+            page.write(PixelText.CARD, "이번 경기가 끝나면 들어갈 수 있습니다", 0, 596, 18, 0.5f, Theme.SILVER);
         }
-        Theme.right(g, Face.UI, "맵: " + state.stage().map(), x + WIDTH - 62, y + 10, Theme.PAPER);
-        button(g, "바꾸기", x + WIDTH - 54, y + 5, 46, 16, false, () -> ZbsClient.send(new ModMessage.CycleMap()));
-        button(g, "총 고르기", x + 72, y + 5, 58, 16, false, () -> minecraft.gui.setScreen(new GunScreen()));
-        roster(g, state, x, y);
+    }
 
-        Member me = state.me();
-        Wish wish = me == null ? Wish.AUTO : me.watching() ? Wish.SPECTATE : me.side() == null ? Wish.AUTO
-                : me.side() == Side.OLIVE ? Wish.OLIVE : Wish.RUST;
-        int row = y + HEIGHT - 30;
-        String[] names = {"자동", "올리브", "러스트", "관전"};
-        for (Wish option : Wish.values()) {
-            button(g, names[option.ordinal()], x + 12 + option.ordinal() * 50, row, 46, 20, option == wish,
-                    () -> ZbsClient.send(new ModMessage.Join(option)));
+    /** 팀 한 칸. 누르면 그 팀으로 간다. */
+    private void team(Sheet page, GameState state, Side side, int x, boolean lobby) {
+        int color = Theme.color(side);
+        int left = page.guiX(x);
+        int top = page.guiY(TOP);
+        int wide = page.guiSize(PANEL_WIDTH);
+        int tall = page.guiSize(PANEL_HEIGHT);
+        boolean over = lobby && hovered(left, top, wide, tall);
+        page.plate(x, TOP, PANEL_WIDTH, PANEL_HEIGHT, Theme.alpha(Theme.INK, 0.9f), over ? color : 0x60FFFFFF);
+        page.image("band", x + 12, TOP + 12, 400, 44, color);
+        page.write(PixelText.HEAVY, Theme.name(side), x + 42, TOP + 25, 23, 0, Theme.INK);
+        List<Member> members = state.roster().stream().filter(m -> m.side() == side && !m.watching()).toList();
+        page.write(PixelText.HEAVY, members.size() + " / " + SEATS, x + 396, TOP + 20, 16, 1, Theme.INK);
+        for (int i = 0; i < SEATS; i++) {
+            int y = TOP + 74 + i * SEAT_HEIGHT;
+            page.write(PixelText.HEAVY, "0" + (i + 1), x + 32, y + 22, 20, 0, i < members.size() ? color : 0x50FFFFFF);
+            if (i < members.size()) {
+                seat(page, state, members.get(i), x + 78, y + 22);
+            } else {
+                page.write(PixelText.CARD, i == members.size() && over ? "여기로 들어가기" : "빈자리", x + 78, y + 23, 17, 0,
+                        i == members.size() && over ? Theme.WHITE : 0x60FFFFFF);
+            }
+            if (i < SEATS - 1) {
+                page.fill(x + 30, y + SEAT_HEIGHT - 4, PANEL_WIDTH - 60, 1, 0x28FFFFFF);
+            }
         }
+        if (lobby) {
+            hot(left, top, wide, tall, () -> ZbsClient.send(
+                    new ModMessage.Join(side == Side.OLIVE ? Wish.OLIVE : Wish.RUST)));
+        }
+    }
+
+    private static void seat(Sheet page, GameState state, Member member, int x, int y) {
+        page.write(PixelText.CARD, member.name(), x, y, 22, 0, member == state.me() ? Theme.YELLOW : Theme.WHITE);
+        if (state.stage().phase() == Phase.LOBBY) {
+            page.write(PixelText.CARD, member.ready() ? "준비 완료" : "대기", x + 316, y + 3, 17, 1,
+                    member.ready() ? Theme.YELLOW : Theme.STEEL);
+        } else {
+            page.write(PixelText.CARD, member.kills() + "킬 " + member.deaths() + "데스", x + 316, y + 3, 17, 1,
+                    Theme.STEEL);
+        }
+    }
+
+    /** 가운데. 팀을 고르지 않은 사람과 관전자. */
+    private static void waiting(Sheet page, GameState state) {
+        page.write(PixelText.HEAVY, "VS", 0, TOP + 20, 30, 0.5f, Theme.WHITE);
+        page.cells(-33, TOP + 56, 3, 22, 24, 6, 1, Theme.YELLOW, 0);
+        int y = TOP + 92;
+        y = group(page, "자동 배정", state.roster().stream().filter(m -> m.side() == null && !m.watching()).toList(), y);
+        group(page, "관전", state.roster().stream().filter(Member::watching).toList(), y);
+    }
+
+    private static int group(Sheet page, String title, List<Member> members, int y) {
+        if (members.isEmpty()) {
+            return y;
+        }
+        page.write(PixelText.CARD, title, 0, y, 16, 0.5f, Theme.STEEL);
+        y += 26;
+        for (Member member : members) {
+            page.write(PixelText.CARD, member.name(), 0, y, 18, 0.5f, member.ready() ? Theme.YELLOW : Theme.WHITE);
+            y += 26;
+        }
+        return y + 16;
+    }
+
+    private void controls(Sheet page, GameState state) {
+        Member me = state.me();
+        boolean watching = me != null && me.watching();
+        boolean auto = me != null && !watching && me.side() == null;
         boolean ready = me != null && me.ready();
         long left = state.stageLeft();
-        if (wish != Wish.SPECTATE) {
-            button(g, left > 0 ? (left + 999) / 1000 + "초 뒤 시작" : ready ? "준비 완료" : state.alone() ? "혼자 시작" : "준비", x + WIDTH - 102, row, 90,
-                    20, ready, () -> ZbsClient.send(new ModMessage.Ready(!ready)));
+        int y = 562;
+        button(page, "자동 배정", -512, y, 196, 50, 19, auto, () -> ZbsClient.send(new ModMessage.Join(Wish.AUTO)));
+        button(page, "관전", -306, y, 196, 50, 19, watching,
+                () -> ZbsClient.send(new ModMessage.Join(Wish.SPECTATE)));
+        button(page, "맵 바꾸기", 110, y, 196, 50, 19, false, () -> ZbsClient.send(new ModMessage.CycleMap()));
+        button(page, "총 쏴 보기", 316, y, 196, 50, 19, false, () -> minecraft.gui.setScreen(new GunScreen()));
+        if (!watching) {
+            button(page, left > 0 ? (left + 999) / 1000 + "초 뒤 시작" : ready ? "준비 완료" : state.alone() ? "혼자 시작"
+                    : "준비", -134, y + 66, 268, 50, 22, ready, () -> ZbsClient.send(new ModMessage.Ready(!ready)));
         }
-        Theme.centered(g, Face.UI, "ESC로 닫으면 사격 연습, " + ZbsClient.moves().lobbyKey() + "로 다시 열기", width / 2,
-                y + HEIGHT + 8, Theme.MUTED);
-    }
-
-    private static void roster(GuiGraphicsExtractor g, GameState state, int x, int y) {
-        column(g, "올리브팀", Theme.color(Side.OLIVE), members(state, Side.OLIVE), x + 12, y + 36);
-        column(g, "러스트팀", Theme.color(Side.RUST), members(state, Side.RUST), x + 118, y + 36);
-        List<Member> rest = state.roster().stream().filter(m -> m.side() == null).toList();
-        column(g, "자동 배정", Theme.MUTED, rest, x + 224, y + 36);
-    }
-
-    private static List<Member> members(GameState state, Side side) {
-        return state.roster().stream().filter(m -> m.side() == side && !m.watching()).toList();
-    }
-
-    private static void column(GuiGraphicsExtractor g, String title, int color, List<Member> members, int x, int y) {
-        Theme.text(g, Face.UI, title, x, y, color);
-        g.fill(x, y + 11, x + 94, y + 12, color);
-        int row = y + 18;
-        for (Member member : members) {
-            Theme.text(g, Face.UI, member.name(), x, row, Theme.PAPER);
-            String mark = member.watching() ? "관전" : member.ready() ? "준비" : "";
-            Theme.right(g, Face.UI, mark, x + 94, row, member.ready() ? Theme.ORANGE : Theme.MUTED);
-            row += 13;
-        }
+        page.write(PixelText.CARD, "ESC 사격장     " + ZbsClient.moves().lobbyKey() + " 대기실", 0, y + 134, 16, 0.5f,
+                Theme.STEEL);
     }
 }

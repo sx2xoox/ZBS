@@ -7,7 +7,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import zbs.client.Sounds;
-import zbs.client.ui.Theme.Face;
 
 /** 마우스로 누르는 화면의 바탕. 게임은 멈추지 않는다. */
 abstract class Panel extends Screen {
@@ -39,7 +38,7 @@ abstract class Panel extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g) {
-        g.fill(0, 0, width, height, 0x99101210);
+        g.fill(0, 0, width, height, 0xA6101013);
     }
 
     @Override
@@ -55,11 +54,19 @@ abstract class Panel extends Screen {
         buttons.add(new Button(x, y, w, h, action));
     }
 
-    void button(GuiGraphicsExtractor g, String label, int x, int y, int w, int h, boolean chosen, Runnable action) {
-        boolean over = hovered(x, y, w, h);
-        g.fill(x, y, x + w, y + h, chosen ? Theme.ORANGE : over ? Theme.OLIVE : Theme.IRON_LIGHT);
-        Theme.centered(g, Face.UI, label, x + w / 2, y + (h - 7) / 2, chosen ? Theme.IRON : Theme.PAPER);
-        hot(x, y, w, h, action);
+    /** 모서리를 깎은 버튼. chosen이면 노랗게 채운다. */
+    void button(Sheet sheet, String label, float x, float y, int w, int h, float size, boolean chosen,
+                Runnable action) {
+        int left = sheet.guiX(x);
+        int top = sheet.guiY(y);
+        int wide = sheet.guiSize(w);
+        int tall = sheet.guiSize(h);
+        boolean over = hovered(left, top, wide, tall);
+        sheet.plate(x, y, w, h, chosen ? Theme.YELLOW : over ? Theme.SLATE : Theme.alpha(Theme.INK, 0.86f),
+                chosen || over ? Theme.YELLOW : 0x70FFFFFF);
+        sheet.write(PixelText.CARD, label, x + w / 2f, y + h / 2f - size * 0.37f, size, 0.5f,
+                chosen ? Theme.INK : Theme.WHITE);
+        hot(left, top, wide, tall, action);
     }
 
     @Override

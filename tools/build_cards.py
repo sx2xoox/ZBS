@@ -26,7 +26,7 @@ def save(image: Image.Image, name: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     image.save(path, optimize=True)
     # 줄여 그려도 계단이 지지 않게 부드럽게 읽는다.
-    path.with_suffix(".png.mcmeta").write_text(json.dumps({"texture": {"blur": True}}) + "\n")
+    path.with_suffix(".png.mcmeta").write_text(json.dumps({"texture": {"blur": True, "clamp": True}}) + "\n")
 
 
 # ── 카드 틀. 시안에서 잰 306×433 좌표를 쓴다.
@@ -134,11 +134,55 @@ def frame(tier: str) -> Image.Image:
     return Image.alpha_composite(shadow, card)
 
 
+def award(tier: str) -> Image.Image:
+    """결과 화면의 카드. 위쪽 띠만 있고 안은 비어 있다."""
+    s = Sheet(CARD_W, CARD_H, 2)
+    color, line = {"gold": (YELLOW, YELLOW), "silver": (STEEL, STEEL)}[tier]
+    s.fill(OUTER, INK)
+    s.line(OUTER, 3, GRAPHITE, closed=True)
+    s.line(INNER, 2, line, closed=True)
+    s.fill(BAND, color)
+    s.fill(BAND_END, color)
+    s.box(36, 142, 271, 143.5, GRAPHITE)
+    return s.done()
+
+
 def shade() -> Image.Image:
     """고르지 않은 카드에 덮는 카드 모양."""
     s = Sheet(CARD_W, CARD_H, 2)
     s.fill(OUTER, "#FFFFFF")
     return s.done()
+
+
+def plate(width, height, cut, line=0.0) -> Image.Image:
+    """왼쪽 위와 오른쪽 아래를 깎은 판. line이 있으면 테두리만. 색은 모드가 입힌다."""
+    s = Sheet(width, height, 2)
+    e = line / 2
+    shape = [(e, cut), (cut, e), (width - e, e), (width - e, height - cut), (width - cut, height - e), (e, height - e)]
+    if line:
+        s.line(shape, line, "#FFFFFF", closed=True)
+    else:
+        s.fill(shape, "#FFFFFF")
+    return s.done()
+
+
+def band() -> Image.Image:
+    """대기실 팀 칸의 머리띠."""
+    s = Sheet(400, 44, 2)
+    s.fill([(0, 26), (26, 0), (262, 0), (218, 44), (0, 44)], "#FFFFFF")
+    s.fill([(276, 0), (400, 0), (400, 26), (250, 26)], "#FFFFFF")
+    return s.done()
+
+
+def slash() -> Image.Image:
+    """막대를 이루는 비스듬한 칸."""
+    s = Sheet(24, 10, 4)
+    s.fill([(6, 0), (24, 0), (18, 10), (0, 10)], "#FFFFFF")
+    return s.done()
+
+
+# 화면이 쓰는 판의 크기와 깎은 폭
+PLATES = [(424, 372, 30), (196, 50, 13), (268, 50, 13), (188, 48, 12), (30, 24, 6)]
 
 
 def corner() -> Image.Image:
@@ -625,6 +669,13 @@ def main() -> None:
         save(frame(tier), f"frame-{tier}")
     save(corner(), "corner")
     save(shade(), "shade")
+    save(award("gold"), "award-gold")
+    save(award("silver"), "award-silver")
+    save(band(), "band")
+    save(slash(), "slash")
+    for width, height, cut in PLATES:
+        save(plate(width, height, cut), f"plate-{width}x{height}")
+        save(plate(width, height, cut, 2), f"line-{width}x{height}")
     print(f"선화 {len(images)}장, 틀 3장 → {OUT}")
     if len(sys.argv) > 1:
         sheet = Image.new("RGB", (8 * 250, 4 * 230), SILVER)

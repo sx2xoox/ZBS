@@ -100,8 +100,8 @@ public final class Overlays {
             return;
         }
         float fade = 1 - (float) age / HIT_MILLIS;
-        int color = Theme.alpha(hitKind == HitKind.BODY ? 0xFFF2EFE4 : hitKind == HitKind.HEAD ? 0xFFF0B03C
-                : 0xFFD9482B, fade);
+        int color = Theme.alpha(hitKind == HitKind.BODY ? Theme.WHITE : hitKind == HitKind.HEAD ? Theme.YELLOW
+                : Theme.RED, fade);
         int inner = 3;
         int outer = hitKind == HitKind.KILL ? 10 : hitKind == HitKind.HEAD ? 8 : 7;
         var pose = g.pose();

@@ -160,7 +160,7 @@ public final class Gunfire {
             ModMessage.Shot shot = fighter.shots.poll();
             if (fighter.rounds == 0) {
                 fighter.shots.clear();
-                effects.sound(fighter.eye(), "block.tripwire.click_on", 0.6f, 1.5f);
+                effects.sound(fighter.eye(), "zbs:part.dry", 0.6f, 1);
                 startReload(fighter, org.bukkit.Bukkit.getCurrentTick());
                 return;
             }
@@ -184,7 +184,7 @@ public final class Gunfire {
         effects.fire(shooter, shooter.gun, spec);
         Volley volley = new Volley(shooter, eye, last ? tuning().get(Augment.LAST_ROUND, "damage") : 1);
         if (last) {
-            effects.sound(eye, "entity.generic.explode", 3, 1.25f);
+            effects.sound(eye, "zbs:part.explosion", 3, 1.2f);
         }
         double spread = Ballistics.spreadDegrees(spec, shooter.aiming, shooter.moving, shooter.bloom.value(now));
         if (shooter.has(Augment.TWIN_SHOT)) {
@@ -405,7 +405,7 @@ public final class Gunfire {
                 double[] r = Ballistics.reflect(direction.getX(), direction.getY(), direction.getZ(), face.getModX(),
                         face.getModY(), face.getModZ());
                 Vector away = new Vector(r[0], r[1], r[2]);
-                effects.sound(stop.toLocation(world), "block.anvil.land", 0.35f, 2);
+                effects.sound(stop.toLocation(world), "zbs:part.ricochet", 1.2f, 1);
                 world.spawnParticle(org.bukkit.Particle.ELECTRIC_SPARK, stop.toLocation(world), 6, 0.05, 0.05, 0.05,
                         0.3);
                 trace(stop.clone().add(away.clone().multiply(0.05)), away, rest,

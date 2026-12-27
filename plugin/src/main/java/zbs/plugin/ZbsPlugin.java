@@ -1,6 +1,13 @@
 package zbs.plugin;
 
 import io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.Set;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -22,6 +29,11 @@ public final class ZbsPlugin extends JavaPlugin implements Listener {
     /** 접속한 뒤 모드가 답하기를 기다리는 시간(틱). */
     private static final int MOD_WAIT = 200;
 
+    /** 예전에 배포한 설정 파일의 SHA-256. 기본 설정을 바꿔 배포할 때 이전 것을 더한다. */
+    private static final Set<String> SHIPPED = Set.of(
+            // 1.0.0, 1.1.0 weapons.yml
+            "20f3ab85ee958ad2041c027f9002ad1a51ad011b50f0f73bdf284e50d994daa4");
+
     private GameConfig config;
     private Arenas arenas;
     private Match match;
@@ -30,8 +42,9 @@ public final class ZbsPlugin extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         for (String file : GameConfig.FILES) {
-            if (!getDataFolder().toPath().resolve(file).toFile().exists()) {
-                saveResource(file, false);
+            Path saved = getDataFolder().toPath().resolve(file);
+            if (!Files.exists(saved) || untouched(saved)) {
+                saveResource(file, true);
             }
         }
         try {
@@ -48,6 +61,16 @@ public final class ZbsPlugin extends JavaPlugin implements Listener {
         listen(this, link, new Guard(this::match));
         registerCommand("zbs", "경기 관리", new ZbsCommand(this));
         Bukkit.getScheduler().runTaskTimer(this, match::tick, 1, 1);
+    }
+
+    /** 예전 판이 만든 그대로인 파일. 서버 주인이 고쳤으면 건드리지 않는다. */
+    private static boolean untouched(Path file) {
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file));
+            return SHIPPED.contains(HexFormat.of().formatHex(hash));
+        } catch (IOException | NoSuchAlgorithmException e) {
+            return false;
+        }
     }
 
     @Override

@@ -31,15 +31,9 @@ public final class Sounds {
     /** 몸은 틱, 머리는 쨍, 죽이면 쿵. */
     static void hit(HitKind kind) {
         switch (kind) {
-            case BODY -> play("minecraft:block.note_block.hat", 0.8f, 1.7f);
-            case HEAD -> {
-                play("minecraft:block.note_block.bell", 0.55f, 2.0f);
-                play("minecraft:block.anvil.land", 0.22f, 2.0f);
-            }
-            case KILL -> {
-                play("minecraft:block.note_block.basedrum", 1.0f, 0.55f);
-                play("minecraft:entity.iron_golem.damage", 0.6f, 0.7f);
-            }
+            case BODY -> play("zbs:part.hit", 0.8f, 1);
+            case HEAD -> play("zbs:part.head", 0.8f, 1);
+            case KILL -> play("zbs:part.kill", 1, 1);
         }
     }
 
