@@ -18,7 +18,6 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import zbs.client.GunView.Bit;
 import zbs.client.GunView.Hand;
-import zbs.core.match.Side;
 
 /** 1인칭 총을 부품별로 그린다. 손, 노리쇠, 탄창, 조준기, 총구 화염과 탄피까지. */
 public final class GunRender {
@@ -76,7 +75,7 @@ public final class GunRender {
         if (rig.bolt != GunRig.Bolt.NONE) {
             part(id + "_bolt", bolt, hipBack);
         }
-        if (aim < SIGHT_GONE) {
+        if (rig.sights && aim < SIGHT_GONE) {
             part(id + "_sight", rig.slides ? bolt : new Matrix4f(), hipBack);
         }
         if (rig.mag != GunRig.Mag.NONE) {
@@ -104,22 +103,13 @@ public final class GunRender {
 
     private static Matrix4f bolt(GunView view, GunRig rig) {
         float slid = view.bolt() * rig.travel / 16;
+        Vector3f hinge = point(rig.hinge);
+        Matrix4f turned = new Matrix4f().translate(hinge);
         return switch (rig.bolt) {
-            case HAMMER -> {
-                Vector3f hinge = point(new Vector3f(8, 10.6f, 8.6f));
-                float down = (float) Math.toRadians(-38 * (1 - view.bolt()));
-                yield new Matrix4f().translate(hinge).rotateX(down).translate(hinge.negate());
-            }
-            case BREAK -> {
-                Vector3f hinge = point(new Vector3f(8, 8.4f, 8));
-                float open = (float) Math.toRadians(-34 * view.open());
-                yield new Matrix4f().translate(hinge).rotateX(open).translate(hinge.negate());
-            }
-            case TURN -> {
-                Vector3f axis = point(new Vector3f(8, 10.7f, 8));
-                yield new Matrix4f().translate(0, 0, slid).translate(axis)
-                        .rotateZ((float) Math.toRadians(62 * view.handleUp())).translate(axis.negate());
-            }
+            case HAMMER -> turned.rotateX((float) Math.toRadians(-38 * (1 - view.bolt()))).translate(hinge.negate());
+            case BREAK -> turned.rotateX((float) Math.toRadians(-34 * view.open())).translate(hinge.negate());
+            case TURN -> new Matrix4f().translate(0, 0, slid).mul(turned)
+                    .rotateZ((float) Math.toRadians(62 * view.handleUp())).translate(hinge.negate());
             default -> new Matrix4f().translate(0, 0, slid);
         };
     }
@@ -130,7 +120,7 @@ public final class GunRender {
             return new Matrix4f().translate(0, rig.out.y() * rod[0] / 16, (rig.out.z() * rod[0] + 9 * rod[1]) / 16);
         }
         if (rig.mag == GunRig.Mag.CYLINDER) {
-            Vector3f axis = point(new Vector3f(8, 10, 8));
+            Vector3f axis = point(rig.axis);
             return new Matrix4f().translate(new Vector3f(rig.out).mul(view.open() / 16)).translate(axis)
                     .rotateZ((float) Math.toRadians(view.cylinderTurn() - 24 * view.open())).translate(axis.negate());
         }
@@ -140,23 +130,23 @@ public final class GunRender {
     }
 
     private void hands(GunView view, GunRig rig) {
-        String arm = ZbsClient.state().mySide() == Side.RUST ? "arm_rust" : "arm_olive";
+        // 팔꿈치는 손에서 일정한 거리에 있다. 총이 길어도 소매가 화면을 가로지르지 않는다.
         Vector3f right = view.rightHand();
-        limb("hand_fist", right, new Vector3f(8 + 9, -9, 36), arm, 0.32f);
+        limb("hand_fist", right, new Vector3f(right).add(9, -15, 20), 0.32f);
         Hand left = view.leftHand();
         if (left.seen()) {
-            limb(left.grab() ? "hand_fist" : "hand_cup", left.at(), new Vector3f(8 - 13, -13, left.at().z + 22), arm,
+            limb(left.grab() ? "hand_fist" : "hand_cup", left.at(), new Vector3f(8 - 13, -13, left.at().z + 22),
                     left.grab() ? 0.1f : 0);
         }
     }
 
     /** 손과, 손목에서 팔꿈치 쪽으로 뻗은 소매. */
-    private void limb(String hand, Vector3f at, Vector3f elbow, String arm, float tilt) {
+    private void limb(String hand, Vector3f at, Vector3f elbow, float tilt) {
         Vector3f toward = new Vector3f(elbow).sub(at).normalize();
         Matrix4f palm = new Matrix4f().translate(point(at));
         part(hand, new Matrix4f(palm).rotateX(tilt), null);
         Vector3f wrist = new Vector3f(toward).mul(2.0f / 16).add(0, hand.equals("hand_cup") ? -0.6f / 16 : -0.2f / 16, 0);
-        part(arm, palm.translate(wrist).rotate(new Quaternionf().rotationTo(new Vector3f(0, 0, 1), toward)), null);
+        part("arm", palm.translate(wrist).rotate(new Quaternionf().rotationTo(new Vector3f(0, 0, 1), toward)), null);
     }
 
     /** 탄피와 연기. 총을 떠난 뒤에는 총을 따라 움직이지 않는다. */

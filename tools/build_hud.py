@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from build_cards import save
-from gun_parts import corners
+from gun_shapes import corners
 
 MODELS = Path(__file__).resolve().parent.parent / "resourcepack/assets/zbs/models/item"
 KINDS = ("p9", "s12", "m9", "r5", "d7", "ml", "fun")

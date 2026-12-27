@@ -2,8 +2,8 @@
   "required": true,
   "package": "zbs.client.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["CameraMixin", "CamouflageMixin", "FieldOfViewMixin", "HandMixin", "HudMixin", "MinecraftMixin",
-             "MouseHandlerMixin", "TabListMixin", "ToastMixin"],
+  "client": ["CameraMixin", "CamouflageMixin", "FieldOfViewMixin", "HandMixin", "HudMixin", "ItemFeatureMixin",
+             "MinecraftMixin", "MouseHandlerMixin", "TabListMixin", "ToastMixin"],
   "injectors": {
     "defaultRequire": 1
   }

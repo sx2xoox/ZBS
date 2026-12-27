@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 
 ASSETS = Path(__file__).resolve().parent.parent / "resourcepack" / "assets" / "zbs"
-SHADE = {"up": 1.0, "down": 0.5, "north": 0.8, "south": 0.8, "east": 0.62, "west": 0.62}
+SHADE = dict.fromkeys(("up", "down", "north", "south", "east", "west"), 1.0)
 CORNERS = {  # 면의 왼쪽 위부터 시계 방향
     "north": ((1, 1, 0), (0, 1, 0), (0, 0, 0), (1, 0, 0)),
     "south": ((0, 1, 1), (1, 1, 1), (1, 0, 1), (0, 0, 1)),

@@ -32,11 +32,17 @@ final class GunRig {
     /** 쏜 뒤 손으로 약실을 채우기 시작하는 때(초). 0이면 저절로 채워진다. */
     final float rack;
     final Vector3fc handle;
+    /** 공이, 꺾이는 총열, 돌리는 노리쇠가 도는 축. */
+    final Vector3fc hinge;
     final Mag mag;
     final Vector3fc out;
     final Vector3fc hold;
+    /** 회전 탄창이 도는 축. */
+    final Vector3fc axis;
     /** 조준기가 슬라이드와 함께 움직이는지. */
     final boolean slides;
+    /** 조준할 때 치울 가늠자나 조준경이 따로 있는지. */
+    final boolean sights;
 
     private final Hold hip;
     private final Hold aim;
@@ -52,10 +58,13 @@ final class GunRig {
         travel = rig.has("travel") ? rig.get("travel").getAsFloat() : 0;
         rack = rig.has("rack") ? rig.get("rack").getAsFloat() : 0;
         handle = rig.has("handle") ? vector(rig, "handle") : right;
+        hinge = rig.has("hinge") ? vector(rig, "hinge") : right;
         mag = rig.has("mag") ? Mag.valueOf(rig.get("mag").getAsString().toUpperCase()) : Mag.NONE;
         out = rig.has("out") ? vector(rig, "out") : new Vector3f();
         hold = rig.has("hold") ? vector(rig, "hold") : left;
+        axis = rig.has("axis") ? vector(rig, "axis") : hold;
         slides = rig.has("slides");
+        sights = rig.has("sights");
     }
 
     /** 자료가 없으면 null. */

@@ -507,7 +507,7 @@ public final class GunView {
                     : mix(flint, rest, progress(at(last) + 0.02, 1)), true, true);
         }
         if (rig.bolt == GunRig.Bolt.BREAK || rig.mag == GunRig.Mag.CYLINDER) {
-            Vector3f breech = rig.bolt == GunRig.Bolt.BREAK ? new Vector3f(8, 11.5f, 9)
+            Vector3f breech = rig.bolt == GunRig.Bolt.BREAK ? new Vector3f(rig.hinge).add(0, 3, 1)
                     : new Vector3f(rig.hold).add(rig.out).add(0, 1.5f, 3.5f);
             double fill = at(2);
             if (reload < at(1)) {
