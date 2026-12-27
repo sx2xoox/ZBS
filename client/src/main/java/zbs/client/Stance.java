@@ -32,7 +32,7 @@ public record Stance(String id, GunMotion motion, Matrix4f gun, Vector3f right, 
         /** 개머리판을 어깨에 대고 왼발을 내민 자세. */
         SHOULDER(new Vector3f(-3.6f, 4.6f, -6), new Vector3f(-2.4f, 0, -6), 0.5f, 0.20f, 1),
         /** 무거워 가슴 아래로 받쳐 든다. */
-        HEAVY(new Vector3f(-4.4f, 7, -4.6f), new Vector3f(-2.8f, 0, -5.4f), 0.62f, 0.24f, 0.7f);
+        HEAVY(new Vector3f(-4.4f, 5.8f, -5), new Vector3f(-2.8f, 0, -5.4f), 0.62f, 0.24f, 0.7f);
 
         /** 목에서 잰 손잡이의 자리. 조준할 때의 높이는 조준선이 정한다. */
         final Vector3fc hip;
