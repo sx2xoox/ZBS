@@ -44,10 +44,18 @@ final class GunRig {
     /** 조준할 때 치울 가늠자나 조준경이 따로 있는지. */
     final boolean sights;
 
+    /** 남이 볼 때의 크기. */
+    final float worn;
+    /** 조준선의 높이(모델 좌표). */
+    final float sightLine;
+
     private final Hold hip;
     private final Hold aim;
 
-    private GunRig(JsonObject rig, Hold hip, Hold aim) {
+    private GunRig(JsonObject rig, Hold hip, Hold aim, Hold worn) {
+        this.worn = worn.scale.y;
+        // 1인칭 손은 바닐라가 눈에서 0.52블록 내려 둔다. 조준 자세는 조준선을 그만큼 올려 눈에 맞춘 것이다.
+        sightLine = 8 + (0.52f - aim.translation.y) * 16 / aim.scale.y;
         this.hip = hip;
         this.aim = aim;
         right = vector(rig, "right");
@@ -74,7 +82,8 @@ final class GunRig {
             JsonObject hip = read("models/item/" + id + ".json");
             JsonObject aim = read("models/item/" + id + "_aim.json");
             return rigs == null || !rigs.has(id) || hip == null || aim == null ? null
-                    : new GunRig(rigs.getAsJsonObject(id), Hold.of(hip), Hold.of(aim));
+                    : new GunRig(rigs.getAsJsonObject(id), Hold.of(hip, "firstperson_righthand"),
+                            Hold.of(aim, "firstperson_righthand"), Hold.of(hip, "thirdperson_righthand"));
         });
     }
 
@@ -103,8 +112,8 @@ final class GunRig {
 
     private record Hold(Vector3f rotation, Vector3f translation, Vector3f scale) {
 
-        static Hold of(JsonObject model) {
-            JsonObject display = model.getAsJsonObject("display").getAsJsonObject("firstperson_righthand");
+        static Hold of(JsonObject model, String place) {
+            JsonObject display = model.getAsJsonObject("display").getAsJsonObject(place);
             return new Hold(vector(display, "rotation"), vector(display, "translation").div(16),
                     vector(display, "scale"));
         }

@@ -144,11 +144,30 @@ public sealed interface ModMessage {
     record TryGun(String gun) implements ModMessage {
     }
 
+    /** 남의 자세를 그릴 줄 안다고 알린다. 이것을 보낸 사람에게만 {@link Posture}가 간다. */
+    record WatchPostures() implements ModMessage {
+    }
+
+    // ── 뒤에 붙인 서버 → 모드
+
+    /**
+     * 다른 사람의 총 다루는 모습. 달라진 때에만 보낸다. 총의 종류는 손에 든 아이템이 이미 알려 준다.
+     *
+     * @param reloadTicks 진행 중인 재장전 한 번에 걸리는 시간. 0이면 장전하지 않는다
+     * @param reloadAt    그 재장전이 시작된 서버 틱. 한 발씩 넣는 총은 발마다 달라진다
+     * @param shotAt      마지막으로 쏜 서버 틱
+     * @param kick        한 발에 튀는 각도
+     * @param quiet       총구 화염이 보이지 않는 총
+     */
+    record Posture(int entity, boolean aiming, int reloadTicks, int reloadAt, int shotAt, float kick, boolean quiet)
+            implements ModMessage {
+    }
+
     /** 순서가 곧 종류 번호다. 새 종류는 끝에 붙인다. 모르는 종류를 받은 쪽은 버린다. */
     List<Class<? extends ModMessage>> TYPES = List.of(Hello.class, Catalog.class, Weapon.class, Ammo.class,
             Reloading.class, Hit.class, Kill.class, Stage.class, Roster.class, Offer.class, Kit.class, Outline.class, Screen.class,
             Summary.class, Aim.class, Shot.class, UseAbility.class, Pick.class, Join.class, Ready.class,
-            CycleMap.class, TryGun.class);
+            CycleMap.class, TryGun.class, WatchPostures.class, Posture.class);
 
     static byte[] encode(ModMessage message) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

@@ -16,10 +16,10 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import zbs.client.GunMotion.Hand;
 import zbs.client.GunView.Bit;
-import zbs.client.GunView.Hand;
 
-/** 1인칭 총을 부품별로 그린다. 손, 노리쇠, 탄창, 조준기, 총구 화염과 탄피까지. */
+/** 손에 든 총을 부품별로 그린다. 손, 노리쇠, 탄창, 조준기, 총구 화염과 탄피까지. */
 public final class GunRender {
 
     private static final int FULL_BRIGHT = 0xF000F0;
@@ -33,11 +33,15 @@ public final class GunRender {
     private final ItemDisplayContext context;
     private final int light;
 
-    private GunRender(PoseStack stack, SubmitNodeCollector collector, boolean rightArm, int light) {
+    private final int outline;
+
+    private GunRender(PoseStack stack, SubmitNodeCollector collector, ItemDisplayContext context, int light,
+                      int outline) {
         this.stack = stack;
         this.collector = collector;
         this.light = light;
-        context = rightArm ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+        this.context = context;
+        this.outline = outline;
     }
 
     private static Matrix4f view() {
@@ -54,8 +58,21 @@ public final class GunRender {
         }
         boolean flash = control.flashing();
         int lit = flash ? light & 0xFF0000 | Math.max(light & 0xFFFF, 0xC0) : light;
-        new GunRender(stack, collector, rightArm, lit).gun(control, view, rig, rightArm, flash);
+        new GunRender(stack, collector, rightArm ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
+                : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, lit, 0).gun(control, view, rig, rightArm, flash);
         return true;
+    }
+
+    /** 남이 든 총. 자세가 정한 자리에 모델을 그대로 놓는다. */
+    public static void submit(PoseStack stack, SubmitNodeCollector collector, int light, int outline, Stance stance) {
+        stack.pushPose();
+        stack.mulPose(stance.gun());
+        GunRender render = new GunRender(stack, collector, ItemDisplayContext.NONE, light, outline);
+        render.parts(stance.id(), stance.motion(), null, true);
+        if (stance.flash() > 0) {
+            render.flash(stance.id(), stance.motion().rig(), stance.flashAngle(), stance.flash(), null);
+        }
+        stack.popPose();
     }
 
     private void gun(GunControl control, GunView view, GunRig rig, boolean rightArm, boolean flash) {
@@ -70,12 +87,25 @@ public final class GunRender {
         stack.mulPose(pose);
 
         // 여기부터 모델 좌표. 모델은 스스로 허리 자세를 곱하므로 미리 되돌려 둔다.
+        parts(id, view, hipBack, aim < SIGHT_GONE);
+        hands(view, rig);
+        if (flash) {
+            flash(id, rig, view.flashAngle(), view.flashSize(), hipBack);
+        }
+
+        Matrix4f eye = view().mul(stack.last().pose());
+        stack.popPose();
+        loose(view, rig, eye);
+    }
+
+    private void parts(String id, GunMotion view, Matrix4f hipBack, boolean sights) {
+        GunRig rig = view.rig();
         part(id + "_body", new Matrix4f(), hipBack);
         Matrix4f bolt = bolt(view, rig);
         if (rig.bolt != GunRig.Bolt.NONE) {
             part(id + "_bolt", bolt, hipBack);
         }
-        if (rig.sights && aim < SIGHT_GONE) {
+        if (rig.sights && sights) {
             part(id + "_sight", rig.slides ? bolt : new Matrix4f(), hipBack);
         }
         if (rig.mag != GunRig.Mag.NONE) {
@@ -84,24 +114,19 @@ public final class GunRender {
                 part(id + "_mag", magazine(view, rig, out), hipBack);
             }
         }
-        hands(view, rig);
-        if (flash) {
-            Vector3f at = point(rig.muzzle);
-            part(id + "_flash", new Matrix4f().translate(at).rotateZ(view.flashAngle()).scale(view.flashSize())
-                    .translate(at.negate()), hipBack);
-        }
+    }
 
-        Matrix4f eye = view().mul(stack.last().pose());
-        stack.popPose();
-        loose(view, rig, eye);
+    private void flash(String id, GunRig rig, float angle, float size, Matrix4f hipBack) {
+        Vector3f at = point(rig.muzzle);
+        part(id + "_flash", new Matrix4f().translate(at).rotateZ(angle).scale(size).translate(at.negate()), hipBack);
     }
 
     /** 모델 좌표를 블록 단위로. 모델의 가운데가 원점이다. */
-    private static Vector3f point(Vector3fc model) {
+    static Vector3f point(Vector3fc model) {
         return new Vector3f(model).sub(8, 8, 8).div(16);
     }
 
-    private static Matrix4f bolt(GunView view, GunRig rig) {
+    private static Matrix4f bolt(GunMotion view, GunRig rig) {
         float slid = view.bolt() * rig.travel / 16;
         Vector3f hinge = point(rig.hinge);
         Matrix4f turned = new Matrix4f().translate(hinge);
@@ -114,7 +139,7 @@ public final class GunRender {
         };
     }
 
-    private static Matrix4f magazine(GunView view, GunRig rig, float out) {
+    private static Matrix4f magazine(GunMotion view, GunRig rig, float out) {
         if (rig.mag == GunRig.Mag.RAM) {
             float[] rod = view.ramrod();
             return new Matrix4f().translate(0, rig.out.y() * rod[0] / 16, (rig.out.z() * rod[0] + 9 * rod[1]) / 16);
@@ -191,6 +216,6 @@ public final class GunRender {
             return made;
         });
         minecraft.getItemModelResolver().updateForTopItem(STATE, item, context, minecraft.level, minecraft.player, 0);
-        STATE.submit(stack, collector, brightness, OverlayTexture.NO_OVERLAY, 0);
+        STATE.submit(stack, collector, brightness, OverlayTexture.NO_OVERLAY, outline);
     }
 }

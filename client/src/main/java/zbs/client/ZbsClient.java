@@ -27,6 +27,7 @@ public final class ZbsClient implements ClientModInitializer {
     private static final GameState state = new GameState();
     private static final GunControl control = new GunControl(state, ZbsClient::send);
     private static final Overlays overlays = new Overlays();
+    private static final Bearers bearers = new Bearers(state);
     private static Moves moves;
     private static boolean connected;
 
@@ -44,6 +45,10 @@ public final class ZbsClient implements ClientModInitializer {
 
     public static Overlays overlays() {
         return overlays;
+    }
+
+    public static Bearers bearers() {
+        return bearers;
     }
 
     public static boolean connected() {
@@ -72,6 +77,7 @@ public final class ZbsClient implements ClientModInitializer {
         state.reset();
         control.reset();
         overlays.reset();
+        bearers.reset();
     }
 
     private static void receive(ModMessage message, Minecraft minecraft) {
@@ -81,12 +87,14 @@ public final class ZbsClient implements ClientModInitializer {
                 state.catalog(catalog);
                 if (!connected) {
                     connected = true;
+                    send(new ModMessage.WatchPostures());
                     minecraft.gui.setScreen(new LobbyScreen());
                 }
             }
             case ModMessage.Weapon weapon -> control.weapon(weapon);
             case ModMessage.Ammo ammo -> control.ammo(ammo.rounds());
             case ModMessage.Reloading reloading -> control.reloading(reloading.ticks());
+            case ModMessage.Posture posture -> bearers.posture(posture);
             case ModMessage.Hit hit -> {
                 Sounds.hit(hit.kind());
                 overlays.hit(hit.kind());
@@ -171,6 +179,7 @@ public final class ZbsClient implements ClientModInitializer {
         if (!connected || minecraft.player == null) {
             return;
         }
+        bearers.tick(minecraft.level);
         control.tick(minecraft);
         moves.tick(minecraft.player);
         if (moves.lobbyPressed() && (state.stage().phase() == Phase.LOBBY || state.alone())) {

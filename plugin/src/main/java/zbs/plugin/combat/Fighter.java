@@ -73,6 +73,12 @@ public final class Fighter implements Target {
     public final Deque<ModMessage.Shot> shots = new ArrayDeque<>();
     public Reload reload;
     public int nextReloadCue;
+    /** 지금 재장전이 시작된 때와 마지막으로 쏜 때(서버 틱). */
+    public int reloadAt;
+    public int shotAt;
+
+    /** 남의 자세를 받아 그리는 모드인지. */
+    public boolean watchesPostures;
 
     private final Deque<BoundingBox> history = new ArrayDeque<>();
 

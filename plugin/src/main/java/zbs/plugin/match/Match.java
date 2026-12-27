@@ -39,6 +39,7 @@ import zbs.plugin.combat.Effects;
 import zbs.plugin.combat.Field;
 import zbs.plugin.combat.Fighter;
 import zbs.plugin.combat.Gunfire;
+import zbs.plugin.combat.Postures;
 import zbs.plugin.combat.Projectiles;
 import zbs.plugin.combat.Puppet;
 import zbs.plugin.config.GameConfig;
@@ -61,6 +62,7 @@ public final class Match {
     private final Effects effects;
     private final Combat combat;
     private final Gunfire guns;
+    private final Postures postures;
     private final Abilities abilities;
     private final Body body;
     private final Uniforms uniforms = new Uniforms();
@@ -94,6 +96,7 @@ public final class Match {
         effects = new Effects(this::all, field, net);
         combat = new Combat(config, this::all, this::fighting, field, effects, net, this::down);
         Projectiles projectiles = new Projectiles(config, this::all, field, effects, combat);
+        postures = new Postures(this::all, net);
         guns = new Gunfire(config, this::all, field, effects, combat, projectiles, this::mayShoot, net);
         projectiles.connect(guns);
         abilities = new Abilities(config, this::all, field, effects, combat, projectiles, net);
@@ -136,6 +139,7 @@ public final class Match {
         if (fighter == null) {
             return;
         }
+        postures.leave(fighter);
         abilities.hide(fighter, false);
         body.clear(fighter);
         uniforms.leave(player);
@@ -158,6 +162,7 @@ public final class Match {
         switch (message) {
             case ModMessage.Shot shot -> guns.request(fighter, shot);
             case ModMessage.Aim aim -> fighter.aiming = aim.active();
+            case ModMessage.WatchPostures watch -> postures.watch(fighter);
             case ModMessage.UseAbility use -> {
                 Augment augment = Augment.byId(use.augment());
                 if (augment != null && mayShoot(fighter)) {
@@ -214,6 +219,7 @@ public final class Match {
                 body.tick(fighter, now);
             }
         }
+        postures.tick();
         field.tick();
         switch (phase) {
             case LOBBY -> tickLobby(now);

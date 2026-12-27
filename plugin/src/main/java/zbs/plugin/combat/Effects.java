@@ -63,7 +63,8 @@ public final class Effects {
                 for (SoundCue cue : gun.fire()) {
                     cue.play(other.player(), eye, SoundCategory.PLAYERS);
                 }
-                if (!spec.quiet()) {
+                // 자세를 그리는 모드는 화염도 총구에 직접 그린다.
+                if (!spec.quiet() && !other.watchesPostures) {
                     other.player().spawnParticle(Particle.DUST_COLOR_TRANSITION, muzzle, 6, 0.06, 0.06, 0.06, 0, FLASH);
                 }
             }

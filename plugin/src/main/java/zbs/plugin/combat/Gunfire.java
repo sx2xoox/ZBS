@@ -101,6 +101,7 @@ public final class Gunfire {
             return;
         }
         fighter.reload = new Reload(fighter.spec, now);
+        fighter.reloadAt = (int) now;
         fighter.nextReloadCue = 0;
         fighter.cadence.endBurst();
         net.send(fighter.player(), new ModMessage.Reloading(fighter.spec.reloadTicks()));
@@ -142,6 +143,7 @@ public final class Gunfire {
             fighter.nextReloadCue = 0;
             net.send(fighter.player(), new ModMessage.Ammo(fighter.rounds));
             if (!step.done()) {
+                fighter.reloadAt = (int) now;
                 net.send(fighter.player(), new ModMessage.Reloading(fighter.spec.reloadTicks()));
             }
         }
@@ -177,6 +179,7 @@ public final class Gunfire {
         shooter.rounds--;
         shooter.fired++;
         shooter.stillSince = org.bukkit.Bukkit.getCurrentTick();
+        shooter.shotAt = org.bukkit.Bukkit.getCurrentTick();
         net.send(shooter.player(), new ModMessage.Ammo(shooter.rounds));
 
         Location eye = shooter.player().getEyeLocation();
