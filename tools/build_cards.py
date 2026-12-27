@@ -134,6 +134,13 @@ def frame(tier: str) -> Image.Image:
     return Image.alpha_composite(shadow, card)
 
 
+def shade() -> Image.Image:
+    """고르지 않은 카드에 덮는 카드 모양."""
+    s = Sheet(CARD_W, CARD_H, 2)
+    s.fill(OUTER, "#FFFFFF")
+    return s.done()
+
+
 def corner() -> Image.Image:
     """왼쪽 위 모서리 장식. 나머지 셋은 뒤집어 쓴다. 가로 332, 세로 24."""
     s = Sheet(332, 24, 2)
@@ -276,11 +283,11 @@ def unit(a, b):
 
 def ricochet(i):
     i.line(7, (22, 157), (156, 157))
-    i.line(8, (150, 96), (90, 148), (26, 104), (98, 70), (58, 50))
-    i.arrow(6, (56, 49), (28, 35))
-    i.bullet(166, 72, -48, 1.05)
-    i.burst(116, 58, 30, turn=-30).burst(104, 66, 13, cut=True)
-    i.poly((30, 136), (74, 146), (58, 151)).poly((128, 128), (142, 108), (140, 132))
+    i.line(8, (142, 100), (90, 148), (28, 100), (92, 66), (58, 48))
+    i.arrow(7, (60, 49), (26, 31))
+    i.bullet(166, 76, -43, 1.05)
+    i.burst(122, 46, 30, inner=0.4, spikes=7, turn=-60).burst(122, 46, 13, spikes=7, turn=-60, cut=True)
+    i.poly((22, 132), (66, 146), (48, 150)).poly((126, 132), (146, 112), (142, 136))
 
 
 def magazine(i, x, y, angle=0, scale=1.0, rounds=0):
@@ -296,20 +303,19 @@ def magazine(i, x, y, angle=0, scale=1.0, rounds=0):
 
 
 def last_round(i):
-    magazine(i, 72, 110, -4, 1.1, 1)
-    i.burst(126, 52, 50, turn=-40)
-    i.burst(126, 52, 25, turn=-20, cut=True)
-    i.bullet(126, 52, -48, 0.85)
+    magazine(i, 62, 108, -4, 1.1, 1)
+    i.bullet(112, 66, -45, 1.05)
+    i.burst(156, 36, 40, inner=0.42, spikes=7, turn=-45).burst(156, 36, 18, inner=0.45, spikes=7, turn=-45, cut=True)
+    i.poly((102, 112), (122, 96), (118, 122)).poly((70, 28), (92, 44), (76, 48))
 
 
 def slow_round(i):
-    i.arc(9, 122, 82, 52, -210, 90)
-    i.line(8, (122, 52), (122, 84), (144, 98))
-    i.poly((8, 58), (128, 58), (128, 106), (8, 106), cut=True)
-    i.bullet(84, 82, 0, 1.5)
+    i.arc(9, 134, 84, 50, 0, 360)
+    i.line(8, (134, 52), (134, 84), (158, 100)).disc(134, 84, 8)
+    i.poly((0, 58), (118, 58), (118, 110), (0, 110), cut=True)
+    i.bullet(76, 84, 0, 1.35)
     for n in range(3):
-        i.poly((8 + n * 9, 62 + n * 3), (12 + n * 9, 62 + n * 3), (12 + n * 9, 102 - n * 3), (8 + n * 9, 102 - n * 3))
-    i.arc(9, 122, 82, 52, -40, 100).line(8, (140, 60), (152, 50))
+        i.poly((2 + n * 10, 66 + n * 3), (6 + n * 10, 66 + n * 3), (6 + n * 10, 102 - n * 3), (2 + n * 10, 102 - n * 3))
 
 
 def twin_shot(i):
@@ -343,13 +349,13 @@ def bolt(i, a, b, width=10, bend=16):
 
 
 def chain(i):
-    nodes = [(38, 116), (100, 38), (166, 104)]
-    bolt(i, (52, 100), (88, 54))
-    bolt(i, (114, 52), (152, 90))
-    for x, y in nodes:
+    bolt(i, (48, 98), (82, 54))
+    bolt(i, (110, 54), (142, 90))
+    for x, y in ((36, 114), (96, 38), (154, 106)):
         i.disc(x, y, 21, sides=6, turn=30).disc(x, y, 13, sides=6, turn=30, cut=True).disc(x, y, 7, sides=6, turn=30)
-    i.burst(166, 104, 38, inner=0.62, spikes=8).disc(166, 104, 21, cut=True).disc(166, 104, 12, sides=6, turn=30)
-    i.line(5, (38, 144), (38, 158)).line(5, (14, 128), (6, 134))
+    for a in range(-30, 150, 30):
+        i.place(154, 106, a).poly((25, -4), (25, 4), (40, 0))
+    i.place()
 
 
 def gravity_round(i):
@@ -361,15 +367,15 @@ def gravity_round(i):
 
 
 def homing(i):
-    i.arc(7, 130, 76, 44, 0, 360)
+    i.arc(7, 136, 70, 42, 0, 360)
     for a in range(4):
-        i.place(130, 76, a * 90).line(7, (32, 0), (60, 0))
+        i.place(136, 70, a * 90).line(7, (30, 0), (57, 0))
     i.place()
-    i.disc(130, 76, 9)
-    i.arc(14, 96, 160, 84, 178, 262, cut=True)
-    i.arc(7, 88, 158, 74, 178, 258)
-    i.bullet(92, 84, -8, 0.85)
-    i.poly((6, 156), (20, 156), (16, 168), (8, 168))
+    i.disc(136, 70, 9)
+    i.arc(18, 92, 162, 80, 180, 262, cut=True)
+    i.arc(7, 92, 162, 80, 180, 256)
+    i.poly((64, 62), (128, 50), (134, 92), (70, 104), cut=True)
+    i.bullet(98, 80, -7, 1.0)
 
 
 def rifle(i, x, y, angle=0, scale=1.0):
@@ -418,15 +424,14 @@ def barricade(i):
 
 
 def low_gravity(i):
-    i.disc(54, 120, 40).disc(38, 106, 34, cut=True)
-    i.arc(6, 54, 120, 40, 0, 360)
-    for x, y, r in ((62, 128, 6), (76, 108, 4)):
+    i.arc(6, 58, 112, 42, 0, 360)
+    i.disc(58, 112, 40).disc(44, 98, 33, cut=True)
+    for x, y, r in ((70, 128, 6), (84, 106, 4), (56, 138, 4)):
         i.disc(x, y, r, cut=True)
-    i.person(136, 96, 0.8, "float")
-    for n in range(6):
-        a = math.radians(-58 + n * 12)
-        i.disc(66 + 92 * math.cos(a), 130 + 92 * math.sin(a) * 0.55, 3.4)
-    i.poly((152, 116), (164, 126), (152, 136)).line(6, (112, 148), (188, 148))
+    i.person(144, 98, 0.82, "float")
+    for x, y in ((112, 134), (120, 118), (132, 106)):
+        i.disc(x, y, 3.4)
+    i.line(6, (118, 156), (190, 156)).arrow(6, (178, 132), (178, 92))
 
 
 def jump_pad(i):
@@ -490,9 +495,9 @@ def avenger(i):
     i.poly((45, 78), (55, 78), (55, 92), (68, 92), (68, 102), (55, 102), (55, 130), (45, 130), (45, 102), (32, 102),
            (32, 92), (45, 92), cut=True)
     i.person(138, 162, 1.15, "stand")
-    i.line(12, (152, 82), (172, 62), (170, 40), cut=False)
-    i.poly((158, 22), (166, 22), (166, 10), (174, 10), (174, 22), (184, 22), (184, 42), (158, 42))
-    i.burst(170, 6, 16, spikes=6, turn=-90)
+    i.line(11, (152, 82), (174, 68), (172, 48))
+    i.poly((156, 32), (190, 32), (190, 42), (180, 42), (180, 56), (168, 56), (168, 42), (156, 42))
+    i.poly((150, 36), (134, 28), (136, 40))
     i.poly((102, 42), (118, 24), (116, 40), (130, 34), (110, 60), (112, 46))
 
 
@@ -588,7 +593,7 @@ def reaper(i):
 
 
 def fun_god(i):
-    i.place(84, 88, -20)
+    i.place(80, 92, -20, 0.92)
     i.poly((-66, -20), (-52, -28), (-38, -28), (-36, -22), (34, -22), (38, -30), (48, -30), (50, -22), (62, -22),
            (62, 16), (18, 16), (12, 30), (-16, 30), (-20, 18), (-60, 18), (-66, 8), (-74, 4), (-74, -10), (-66, -12))
     i.poly((-52, 18), (-22, 18), (-30, 66), (-38, 74), (-66, 74), (-64, 60))
@@ -599,8 +604,8 @@ def fun_god(i):
         i.poly((x, -12), (x + 5, -12), (x + 2, 2), (x - 3, 2), cut=True)
     i.poly((22, 22), (56, 22), (52, 34), (22, 34)).poly((67, -16), (74, -16), (74, 10), (67, 10))
     i.place()
-    i.burst(172, 42, 44, inner=0.4, spikes=7, turn=-58)
-    i.burst(166, 46, 20, inner=0.45, spikes=7, turn=-58, cut=True)
+    i.burst(162, 50, 38, inner=0.4, spikes=7, turn=-58)
+    i.burst(158, 52, 17, inner=0.45, spikes=7, turn=-58, cut=True)
 
 
 ICONS = [ricochet, last_round, slow_round, twin_shot, pierce, explosive, chain, gravity_round, homing, recoil_master,
@@ -619,6 +624,7 @@ def main() -> None:
     for tier in ("silver", "gold", "prism"):
         save(frame(tier), f"frame-{tier}")
     save(corner(), "corner")
+    save(shade(), "shade")
     print(f"선화 {len(images)}장, 틀 3장 → {OUT}")
     if len(sys.argv) > 1:
         sheet = Image.new("RGB", (8 * 250, 4 * 230), SILVER)

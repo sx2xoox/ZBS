@@ -98,11 +98,13 @@ public final class ZbsClient implements ClientModInitializer {
                 if (!offer.cards().isEmpty()) {
                     minecraft.gui.setScreen(new CardScreen(offer.cards(), offer.millis()));
                     Sounds.play("minecraft:item.book.page_turn", 1, 0.8f);
-                } else if (minecraft.gui.screen() instanceof CardScreen) {
-                    minecraft.gui.setScreen(null);
                 }
+                // 고른 뒤에도 모두 고를 때까지 카드를 띄워 둔다. 단계가 바뀌면 닫힌다.
             }
-            case ModMessage.Kit kit -> state.kit(kit.slots());
+            case ModMessage.Kit kit -> {
+                state.kit(kit.slots());
+                moves.kit(kit.slots());
+            }
             case ModMessage.Outline outline -> state.outline(outline);
             case ModMessage.Screen screen -> {
                 overlays.start(screen);
@@ -132,6 +134,9 @@ public final class ZbsClient implements ClientModInitializer {
         if (stage.phase() == before) {
             return;
         }
+        if (before == Phase.PICK && minecraft.gui.screen() instanceof CardScreen) {
+            minecraft.gui.setScreen(null);
+        }
         switch (stage.phase()) {
             case PICK -> {
                 if (minecraft.gui.screen() instanceof LobbyScreen || minecraft.gui.screen() instanceof SummaryScreen) {
@@ -151,7 +156,7 @@ public final class ZbsClient implements ClientModInitializer {
             return;
         }
         var options = minecraft.options;
-        for (KeyMapping key : new KeyMapping[] {options.keyInventory, options.keyDrop, options.keyTogglePerspective,
+        for (KeyMapping key : new KeyMapping[] {options.keyInventory, options.keyDrop, options.keySwapOffhand, options.keyTogglePerspective,
             options.keyAdvancements, options.keySmoothCamera}) {
             while (key.consumeClick()) {
                 // 버린다.
@@ -168,7 +173,7 @@ public final class ZbsClient implements ClientModInitializer {
         }
         control.tick(minecraft);
         moves.tick(minecraft.player);
-        if (moves.lobbyPressed() && state.stage().phase() == Phase.LOBBY) {
+        if (moves.lobbyPressed() && (state.stage().phase() == Phase.LOBBY || state.alone())) {
             minecraft.gui.setScreen(new LobbyScreen());
         }
     }

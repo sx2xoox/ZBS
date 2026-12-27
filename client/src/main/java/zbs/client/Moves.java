@@ -1,19 +1,24 @@
 package zbs.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import zbs.core.net.ModMessage;
 import zbs.core.net.ModMessage.Card;
+import zbs.core.net.ModMessage.Slot;
 
 /** 누르는 증강의 단축키와, 서버를 기다리면 늦는 움직임(대시, 2단 점프, 벽 타기). */
 public final class Moves {
@@ -24,8 +29,17 @@ public final class Moves {
 
     private final GameState state;
     private final Consumer<ModMessage> server;
-    private final Map<String, KeyMapping> keys = new LinkedHashMap<>();
+    /** 누르는 증강 전부. 한 사람이 다 가져도 키가 모자라지 않는다. */
+    private static final Set<String> PRESSED =
+            Set.of("dash", "barricade", "decoy", "jump-pad", "smoke", "flashbang");
+    private static final int[] KEYS = {InputConstants.KEY_F, InputConstants.KEY_Q, InputConstants.KEY_C,
+        InputConstants.KEY_X, InputConstants.KEY_Z, InputConstants.KEY_G};
+
+    private final List<KeyMapping> keys = new ArrayList<>();
+    /** 얻은 순서. 먼저 얻은 것부터 앞의 키를 쓰고, 새로 얻어도 쓰던 키는 바뀌지 않는다. */
+    private final List<String> held = new ArrayList<>();
     private final KeyMapping lobby;
+    private final KeyMapping reload;
 
     private boolean jumpHeld;
     private int airTicks;
@@ -36,27 +50,35 @@ public final class Moves {
         this.state = state;
         this.server = server;
         var category = KeyMapping.Category.register(Identifier.parse("zbs:game"));
-        bind("dash", InputConstants.KEY_Q, category);
-        bind("barricade", InputConstants.KEY_C, category);
-        bind("decoy", InputConstants.KEY_X, category);
-        bind("jump-pad", InputConstants.KEY_Z, category);
-        bind("smoke", InputConstants.KEY_G, category);
-        bind("flashbang", InputConstants.KEY_V, category);
+        for (int i = 0; i < KEYS.length; i++) {
+            keys.add(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.zbs.ability" + (i + 1), KEYS[i],
+                    category)));
+        }
         lobby = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.zbs.lobby", InputConstants.KEY_M, category));
+        reload = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.zbs.reload", InputConstants.KEY_R, category));
     }
 
-    private void bind(String augment, int key, KeyMapping.Category category) {
-        keys.put(augment, KeyMappingHelper.registerKeyMapping(new KeyMapping("key.zbs." + augment, key, category)));
+    void kit(List<Slot> slots) {
+        List<String> now = slots.stream().map(Slot::id).filter(PRESSED::contains).toList();
+        held.retainAll(now);
+        now.stream().filter(id -> !held.contains(id)).forEach(held::add);
     }
 
-    /** 이 증강을 쓰는 키의 이름. 누르는 증강이 아니면 빈 문자열. */
+    /** 이 증강을 쓰는 키의 이름. 아직 없는 증강이면 얻었을 때 쓸 키. 누르는 증강이 아니면 빈 문자열. */
     public String key(String augment) {
-        KeyMapping key = keys.get(augment);
-        return key == null ? "" : key.getTranslatedKeyMessage().getString();
+        if (!PRESSED.contains(augment)) {
+            return "";
+        }
+        int index = held.contains(augment) ? held.indexOf(augment) : held.size();
+        return keys.get(index).getTranslatedKeyMessage().getString();
     }
 
     public String lobbyKey() {
         return lobby.getTranslatedKeyMessage().getString();
+    }
+
+    public String reloadKey() {
+        return reload.getTranslatedKeyMessage().getString();
     }
 
     boolean lobbyPressed() {
@@ -65,13 +87,18 @@ public final class Moves {
 
     void tick(LocalPlayer player) {
         boolean able = !player.isSpectator() && Minecraft.getInstance().gui.screen() == null && moving();
-        keys.forEach((augment, key) -> {
-            while (key.consumeClick()) {
-                if (able && state.has(augment)) {
-                    use(player, augment);
+        for (int i = 0; i < keys.size(); i++) {
+            while (keys.get(i).consumeClick()) {
+                if (able && i < held.size()) {
+                    use(player, held.get(i));
                 }
             }
-        });
+        }
+        while (reload.consumeClick()) {
+            // 서버는 바닐라의 손 바꾸기를 장전으로 받는다.
+            player.connection.send(new ServerboundPlayerActionPacket(
+                    ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN));
+        }
         airTicks = player.onGround() ? 0 : airTicks + 1;
         if (player.onGround()) {
             doubleJumped = false;

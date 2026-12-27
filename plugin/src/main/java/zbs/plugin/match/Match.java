@@ -40,6 +40,7 @@ import zbs.plugin.combat.Field;
 import zbs.plugin.combat.Fighter;
 import zbs.plugin.combat.Gunfire;
 import zbs.plugin.combat.Projectiles;
+import zbs.plugin.combat.Puppet;
 import zbs.plugin.config.GameConfig;
 import zbs.plugin.config.GunDef;
 import zbs.plugin.config.Rules;
@@ -78,6 +79,8 @@ public final class Match {
     private GunDef roundGun;
     private GasZone gas;
     private long gasStart;
+    /** 혼자 하는 경기의 표적. 사람끼리 하는 경기면 null. */
+    private Drill drill;
     private final Map<Fighter, List<Augment>> offers = new LinkedHashMap<>();
     private final Set<Fighter> reviving = new HashSet<>();
     private final Set<Fighter> inGas = new HashSet<>();
@@ -89,7 +92,7 @@ public final class Match {
         this.net = net;
         this.items = new GunItems(plugin);
         effects = new Effects(this::all, field, net);
-        combat = new Combat(config, this::all, this::fighting, effects, net, this::down);
+        combat = new Combat(config, this::all, this::fighting, field, effects, net, this::down);
         Projectiles projectiles = new Projectiles(config, this::all, field, effects, combat);
         guns = new Gunfire(config, this::all, field, effects, combat, projectiles, this::mayShoot, net);
         projectiles.connect(guns);
@@ -116,7 +119,10 @@ public final class Match {
         Fighter fighter = new Fighter(player);
         fighters.put(player.getUniqueId(), fighter);
         uniforms.leave(player);
-        if (inLobby()) {
+        if (drill != null) {
+            // 상대가 왔으니 혼자 하던 연습은 접고 함께 대기실로 간다.
+            stopDrill();
+        } else if (inLobby()) {
             enterLobby(fighter);
         } else {
             watch(fighter, arena.middle());
@@ -167,6 +173,13 @@ public final class Match {
             case ModMessage.Ready ready when inLobby() -> {
                 fighter.ready = ready.ready() && fighter.wish != Wish.SPECTATE;
                 rosterChanged = true;
+            }
+            case ModMessage.Ready ready when drill != null && !ready.ready() -> stopDrill();
+            case ModMessage.TryGun wanted when inLobby() -> {
+                GunDef gun = config.get().guns().get(wanted.gun());
+                if (gun != null) {
+                    give(fighter, gun);
+                }
             }
             case ModMessage.CycleMap cycle when phase == Phase.LOBBY -> {
                 List<Arena> list = arenas.all();
@@ -258,7 +271,7 @@ public final class Match {
 
     private boolean everyoneReady() {
         List<Fighter> players = all().stream().filter(f -> f.wish != Wish.SPECTATE).toList();
-        return players.size() >= 2 && players.stream().allMatch(f -> f.ready);
+        return !players.isEmpty() && players.stream().allMatch(f -> f.ready);
     }
 
     private Map<Fighter, Side> split() {
@@ -268,6 +281,10 @@ public final class Match {
             case RUST -> Side.RUST;
             default -> null;
         }));
+        if (wishes.size() == 1) {
+            wishes.replaceAll((fighter, side) -> side == null ? Side.OLIVE : side);
+            return wishes;
+        }
         return Teams.split(wishes, rules().teamLimit());
     }
 
@@ -278,6 +295,7 @@ public final class Match {
             pool.remove(previous);
         }
         arena = chosen != null ? chosen : pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
+        drill = teams.size() == 1 ? new Drill(field, effects) : null;
         series = new Series(rules().wins());
         gunDraw = new GunDraw(List.copyOf(config.get().guns().keySet()), ThreadLocalRandom.current());
         for (Fighter fighter : all()) {
@@ -310,6 +328,12 @@ public final class Match {
                 stand(fighter, starts.get(index++ % starts.size()));
             }
         }
+        if (drill != null) {
+            Fighter alone = team(null).getFirst();
+            Side enemy = alone.side.other();
+            drill.stand(enemy, arena.starts(enemy, round).getFirst(), arena.starts(alone.side, round).getFirst(),
+                    rules().health(), this::struck);
+        }
         offers.clear();
         for (Fighter fighter : team(null)) {
             Map<Tier, Integer> odds = series.lostLast(fighter.side) ? rules().lostOdds() : rules().odds();
@@ -334,6 +358,7 @@ public final class Match {
         fighter.gun = null;
         fighter.spec = null;
         player.setGameMode(GameMode.ADVENTURE);
+        player.setAllowFlight(false);
         player.getInventory().clear();
         player.getInventory().setHeldItemSlot(0);
         player.getInventory().setChestplate(GunItems.vest(Material.LEATHER_CHESTPLATE, fighter.side));
@@ -411,7 +436,25 @@ public final class Match {
     }
 
     private boolean standing(Side side) {
+        if (drill != null && team(side).isEmpty()) {
+            return !drill.over();
+        }
         return team(side).stream().anyMatch(f -> f.alive || reviving.contains(f));
+    }
+
+    private void struck(Fighter shooter, Puppet.Hurt hurt, boolean dead) {
+        shooter.damageDealt += hurt.damage();
+        if (shooter.alive && shooter.has(Augment.VAMPIRE)) {
+            combat.heal(shooter, hurt.damage() * tuning().get(Augment.VAMPIRE, "heal"));
+        }
+        if (dead) {
+            shooter.kills++;
+            reap(shooter);
+            net.send(shooter.player(), new ModMessage.Hit(ModMessage.HitKind.KILL));
+            broadcast(new ModMessage.Kill(shooter.player().getName(), shooter.side, shooter.gun.id(), "", hurt.head(),
+                    Drill.NAME, shooter.side.other()));
+            rosterChanged = true;
+        }
     }
 
     private void tickGas(long now) {
@@ -529,19 +572,33 @@ public final class Match {
                 Awards.of(played)));
         rematch.clear();
         played.forEach(f -> rematch.put(f, f.side));
+        if (drill == null && !(rematch.containsValue(Side.OLIVE) && rematch.containsValue(Side.RUST))) {
+            rematch.clear();
+        }
+        disband();
+        enter(Phase.SUMMARY, rules().summaryTicks(), reason);
+    }
+
+    private void stopDrill() {
+        rematch.clear();
+        disband();
+        enter(Phase.LOBBY, 0, "");
+    }
+
+    /** 맵을 치우고 모두 대기실로 데려온다. */
+    private void disband() {
+        drill = null;
+        offers.clear();
         clearGas();
         clearField();
         for (Fighter fighter : all()) {
             abilities.hide(fighter, false);
             uniforms.leave(fighter.player());
             fighter.beginMatch(null);
+            fighter.ready = false;
             enterLobby(fighter);
         }
-        if (!rematch.containsValue(Side.OLIVE) || !rematch.containsValue(Side.RUST)) {
-            rematch.clear();
-        }
         arenas.populateRange(field, effects);
-        enter(Phase.SUMMARY, rules().summaryTicks(), reason);
         rosterChanged = true;
     }
 
@@ -554,6 +611,7 @@ public final class Match {
     private void enterLobby(Fighter fighter) {
         Player player = fighter.player();
         player.setGameMode(GameMode.ADVENTURE);
+        player.setAllowFlight(false);
         player.getInventory().clear();
         player.clearActivePotionEffects();
         player.teleport(arenas.lobby());
@@ -584,6 +642,21 @@ public final class Match {
     public void choose(Arena map) {
         chosen = map;
         broadcast(stage());
+    }
+
+    /** 걷거나 점프를 두 번 눌러 날면서 맵을 둘러본다. 경기가 시작되면 저절로 끝난다. */
+    public boolean look(Player player, Arena map) {
+        Fighter fighter = fighter(player);
+        if (fighter == null || !inLobby()) {
+            return false;
+        }
+        if (map == null) {
+            enterLobby(fighter);
+        } else {
+            player.setAllowFlight(true);
+            player.teleport(map.north().getFirst());
+        }
+        return true;
     }
 
     /** 대기실에서 총을 바꿔 든다. 경기 중이면 모두의 총을 바꾼다. */

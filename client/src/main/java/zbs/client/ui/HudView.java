@@ -37,6 +37,9 @@ public final class HudView {
 
     public static void draw(GuiGraphicsExtractor g) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.gui.screen() instanceof CardScreen) {
+            return;
+        }
         LocalPlayer player = minecraft.player;
         GameState state = ZbsClient.state();
         GunControl control = ZbsClient.control();
@@ -144,7 +147,7 @@ public final class HudView {
             g.fill(x - 24, bar, x - 24 + (int) (48 * reload), bar + 2, Theme.ORANGE);
         }
         Theme.text(g, Face.UI, reload > 0 ? "장전 중" : left == 0 ? "장전 "
-                + Minecraft.getInstance().options.keySwapOffhand.getTranslatedKeyMessage().getString() : "",
+                + ZbsClient.moves().reloadKey() : "",
                 right - w + 7, y + 17, Theme.ORANGE);
     }
 

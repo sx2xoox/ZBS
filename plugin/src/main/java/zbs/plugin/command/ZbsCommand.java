@@ -86,8 +86,13 @@ public final class ZbsCommand implements BasicCommand {
             }
             case "look" -> {
                 Arena arena = plugin.arenas().find(value);
-                if (arena != null && sender instanceof Player player) {
-                    player.teleport(arena.middle());
+                Player player = player(sender, args);
+                if (player == null || arena == null && !value.isEmpty()) {
+                    sender.sendMessage("사용법: /zbs look <맵> [플레이어]. 맵을 빼면 사격장으로 돌아간다");
+                } else if (!match.look(player, arena)) {
+                    sender.sendMessage("경기 중에는 쓸 수 없음");
+                } else if (arena != null) {
+                    player.sendMessage(arena.name() + ". 점프를 두 번 누르면 날 수 있음. 돌아가기: /zbs look");
                 }
             }
             default -> sender.sendMessage("/zbs " + String.join(" | ", VERBS));

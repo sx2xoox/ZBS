@@ -31,12 +31,17 @@ public final class LobbyScreen extends Panel {
         Theme.text(g, Face.TITLE, "대기실", x + 12, y + 8, Theme.PAPER);
         boolean lobby = state.stage().phase() == Phase.LOBBY;
         if (!lobby) {
-            Theme.right(g, Face.UI, "경기 중. 끝나면 들어갈 수 있음", x + WIDTH - 12, y + 10, Theme.PAPER);
+            Theme.right(g, Face.UI, state.alone() ? "혼자 연습 중" : "경기 중. 끝나면 들어갈 수 있음", x + WIDTH - 12, y + 10, Theme.PAPER);
             roster(g, state, x, y);
+            if (state.alone()) {
+                button(g, "연습 끝내기", x + WIDTH - 102, y + HEIGHT - 30, 90, 20, false,
+                        () -> ZbsClient.send(new ModMessage.Ready(false)));
+            }
             return;
         }
         Theme.right(g, Face.UI, "맵: " + state.stage().map(), x + WIDTH - 62, y + 10, Theme.PAPER);
         button(g, "바꾸기", x + WIDTH - 54, y + 5, 46, 16, false, () -> ZbsClient.send(new ModMessage.CycleMap()));
+        button(g, "총 고르기", x + 72, y + 5, 58, 16, false, () -> minecraft.gui.setScreen(new GunScreen()));
         roster(g, state, x, y);
 
         Member me = state.me();
@@ -51,7 +56,7 @@ public final class LobbyScreen extends Panel {
         boolean ready = me != null && me.ready();
         long left = state.stageLeft();
         if (wish != Wish.SPECTATE) {
-            button(g, left > 0 ? (left + 999) / 1000 + "초 뒤 시작" : ready ? "준비 완료" : "준비", x + WIDTH - 102, row, 90,
+            button(g, left > 0 ? (left + 999) / 1000 + "초 뒤 시작" : ready ? "준비 완료" : state.alone() ? "혼자 시작" : "준비", x + WIDTH - 102, row, 90,
                     20, ready, () -> ZbsClient.send(new ModMessage.Ready(!ready)));
         }
         Theme.centered(g, Face.UI, "ESC로 닫으면 사격 연습, " + ZbsClient.moves().lobbyKey() + "로 다시 열기", width / 2,

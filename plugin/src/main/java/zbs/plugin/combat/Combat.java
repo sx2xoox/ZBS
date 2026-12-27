@@ -35,15 +35,17 @@ public final class Combat {
     private final Supplier<GameConfig> config;
     private final Supplier<Collection<Fighter>> fighters;
     private final BooleanSupplier live;
+    private final Field field;
     private final Effects effects;
     private final Effects.Net net;
     private final Down down;
 
     public Combat(Supplier<GameConfig> config, Supplier<Collection<Fighter>> fighters, BooleanSupplier live,
-                  Effects effects, Effects.Net net, Down down) {
+                  Field field, Effects effects, Effects.Net net, Down down) {
         this.config = config;
         this.fighters = fighters;
         this.live = live;
+        this.field = field;
         this.effects = effects;
         this.net = net;
         this.down = down;
@@ -120,6 +122,21 @@ public final class Combat {
             push(near, away, knockback * strength);
             if (near != owner && near != spared) {
                 hurt(near, owner, Blow.of(damage * strength, cause));
+            }
+        }
+        explodePuppets(at, radius, damage, owner);
+    }
+
+    private void explodePuppets(Location at, double radius, double damage, Fighter owner) {
+        for (Puppet puppet : field.puppets()) {
+            Location eye = puppet.eye();
+            if (eye.getWorld() != at.getWorld() || !puppet.hittableBy(owner)) {
+                continue;
+            }
+            double distance = Math.max(0, puppet.box(0).getCenter().distance(at.toVector()) - 0.5);
+            if (distance <= radius && Effects.sees(at.clone().add(0, 0.1, 0), eye)) {
+                net.send(owner.player(), new ModMessage.Hit(HitKind.BODY));
+                puppet.hit(owner, new Puppet.Hurt(damage * (1 - 0.6 * distance / radius), false));
             }
         }
     }

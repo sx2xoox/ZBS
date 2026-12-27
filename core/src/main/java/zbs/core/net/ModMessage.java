@@ -140,11 +140,15 @@ public sealed interface ModMessage {
     record CycleMap() implements ModMessage {
     }
 
-    /** 순서가 곧 종류 번호다. */
+    /** 대기실에서 쏴 볼 총을 고른다. */
+    record TryGun(String gun) implements ModMessage {
+    }
+
+    /** 순서가 곧 종류 번호다. 새 종류는 끝에 붙인다. 모르는 종류를 받은 쪽은 버린다. */
     List<Class<? extends ModMessage>> TYPES = List.of(Hello.class, Catalog.class, Weapon.class, Ammo.class,
             Reloading.class, Hit.class, Kill.class, Stage.class, Roster.class, Offer.class, Kit.class, Outline.class, Screen.class,
             Summary.class, Aim.class, Shot.class, UseAbility.class, Pick.class, Join.class, Ready.class,
-            CycleMap.class);
+            CycleMap.class, TryGun.class);
 
     static byte[] encode(ModMessage message) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

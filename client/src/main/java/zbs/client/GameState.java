@@ -3,6 +3,7 @@ package zbs.client;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -25,7 +26,7 @@ public final class GameState {
 
     private static final int FEED_SIZE = 5;
 
-    private final Map<String, Gun> guns = new HashMap<>();
+    private final Map<String, Gun> guns = new LinkedHashMap<>();
     private final Map<String, Card> cards = new HashMap<>();
     private final Map<Integer, Long> outlines = new HashMap<>();
     private final Map<String, Long> readyAt = new HashMap<>();
@@ -112,6 +113,16 @@ public final class GameState {
 
     public List<Member> roster() {
         return roster;
+    }
+
+    /** 겨룰 상대 없이 나 혼자인지. */
+    public boolean alone() {
+        return roster.stream().filter(member -> !member.watching()).count() == 1;
+    }
+
+    /** 서버가 보낸 순서. 종류별로 다섯 자루씩이다. */
+    public List<Gun> guns() {
+        return List.copyOf(guns.values());
     }
 
     /** 아직 명단이 오지 않았으면 null. */

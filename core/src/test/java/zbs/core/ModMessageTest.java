@@ -42,7 +42,7 @@ class ModMessageTest {
                     List.of("dash")))),
             new ModMessage.Aim(true), new ModMessage.Shot(10, -5), new ModMessage.UseAbility("dash"),
             new ModMessage.Pick(2), new ModMessage.Join(ModMessage.Wish.AUTO), new ModMessage.Ready(true),
-            new ModMessage.CycleMap());
+            new ModMessage.CycleMap(), new ModMessage.TryGun("g"));
 
     @Test
     void everyMessageSurvivesTheTrip() throws IOException {
