@@ -110,7 +110,7 @@ def main():
     first = "--first" in sys.argv
     names = sorted(p.stem for p in (ASSETS / "models" / "item").glob("*.json")
                    if p.stem.split("_")[0] in ("p9", "s12", "m9", "r5", "d7", "ml", "fun")
-                   and not p.stem.endswith(("_aim", "_flash", "_body", "_bolt", "_mag"))
+                   and not p.stem.endswith(("_aim", "_flash", "_body", "_bolt", "_mag", "_sight"))
                    and (not args or p.stem.startswith(tuple(args))))
     w, h = (300, 338) if first else (300, 170)
     sheet = Image.new("RGB", (w * 5, h * -(-len(names) // 5)), (0x8f, 0x92, 0x8e))
