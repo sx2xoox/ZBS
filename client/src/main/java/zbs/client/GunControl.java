@@ -1,12 +1,21 @@
 package zbs.client;
 
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import zbs.core.net.ModMessage;
 import zbs.core.net.ModMessage.Gun;
 import zbs.core.weapon.AmmoPrediction;
@@ -17,7 +26,6 @@ import zbs.core.weapon.RecoilSpec;
 import zbs.core.weapon.SmoothRecoil;
 import zbs.core.weapon.WeaponSpec;
 import zbs.core.weapon.WeaponSpec.FireMode;
-import zbs.core.weapon.WeaponSpec.ReloadStyle;
 
 /** 총을 든 동안 좌클릭 사격, 우클릭 조준. 맞았는지와 탄약은 서버가 정하고, 느낌은 여기서 바로 낸다. */
 public final class GunControl {
@@ -27,15 +35,19 @@ public final class GunControl {
     private static final double DRAW_SECONDS = 0.4;
     /** 발사 간격 중에 누른 클릭을 기억하는 시간(틱). */
     private static final double CLICK_BUFFER_TICKS = 4;
-    /** 총이 뒤로 밀렸다가 돌아오는 시간(초). */
-    private static final double PUSH_SECONDS = 0.06;
     private static final double FLASH_TICKS = 0.8;
+    /** 배율이 높은 총을 겨눌 때 숨에 흔들리는 각도. */
+    private static final double SWAY_PITCH = 0.13;
+    private static final double SWAY_YAW = 0.10;
+    private static final double SIGHT_RANGE = 300;
+    private static final String LAST_ROUND = "last-round";
 
     private final Consumer<ModMessage> server;
     private final GameState state;
     private final SmoothRecoil recoil = new SmoothRecoil();
     private final AmmoPrediction ammo = new AmmoPrediction();
     private final Bloom bloom = new Bloom();
+    private final GunView view = new GunView();
     private Cadence cadence = new Cadence(0);
 
     private WeaponSpec spec;
@@ -52,7 +64,10 @@ public final class GunControl {
     private boolean aiming;
     private double aimProgress;
     private double draw;
-    private double push;
+    private double swayYaw;
+    private double swayPitch;
+    private boolean onTarget;
+    private int distance = -1;
 
     GunControl(GameState state, Consumer<ModMessage> server) {
         this.state = state;
@@ -73,6 +88,8 @@ public final class GunControl {
             bloom.clear();
             clickedAt = Double.NEGATIVE_INFINITY;
             draw = 0;
+            Gun gun = state.gun(weapon.spec().id());
+            view.draw(weapon.spec(), gun == null ? "" : gun.casing(), gun == null ? List.of() : gun.reload());
             Sounds.play("zbs:part.gear", 0.5f, 1);
         }
         spec = weapon.spec();
@@ -132,6 +149,34 @@ public final class GunControl {
             aiming = use;
             server.accept(new ModMessage.Aim(use));
         }
+        if (active()) {
+            look(minecraft.player);
+        }
+    }
+
+    /** 조준선이 닿은 거리와, 거기에 적이 있는지. */
+    private void look(LocalPlayer player) {
+        Vec3 from = player.getEyePosition();
+        Vec3 way = player.getViewVector(1);
+        Vec3 end = from.add(way.scale(SIGHT_RANGE));
+        HitResult wall = player.level().clip(new ClipContext(from, end, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, player));
+        end = wall.getLocation();
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, from, end,
+                player.getBoundingBox().expandTowards(end.subtract(from)).inflate(1), this::enemy, SIGHT_RANGE * SIGHT_RANGE);
+        double length = (hit == null ? end : hit.getLocation()).distanceTo(from);
+        distance = hit == null && wall.getType() == HitResult.Type.MISS ? -1 : (int) Math.round(length);
+        onTarget = hit != null && length <= spec.range();
+    }
+
+    private boolean enemy(Entity entity) {
+        if (entity instanceof Mannequin) {
+            return entity.isAlive();
+        }
+        // 은신한 사람은 조준선으로 들키지 않는다.
+        return entity instanceof Player && entity != Minecraft.getInstance().player && !entity.isSpectator()
+                && !entity.isInvisible() && state.roster().stream().anyMatch(member -> member.entity() == entity.getId()
+                        && member.alive() && member.side() != state.mySide());
     }
 
     private static boolean free(Minecraft minecraft) {
@@ -156,6 +201,7 @@ public final class GunControl {
         if (!loaded) {
             cadence.endBurst();
             cadence.delay(now + 6);
+            view.dry();
             return;
         }
         reloadTicks = 0;
@@ -164,11 +210,15 @@ public final class GunControl {
         bloom.shot(now, spec);
         recoil.kick(spec.recoil(), aiming, player.isCrouching() ? crouchRecoil : 1,
                 ThreadLocalRandom.current().nextDouble(-1, 1));
-        push = 1;
+        view.shot(aiming, ammo.left());
         flashUntil = now + FLASH_TICKS;
         Gun gun = state.gun(spec.id());
         if (gun != null) {
             gun.fire().forEach(Sounds::play);
+        }
+        if (spec.magazine() >= 10 && ammo.left() <= 4 && ammo.left() > 0) {
+            // 탄창이 비어 갈수록 쇳소리가 높아진다.
+            Sounds.play("zbs:part.last", 0.35f, 1.5f - 0.12f * ammo.left());
         }
     }
 
@@ -185,7 +235,6 @@ public final class GunControl {
         double now = now();
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        push *= Math.exp(-step / PUSH_SECONDS);
         draw = Math.min(1, draw + step / DRAW_SECONDS);
         double goal = aiming && reloadTicks == 0 && draw >= 1 ? 1 : 0;
         aimProgress += Math.clamp(goal - aimProgress, -step / AIM_SECONDS, step / AIM_SECONDS);
@@ -197,10 +246,22 @@ public final class GunControl {
                 fire(minecraft, player, now);
             }
             soundReload();
+            view.frame(step, player, this);
         }
+        breathe(player);
         SmoothRecoil.Delta delta = recoil.step(step);
         // turn은 마우스 이동량을 받아 0.15를 곱한다.
         player.turn(delta.yaw() / 0.15, delta.pitch() / 0.15);
+    }
+
+    /** 배율이 높은 총은 숨을 쉴 때마다 조준점이 떠다닌다. 숨을 참으면 처음 자리로 돌아와 멎는다. */
+    private void breathe(LocalPlayer player) {
+        double amount = active() && spec.scope() ? aimProgress() : 0;
+        double yaw = view.breathX() * SWAY_YAW * amount;
+        double pitch = view.breathY() * SWAY_PITCH * amount;
+        player.turn((yaw - swayYaw) / 0.15, (pitch - swayPitch) / 0.15);
+        swayYaw = yaw;
+        swayPitch = pitch;
     }
 
     private void soundReload() {
@@ -209,17 +270,24 @@ public final class GunControl {
             return;
         }
         while (nextReloadCue < gun.reload().size() && reloadProgress() >= gun.reload().get(nextReloadCue).at()) {
-            Sounds.play(gun.reload().get(nextReloadCue++).cue());
+            var cue = gun.reload().get(nextReloadCue++).cue();
+            Sounds.play(cue);
+            view.cue(cue.sound());
         }
     }
 
     /** 폭발이나 총성에 화면이 흔들린다. */
     void shake(float strength) {
+        view.shake(strength);
         recoil.kick(new RecoilSpec(3 * strength, 3 * strength, 6, 1, 1), false, 1,
                 ThreadLocalRandom.current().nextBoolean() ? 1 : -1);
     }
 
     // ── 화면에서 읽는 것
+
+    public GunView view() {
+        return view;
+    }
 
     /** 총이 없으면 null. */
     public WeaponSpec spec() {
@@ -235,18 +303,6 @@ public final class GunControl {
         return reloadTicks == 0 ? 0 : Math.min(1, (now() - reloadStart) / reloadTicks);
     }
 
-    /** 총을 내린 정도. 장전하거나 막 꺼냈을 때 0보다 크다. */
-    public float lowered() {
-        double reload = 0;
-        if (reloadTicks > 0) {
-            double p = reloadProgress();
-            // 한 발씩 넣는 총은 끝까지 내리고 있는다.
-            reload = spec.reloadStyle() == ReloadStyle.SINGLE ? 0.75 + 0.25 * Math.sin(Math.PI * p)
-                    : Math.min(1, Math.min(p / 0.14, (1 - p) / 0.12));
-        }
-        return smooth(Math.max(reload, 1 - draw));
-    }
-
     /** 0이면 허리, 1이면 조준. 처음과 끝이 부드럽다. */
     public float aimProgress() {
         return smooth(aimProgress);
@@ -256,22 +312,33 @@ public final class GunControl {
         return (float) (t * t * (3 - 2 * t));
     }
 
-    public float push() {
-        return (float) push;
-    }
-
     public boolean flashing() {
         return now() < flashUntil && spec != null && !spec.quiet();
     }
 
-    /** 조준경 화면을 띄울 때인지. */
-    public boolean scoped() {
-        return active() && spec.scope() && aimProgress > 0.85;
+    /** 조준한 채 앉기 키를 눌러 숨을 참고 있는지. */
+    boolean holdingBreath() {
+        return aiming && Minecraft.getInstance().options.keyShift.isDown();
+    }
+
+    /** 조준선이 적의 몸에 걸려 있는지. */
+    public boolean onTarget() {
+        return onTarget;
+    }
+
+    /** 조준선이 닿은 곳까지의 거리(m). 너무 멀면 -1. */
+    public int distance() {
+        return distance;
+    }
+
+    /** 마지막 한 발에 증강이 실려 있는지. */
+    public boolean lastRound() {
+        return ammo.left() == 1 && reloadTicks == 0 && state.has(LAST_ROUND);
     }
 
     /** 시야 배율. */
     public float fieldOfView() {
-        return active() ? (float) (1 + (1 / spec.zoom() - 1) * aimProgress()) : 1;
+        return active() ? (float) (1 + (1 / spec.zoom() - 1) * aimProgress()) * view.punch() : 1;
     }
 
     /** 지금 탄이 퍼지는 각도. */

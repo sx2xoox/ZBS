@@ -1,15 +1,9 @@
 package zbs.client.ui;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import zbs.client.GameState;
 import zbs.client.GunControl;
 import zbs.client.ZbsClient;
@@ -27,9 +21,7 @@ public final class HudView {
     private static final int FEED_MILLIS = 6000;
     /** 바닐라 체력 1이 이 게임의 체력 5다. */
     private static final int HEALTH_SCALE = 5;
-    private static final int LOW_HEALTH = 30;
-
-    private static final Map<String, ItemStack> ICONS = new HashMap<>();
+    private static final int KIT_ROW = 6;
 
     private HudView() {
     }
@@ -42,13 +34,16 @@ public final class HudView {
         LocalPlayer player = minecraft.player;
         GameState state = ZbsClient.state();
         GunControl control = ZbsClient.control();
-        boolean scoped = control.scoped();
-        ZbsClient.overlays().under(g, scoped);
+        boolean armed = control.active() && !player.isSpectator();
+        ZbsClient.overlays().under(g, armed ? control.aimProgress() : 0);
         g.nextStratum();
-        if (control.active() && !scoped && control.aimProgress() < 0.5f) {
-            crosshair(g, minecraft, control);
+        if (armed) {
+            SightView.draw(g, control);
         }
-        ZbsClient.overlays().hitMarker(g);
+        // 샷건은 한가운데 붉은 X가 그 일을 한다.
+        if (!armed || !control.spec().id().startsWith("s12")) {
+            ZbsClient.overlays().hitMarker(g);
+        }
         if (!state.inLobby()) {
             scoreboard(g, state);
         }
@@ -68,111 +63,143 @@ public final class HudView {
         }
     }
 
-    private static void crosshair(GuiGraphicsExtractor g, Minecraft minecraft, GunControl control) {
-        double half = Math.toRadians(minecraft.gameRenderer.mainCamera().getFov() / 2);
-        double gap = Math.tan(Math.toRadians(control.spread())) / Math.tan(half) * g.guiHeight() / 2;
-        var pose = g.pose();
-        pose.pushMatrix();
-        pose.translate(g.guiWidth() / 2f, g.guiHeight() / 2f);
-        pose.scale(0.5f, 0.5f);
-        int from = (int) Math.round(Math.max(1.5, gap) * 2);
-        for (int i = 0; i < 4; i++) {
-            g.fill(from - 1, -2, from + 11, 2, 0x70000000);
-            g.fill(from, -1, from + 10, 1, 0xF0EDEDEF);
-            pose.rotate((float) Math.PI / 2);
-        }
-        g.fill(-1, -1, 1, 1, 0xF0EDEDEF);
-        pose.popMatrix();
-    }
+    // ── 위 가운데
 
     private static void scoreboard(GuiGraphicsExtractor g, GameState state) {
         var stage = state.stage();
         Sheet top = Sheet.at(g, 0.5f, 0);
         boolean gas = stage.phase() == Phase.GAS;
-        top.bare(PixelText.HEAVY, state.stageLeft() == 0 ? "-" : Theme.clock(state.stageLeft()), 0, 24, 32, 0.5f,
-                gas ? Theme.RED : Theme.WHITE);
-        top.bare(PixelText.CARD, "ROUND %02d".formatted(stage.round()), 0, 58, 14, 0.5f, Theme.SILVER);
+        top.image("hud-score", -280, 16, 560, 68, Theme.CHARCOAL);
+        top.fill(-34, 16, 68, 3, gas ? Theme.VERMILION : Theme.SIGNAL);
+        top.write(PixelText.CARD, "ROUND %02d".formatted(stage.round()), 0, 27, 14, 0.5f, Theme.STEEL);
+        top.write(PixelText.HEAVY, state.stageLeft() == 0 ? "-" : Theme.clock(state.stageLeft()), 0, 45, 34, 0.5f,
+                gas ? Theme.VERMILION : Theme.PAPER);
         team(top, state, Side.OLIVE, stage.olive(), -1);
         team(top, state, Side.RUST, stage.rust(), 1);
     }
 
-    /** 점수와 살아 있는 사람 수. */
+    /** 점수와 살아 있는 사람. 쓰러진 사람은 빈 자리로 남는다. */
     private static void team(Sheet top, GameState state, Side side, int score, int way) {
         int color = Theme.color(side);
-        top.bare(PixelText.HEAVY, String.valueOf(score), way * 92, 22, 38, 0.5f, color);
+        top.fill(way * 76 - 1, 26, 2, 38, 0x30F4F4F0);
+        top.write(PixelText.HEAVY, String.valueOf(score), way * 108, 31, 38, 0.5f, color);
         int index = 0;
         for (Member member : state.roster()) {
             if (member.side() == side && !member.watching()) {
-                float x = way * (128 + 22 * index++) - 11;
-                top.image("slash", x, 34, 22, 9, member.alive() ? color : 0x66101013);
+                float x = way * (152 + 24 * index++) - 8;
+                top.image("hud-person", x, 35, 16, 20, member.alive() ? color : Theme.HOLLOW);
             }
         }
     }
 
+    private static void waiting(GuiGraphicsExtractor g, GameState state) {
+        Sheet top = Sheet.at(g, 0.5f, 0);
+        boolean soon = state.stageLeft() > 0;
+        top.image("hud-tag", -125, 16, 250, 40, Theme.CHARCOAL);
+        top.image("hud-tag-head", -125, 16, 82, 40, soon ? Theme.VERMILION : Theme.SIGNAL);
+        top.write(PixelText.HEAVY, soon ? "START" : "WAIT", -84, 29, 18, 0.5f, soon ? Theme.PAPER : Theme.INK);
+        top.write(PixelText.CARD, soon ? (state.stageLeft() + 999) / 1000 + "초 뒤 시작" : "사격장", soon ? 32 : 12, 28,
+                18, 0.5f, Theme.PAPER);
+        if (!soon) {
+            // 대기실을 여는 키
+            top.image("plate-30x24", 72, 24, 30, 24, 0x40F4F4F0);
+            top.write(PixelText.HEAVY, ZbsClient.moves().lobbyKey(), 87, 30, 16, 0.5f, Theme.PAPER);
+        }
+    }
+
+    // ── 왼쪽 아래
+
     private static void health(GuiGraphicsExtractor g, LocalPlayer player) {
         int health = (int) Math.ceil(player.getHealth() * HEALTH_SCALE - 0.01);
-        int max = Math.round(player.getMaxHealth() * HEALTH_SCALE);
-        boolean low = health <= LOW_HEALTH;
-        int color = low ? Theme.RED : Theme.WHITE;
+        int max = Math.max(1, Math.round(player.getMaxHealth() * HEALTH_SCALE));
+        double left = (double) health / max;
+        int color = left <= 0.25 ? Theme.VERMILION : left <= 0.5 ? Theme.SIGNAL : Theme.PAPER;
         Sheet corner = Sheet.at(g, 0, 1);
-        // 십자
-        corner.fill(45, -83, 6, 18, 0x80000000);
-        corner.fill(39, -77, 18, 6, 0x80000000);
-        corner.fill(44, -84, 6, 18, color);
-        corner.fill(38, -78, 18, 6, color);
-        corner.bare(PixelText.HEAVY, String.valueOf(health), 68, -94, 52, 0, color);
-        corner.cells(36, -43, 10, 21, 24, 9, (double) health / Math.max(1, max), color, 0x58101013);
+        corner.image("hud-health", 28, -124, 320, 96, Theme.CHARCOAL);
+        corner.fill(28, -100, 4, 72, left <= 0.25 ? Theme.VERMILION : Theme.SIGNAL);
+        corner.write(PixelText.HEAVY, String.valueOf(health), 50, -108, 58, 0, color);
+        float wide = corner.width(PixelText.HEAVY, String.valueOf(health), 58);
+        corner.write(PixelText.CARD, "/ " + max, 60 + wide, -84, 20, 0, Theme.STEEL);
+        corner.write(PixelText.HEAVY, "HP", 328, -108, 18, 1, Theme.STEEL);
+        cells(corner, 50, -50, 20, 278, 8, left, color);
     }
+
+    /** 얇은 칸 게이지. */
+    private static void cells(Sheet sheet, float x, float y, int count, float width, int height, double filled,
+                              int color) {
+        float step = width / count;
+        for (int i = 0; i < count; i++) {
+            sheet.fill(x + i * step, y, Math.round(step - 3), height, i < Math.ceil(filled * count - 1e-6) ? color
+                    : Theme.HOLLOW);
+        }
+    }
+
+    /** 가진 증강. 누르는 것은 키를, 기다리는 중이면 남은 초를 보인다. */
+    private static void kit(GuiGraphicsExtractor g, GameState state) {
+        Sheet corner = Sheet.at(g, 0, 1);
+        int index = 0;
+        for (Slot slot : state.kit()) {
+            Card card = state.card(slot.id());
+            if (card == null) {
+                continue;
+            }
+            float x = 28 + index % KIT_ROW * 54;
+            float y = -180 - index / KIT_ROW * 54;
+            index++;
+            String key = ZbsClient.moves().key(slot.id());
+            long wait = state.cooldownLeft(slot.id());
+            boolean off = slot.charges() == 0 || wait > 0;
+            int tier = switch (card.tier()) {
+                case SILVER -> Theme.SILVER;
+                case GOLD -> Theme.SIGNAL;
+                case PRISM -> Theme.VERMILION;
+            };
+            corner.image("hud-tile", x, y, 48, 48, Theme.CHARCOAL);
+            corner.image("hud-tile-line", x, y, 48, 48, off ? Theme.alpha(tier, 0.4f) : tier);
+            corner.image(slot.id(), x + 4, y + 7, 40, 34, off ? 0x50F4F4F0 : Theme.PAPER);
+            if (wait > 0) {
+                corner.write(PixelText.HEAVY, String.valueOf((wait + 999) / 1000), x + 24, y + 15, 24, 0.5f, Theme.PAPER);
+            }
+            if (!key.isEmpty()) {
+                corner.fill(x + 30, y - 6, 18, 17, off ? Theme.SLATE : Theme.SIGNAL);
+                corner.write(PixelText.HEAVY, key, x + 39, y - 3, 15, 0.5f, off ? Theme.STEEL : Theme.INK);
+            }
+            if (slot.charges() > 1) {
+                corner.write(PixelText.HEAVY, "×" + slot.charges(), x + 5, y + 32, 15, 0, Theme.PAPER);
+            }
+        }
+    }
+
+    // ── 오른쪽 아래
 
     private static void ammo(GuiGraphicsExtractor g, GunControl control) {
         WeaponSpec spec = control.spec();
         Sheet corner = Sheet.at(g, 1, 1);
         int left = control.roundsLeft();
         double reload = control.reloadProgress();
-        boolean low = left * 4 <= spec.magazine();
-        String size = "/ " + spec.magazine();
-        float small = corner.width(PixelText.CARD, size, 22);
-        corner.bare(PixelText.CARD, spec.name(), -38, -122, 20, 1, Theme.WHITE);
-        corner.bare(PixelText.CARD, size, -38, -72, 22, 1, Theme.SILVER);
-        corner.bare(PixelText.HEAVY, String.valueOf(left), -48 - small, -94, 52, 1, low ? Theme.YELLOW : Theme.WHITE);
-        double filled = reload > 0 ? reload : (double) left / spec.magazine();
-        corner.cells(-249, -43, 10, 21, 24, 9, filled, reload > 0 || low ? Theme.YELLOW : Theme.WHITE, 0x58101013);
-        if (reload > 0 || left == 0) {
-            Sheet middle = Sheet.at(g, 0.5f, 0.5f);
-            middle.bare(PixelText.CARD, reload > 0 ? "장전 중" : ZbsClient.moves().reloadKey() + " 장전", 0, 50, 18, 0.5f,
-                    Theme.YELLOW);
-            if (reload > 0) {
-                middle.cells(-54, 74, 6, 17, 20, 7, reload, Theme.YELLOW, 0x58101013);
-            }
+        boolean low = left * 4 <= spec.magazine() && spec.magazine() > 1;
+        int color = left == 0 || control.lastRound() ? Theme.VERMILION : low ? Theme.SIGNAL : Theme.PAPER;
+        corner.image("hud-ammo", -380, -140, 352, 112, Theme.CHARCOAL);
+        corner.fill(-32, -140, 4, 84, left == 0 || control.lastRound() ? Theme.VERMILION : Theme.SIGNAL);
+        corner.write(PixelText.HEAVY, String.valueOf(left), -358, -118, 64, 0, color);
+        float wide = corner.width(PixelText.HEAVY, String.valueOf(left), 64);
+        corner.write(PixelText.CARD, "/ " + spec.magazine(), -350 + wide, -90, 20, 0, Theme.STEEL);
+        corner.image("gun-" + spec.id(), -212, -132, 168, 56, Theme.PAPER);
+        boolean ask = left == 0 && reload == 0;
+        corner.write(PixelText.CARD, ask ? ZbsClient.moves().reloadKey() + " 장전" : spec.name(), -44, -68, 17, 1,
+                ask ? Theme.VERMILION : Theme.SILVER);
+        if (reload > 0) {
+            corner.fill(-358, -44, 300, 6, Theme.HOLLOW);
+            corner.push(-358, -44);
+            g.pose().scale((float) reload, 1);
+            g.fill(0, 0, 300, 6, Theme.SIGNAL);
+            corner.pop();
+        } else {
+            cells(corner, -358, -44, Math.clamp(spec.magazine(), 1, 30), 300, 6, (double) left / spec.magazine(), color);
         }
     }
 
-    /** 가진 증강. 누르는 것은 키와 남은 횟수를 함께 보인다. */
-    private static void kit(GuiGraphicsExtractor g, GameState state) {
-        Sheet corner = Sheet.at(g, 1, 1);
-        int y = -164;
-        for (Slot slot : state.kit()) {
-            Card card = state.card(slot.id());
-            if (card == null) {
-                continue;
-            }
-            String key = ZbsClient.moves().key(slot.id());
-            long wait = state.cooldownLeft(slot.id());
-            boolean off = slot.charges() == 0 || wait > 0;
-            corner.fill(-41, y - 3, 3, 20, Theme.color(card.tier()));
-            corner.bare(PixelText.CARD, card.name(), -50, y, 17, 1, off ? 0xA0CFD4D7 : Theme.WHITE);
-            if (!key.isEmpty()) {
-                float x = -62 - corner.width(PixelText.CARD, card.name(), 17) - 30;
-                corner.image("plate-30x24", x, y - 5, 30, 24, off ? 0x80101013 : Theme.YELLOW);
-                corner.write(PixelText.HEAVY, wait > 0 ? String.valueOf((wait + 999) / 1000) : key, x + 15, y + 1, 16,
-                        0.5f, off ? Theme.STEEL : Theme.INK);
-                if (slot.charges() > 1) {
-                    corner.bare(PixelText.CARD, "×" + slot.charges(), x - 6, y, 16, 1, Theme.WHITE);
-                }
-            }
-            y -= 30;
-        }
-    }
+    // ── 나머지
 
     private static void watching(GuiGraphicsExtractor g, Minecraft minecraft, GameState state) {
         if (state.inLobby()) {
@@ -181,15 +208,17 @@ public final class HudView {
         var target = minecraft.getCameraEntity();
         String line = target == null || target == minecraft.player ? "관전 중" : target.getName().getString() + " 관전 중";
         Sheet low = Sheet.at(g, 0.5f, 1);
-        low.bare(PixelText.HEAVY, line, 0, -78, 26, 0.5f, Theme.WHITE);
-        low.bare(PixelText.CARD, minecraft.options.keyShift.getTranslatedKeyMessage().getString() + "로 다음 사람", 0, -44,
-                16, 0.5f, Theme.SILVER);
+        low.image("hud-watch", -210, -104, 420, 76, Theme.CHARCOAL);
+        low.fill(-210, -88, 4, 60, Theme.SIGNAL);
+        low.write(PixelText.HEAVY, line, 0, -90, 26, 0.5f, Theme.PAPER);
+        low.write(PixelText.CARD, minecraft.options.keyShift.getTranslatedKeyMessage().getString() + "로 다음 사람", 0, -54,
+                16, 0.5f, Theme.STEEL);
     }
 
     /** 킬러 [총] 사망자. */
     private static void feed(GuiGraphicsExtractor g, GameState state) {
         Sheet corner = Sheet.at(g, 1, 0);
-        float y = 34;
+        float y = 20;
         long now = System.nanoTime() / 1_000_000;
         for (GameState.Shown shown : state.feed()) {
             float left = 1 - (now - shown.at()) / (float) FEED_MILLIS;
@@ -199,48 +228,68 @@ public final class HudView {
             float alpha = Math.min(1, left * 6);
             Kill kill = shown.kill();
             var gun = state.gun(kill.gun());
-            String how = (gun == null ? kill.cause() : gun.name()) + (kill.head() ? " 헤드샷" : "");
-            float x = -38;
-            corner.bare(PixelText.CARD, kill.victim(), x, y, 18, 1, Theme.alpha(Theme.color(kill.victimSide()), alpha));
-            x -= corner.width(PixelText.CARD, kill.victim(), 18) + 14;
-            corner.bare(PixelText.CARD, how, x, y + 1, 16, 1, Theme.alpha(kill.head() ? Theme.YELLOW : Theme.SILVER,
-                    alpha));
-            x -= corner.width(PixelText.CARD, how, 16) + 8;
-            if (gun != null && alpha > 0.5f) {
-                corner.push(x - 32, y - 10);
-                g.pose().scale(2, 2);
-                g.item(icon(kill.gun()), 0, 0);
-                corner.pop();
-                x -= 40;
+            String how = gun == null ? kill.cause() : "";
+            float middle = gun == null ? corner.width(PixelText.CARD, how, 16) : 66;
+            float victim = corner.width(PixelText.CARD, kill.victim(), 17);
+            float killer = corner.width(PixelText.CARD, kill.killer(), 17);
+            float need = victim + killer + middle + 66 + (kill.head() ? 22 : 0);
+            // 판은 20칸 간격으로 준비되어 있다.
+            int wide = Math.clamp((int) Math.ceil(need / 20) * 20, 180, 640);
+            corner.image("hud-row-" + wide, -28 - wide, y, wide, 30, Theme.alpha(Theme.CHARCOAL, alpha));
+            corner.fill(-31, y, 3, 21, Theme.alpha(kill.head() ? Theme.VERMILION : Theme.SIGNAL, alpha));
+            float x = -44;
+            corner.write(PixelText.CARD, kill.victim(), x, y + 9, 17, 1, Theme.alpha(Theme.color(kill.victimSide()), alpha));
+            x -= victim + 14;
+            if (kill.head()) {
+                // 머리를 맞히면 붉은 X
+                for (int turn = -45; turn <= 45; turn += 90) {
+                    corner.spin("sight-stroke", x - 6, y + 15, 28, 8, turn, 0.62f, Theme.alpha(Theme.VERMILION, alpha));
+                }
+                x -= 22;
             }
-            corner.bare(PixelText.CARD, kill.killer(), x, y, 18, 1, Theme.alpha(Theme.color(kill.killerSide()), alpha));
-            y += 30;
+            if (gun == null) {
+                corner.write(PixelText.CARD, how, x, y + 9, 16, 1, Theme.alpha(Theme.SILVER, alpha));
+            } else {
+                corner.image("gun-" + kill.gun(), x - 66, y + 4, 66, 22, Theme.alpha(Theme.PAPER, alpha));
+            }
+            x -= middle + 14;
+            corner.write(PixelText.CARD, kill.killer(), x, y + 9, 17, 1, Theme.alpha(Theme.color(kill.killerSide()), alpha));
+            y += 34;
         }
-    }
-
-    private static ItemStack icon(String gun) {
-        return ICONS.computeIfAbsent(gun, id -> {
-            ItemStack stack = new ItemStack(Items.IRON_NUGGET);
-            stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("zbs", id));
-            return stack;
-        });
     }
 
     private static void notice(GuiGraphicsExtractor g, GameState state) {
         var stage = state.stage();
         Sheet top = Sheet.at(g, 0.5f, 0);
         switch (stage.phase()) {
-            case LOBBY -> top.bare(PixelText.CARD, state.stageLeft() > 0
-                    ? (state.stageLeft() + 999) / 1000 + "초 뒤 시작" : ZbsClient.moves().lobbyKey() + " 대기실", 0, 30, 18,
-                    0.5f, Theme.WHITE);
+            case LOBBY -> waiting(g, state);
             case READY -> {
-                top.bare(PixelText.HEAVY, stage.note(), 0, 112, 32, 0.5f, Theme.WHITE);
-                top.bare(PixelText.HEAVY, String.valueOf((state.stageLeft() + 999) / 1000), 0, 158, 64, 0.5f,
-                        Theme.YELLOW);
+                note(top, stage.note(), Theme.SIGNAL);
+                top.image("hud-count", -52, 176, 104, 88, Theme.CHARCOAL);
+                top.write(PixelText.HEAVY, String.valueOf((state.stageLeft() + 999) / 1000), 0, 197, 64, 0.5f,
+                        Theme.SIGNAL);
             }
-            case ROUND_END, GAS -> top.bare(PixelText.HEAVY, stage.note(), 0, 112, 32, 0.5f, Theme.WHITE);
+            case ROUND_END -> note(top, stage.note(), Theme.SIGNAL);
+            case GAS -> note(top, stage.note(), Theme.VERMILION);
             default -> {
             }
+        }
+    }
+
+    /** 서버가 보낸 한 줄. 사격장에서는 방금 준 피해다. */
+    public static void message(GuiGraphicsExtractor g, String text, float alpha) {
+        Sheet low = Sheet.at(g, 0.5f, 1);
+        int wide = Math.clamp((int) Math.ceil((low.width(PixelText.HEAVY, text, 20) + 44) / 20) * 20, 80, 640);
+        low.image("hud-row-" + wide, -wide / 2f, -124, wide, 30, Theme.alpha(Theme.CHARCOAL, alpha));
+        low.fill(-wide / 2f, -115, 3, 21, Theme.alpha(Theme.SIGNAL, alpha));
+        low.write(PixelText.HEAVY, text, 0, -116, 20, 0.5f, Theme.alpha(Theme.PAPER, alpha));
+    }
+
+    private static void note(Sheet top, String text, int accent) {
+        if (!text.isEmpty()) {
+            top.image("hud-note", -260, 108, 520, 56, Theme.CHARCOAL);
+            top.fill(-260, 122, 4, 42, accent);
+            top.write(PixelText.HEAVY, text, 0, 125, 30, 0.5f, Theme.PAPER);
         }
     }
 
@@ -260,8 +309,8 @@ public final class HudView {
                         .filter(java.util.Objects::nonNull).map(Card::name).toList());
                 int lines = Math.max(1, (int) Math.ceil(top.width(PixelText.CARD, augments, 16) / (w - 330)));
                 int h = 22 + lines * 24;
-                top.fill(x, y, w, h, Theme.alpha(Theme.INK, 0.9f));
-                top.fill(x, y, 5, h, Theme.color(side));
+                top.fill(x, y, w, h, Theme.CHARCOAL);
+                top.fill(x, y, 4, h, Theme.color(side));
                 top.write(PixelText.CARD, member.name(), x + 24, y + 16, 19, 0,
                         member.alive() ? Theme.WHITE : Theme.STEEL);
                 top.write(PixelText.CARD, member.kills() + " / " + member.deaths(), x + 284, y + 17, 17, 1, Theme.SILVER);

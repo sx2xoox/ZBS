@@ -356,6 +356,27 @@
    "zbs:part/snap_2"
   ]
  },
+ "part.casing": {
+  "sounds": [
+   "zbs:part/casing_0",
+   "zbs:part/casing_1",
+   "zbs:part/casing_2"
+  ]
+ },
+ "part.casing_shell": {
+  "sounds": [
+   "zbs:part/casing_shell_0",
+   "zbs:part/casing_shell_1",
+   "zbs:part/casing_shell_2"
+  ]
+ },
+ "part.last": {
+  "sounds": [
+   "zbs:part/last_0",
+   "zbs:part/last_1",
+   "zbs:part/last_2"
+  ]
+ },
  "part.dry": {
   "sounds": [
    "zbs:part/dry_0",

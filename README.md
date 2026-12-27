@@ -17,7 +17,7 @@
 ./gradlew build
 ```
 
-`plugin/build/libs/ZBS-1.2.0.jar`를 서버의 `plugins/`에 넣는다.
+`plugin/build/libs/ZBS-1.3.0.jar`를 서버의 `plugins/`에 넣는다.
 
 클라이언트 모드와 모드팩은 따로 만든다. 총 모델과 텍스처는 모드 안에 들어간다.
 
@@ -60,6 +60,7 @@ dotnet publish launcher -c Release -o build/launcher
 | 키 | 동작 |
 |---|---|
 | 좌클릭 / 우클릭 | 사격 / 조준 |
+| 조준 중 Shift | 숨 참기(조준 흔들림이 멎는다) |
 | R | 재장전 |
 | 1 2 3 또는 클릭 | 증강 카드 고르기 |
 | M | 대기실 창 (팀, 맵, 총 고르기, 준비) |
@@ -87,5 +88,6 @@ dotnet publish launcher -c Release -o build/launcher
 - `plugin/` — Paper 연동. 모든 수치는 `src/main/resources/*.yml`에 있다. 맵은 `arena/build/`의 코드가 짓는다. 맵 코드를 고치면 `Arenas.EDITION`을 올려야 기존 서버에서도 다시 지어진다.
 - `client/` — Fabric 모드. 입력, 반동, 조준 자세, 화면을 맡고 명중과 탄약은 서버가 정한다. `core/`의 규칙을 같은 소스로 쓴다.
 - `resourcepack/` — 총 모델. `tools/build_models.py`가 생성하므로 JSON을 직접 고치지 않는다. `tools/preview_models.py`로 게임 없이 확인한다.
+- 화면 그림은 증강 카드가 `tools/build_cards.py`, 조준기가 `tools/build_reticles.py`, 전투 화면의 판과 총 실루엣이 `tools/build_hud.py`에서 나온다. 실루엣은 총 모델에서 뽑으므로 모델을 고치면 다시 돌린다.
 - `launcher/` — 윈도우용 설치 겸 실행기. 담긴 인스턴스나 Prism 버전을 바꾸면 `ZBS.csproj`의 `Version`을 올려야 이미 깐 사람도 다시 설치된다.
 - `modpack/` — 런처가 받아 가는 파일. `tools/build_modpack.py`가 생성한다.

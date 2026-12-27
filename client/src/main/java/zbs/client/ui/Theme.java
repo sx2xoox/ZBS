@@ -14,11 +14,28 @@ final class Theme {
     static final int STEEL = 0xFF969EA9;
     static final int SLATE = 0xFF33383C;
 
+    // 전투 화면
+    static final int PAPER = 0xFFF4F4F0;
+    static final int SIGNAL = 0xFFF6C426;
+    static final int VERMILION = 0xFFE43828;
+    static final int CHARCOAL = 0xBF121417;
+    /** 비어 있는 칸. */
+    static final int HOLLOW = 0x38F4F4F0;
+
     private Theme() {
     }
 
     static int alpha(int color, float alpha) {
         return Math.round((color >>> 24) * Math.clamp(alpha, 0, 1)) << 24 | color & 0xFFFFFF;
+    }
+
+    static int blend(int from, int to, float t) {
+        int mixed = 0;
+        for (int shift = 0; shift < 32; shift += 8) {
+            int a = from >>> shift & 0xFF;
+            mixed |= Math.round(a + ((to >>> shift & 0xFF) - a) * Math.clamp(t, 0, 1)) << shift;
+        }
+        return mixed;
     }
 
     static int color(Side side) {

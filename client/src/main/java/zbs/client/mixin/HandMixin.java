@@ -12,11 +12,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import zbs.client.AimPose;
-import zbs.client.MuzzleFlash;
+import zbs.client.GunRender;
 import zbs.client.ZbsClient;
 
-/** 맨손은 그리지 않는다. 손에 든 총을 그리기 직전에 조준과 장전 자세를 더하고 총구 화염을 붙인다. */
+/** 맨손은 그리지 않는다. 손에 든 총은 통째로 그리는 대신 부품별로 움직여 그린다. */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 abstract class HandMixin {
 
@@ -24,22 +23,23 @@ abstract class HandMixin {
     private void zbs$scope(PlayerRenderState player, FirstPersonHandsAndItemsRenderState state, float partialTicks,
                            float xRot, InteractionHand hand, float attack, ItemStack item, float inverseArmHeight,
                            PoseStack stack, SubmitNodeCollector collector, int light, CallbackInfo info) {
-        if (ZbsClient.connected() && (item.isEmpty() || ZbsClient.control().scoped())) {
+        if (ZbsClient.connected() && item.isEmpty()) {
             info.cancel();
         }
     }
 
     @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
-    private void zbs$aim(PlayerRenderState player, FirstPersonHandsAndItemsRenderState state, float partialTicks,
+            target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"), cancellable = true)
+    private void zbs$gun(PlayerRenderState player, FirstPersonHandsAndItemsRenderState state, float partialTicks,
                          float xRot, InteractionHand hand, float attack, ItemStack item, float inverseArmHeight,
                          PoseStack stack, SubmitNodeCollector collector, int light, CallbackInfo info) {
         var control = ZbsClient.control();
-        if (hand == InteractionHand.MAIN_HAND && control.active() && control.holds(item)) {
-            AimPose.apply(stack, item, player.avatarRenderState.mainArm == HumanoidArm.RIGHT, control);
-            if (control.flashing()) {
-                MuzzleFlash.submit(control.spec().id(), stack, collector);
-            }
+        if (hand == InteractionHand.MAIN_HAND && control.active() && control.holds(item)
+                && GunRender.submit(stack, collector, player.avatarRenderState.mainArm == HumanoidArm.RIGHT, light,
+                        control)) {
+            // 원래 그리던 것 대신이므로 이 메서드가 열어 둔 자세를 닫고 끝낸다.
+            stack.popPose();
+            info.cancel();
         }
     }
 }

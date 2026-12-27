@@ -13,7 +13,6 @@ import zbs.core.net.ModMessage.HitKind;
 public final class Overlays {
 
     private static final Identifier VIGNETTE = Identifier.parse("zbs:textures/gui/vignette.png");
-    private static final Identifier SCOPE = Identifier.parse("zbs:textures/gui/scope.png");
     private static final int[] PAPERS = {0xFFD97A2B, 0xFFE6E2D3, 0xFFC9A24A, 0xFF7E9AA6, 0xFF8FA468};
     private static final long HIT_MILLIS = 260;
 
@@ -70,14 +69,12 @@ public final class Overlays {
     }
 
     /** 다른 화면 요소보다 먼저 그린다. */
-    void under(GuiGraphicsExtractor g, boolean scoped) {
+    void under(GuiGraphicsExtractor g, float aim) {
         int w = g.guiWidth();
         int h = g.guiHeight();
-        if (scoped) {
-            int x = (w - h) / 2;
-            g.fill(0, 0, x, h, 0xFF000000);
-            g.fill(x + h, 0, w, h, 0xFF000000);
-            g.blit(GuiPipeline.TEXTURED, SCOPE, x, 0, 0, 0, h, h, 1024, 1024, 1024, 1024, -1);
+        if (aim > 0) {
+            // 조준해도 주변은 그대로 보이게 가장자리만 아주 옅게 어둡힌다.
+            edge(g, Theme.alpha(0xFF000000, 0.22f * aim));
         }
         if (gas) {
             g.fill(0, 0, w, h, 0x3A6B7340);
@@ -93,6 +90,11 @@ public final class Overlays {
         g.blit(GuiPipeline.TEXTURED, VIGNETTE, 0, 0, 0, 0, g.guiWidth(), g.guiHeight(), 256, 256, 256, 256, color);
     }
 
+    /** 맞힌 직후 1에서 0으로 줄어든다. */
+    float hitFresh() {
+        return hitAt == 0 ? 0 : Math.clamp(1 - (now() - hitAt) / (float) HIT_MILLIS, 0, 1);
+    }
+
     /** 십자선 위의 X. */
     void hitMarker(GuiGraphicsExtractor g) {
         long age = now() - hitAt;
@@ -100,8 +102,8 @@ public final class Overlays {
             return;
         }
         float fade = 1 - (float) age / HIT_MILLIS;
-        int color = Theme.alpha(hitKind == HitKind.BODY ? Theme.WHITE : hitKind == HitKind.HEAD ? Theme.YELLOW
-                : Theme.RED, fade);
+        int color = Theme.alpha(hitKind == HitKind.BODY ? Theme.PAPER : hitKind == HitKind.HEAD ? Theme.SIGNAL
+                : Theme.VERMILION, fade);
         int inner = 3;
         int outer = hitKind == HitKind.KILL ? 10 : hitKind == HitKind.HEAD ? 8 : 7;
         var pose = g.pose();

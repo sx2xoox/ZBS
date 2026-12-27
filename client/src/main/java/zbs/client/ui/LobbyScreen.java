@@ -1,6 +1,7 @@
 package zbs.client.ui;
 
 import java.util.List;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import zbs.client.GameState;
 import zbs.client.ZbsClient;
@@ -12,6 +13,10 @@ import zbs.core.net.ModMessage.Wish;
 
 /** 팀을 고르고 준비한다. 닫으면 사격장에서 총을 쏴 볼 수 있다. */
 public final class LobbyScreen extends Panel {
+
+    /** 업데이트가 적용됐는지 눈으로 알 수 있게 적는다. */
+    private static final String VERSION = "v" + FabricLoader.getInstance().getModContainer("zbs").orElseThrow()
+            .getMetadata().getVersion().getFriendlyString();
 
     private static final int PANEL_WIDTH = 424;
     private static final int PANEL_HEIGHT = 372;
@@ -125,7 +130,7 @@ public final class LobbyScreen extends Panel {
             button(page, left > 0 ? (left + 999) / 1000 + "초 뒤 시작" : ready ? "준비 완료" : state.alone() ? "혼자 시작"
                     : "준비", -134, y + 66, 268, 50, 22, ready, () -> ZbsClient.send(new ModMessage.Ready(!ready)));
         }
-        page.write(PixelText.CARD, "ESC 사격장     " + ZbsClient.moves().lobbyKey() + " 대기실", 0, y + 134, 16, 0.5f,
+        page.write(PixelText.CARD, "ESC 사격장     " + ZbsClient.moves().lobbyKey() + " 대기실     " + VERSION, 0, y + 134, 16, 0.5f,
                 Theme.STEEL);
     }
 }

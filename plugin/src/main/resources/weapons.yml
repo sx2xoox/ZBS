@@ -27,7 +27,7 @@ pistol:
     aim-slow: 0.15
     zoom: 1.2
     speed: 1.12
-    recoil: { pitch: 1.4, yaw: 0.45, recover-ticks: 4, recover-factor: 0.8, aim-factor: 0.7 }
+    recoil: { pitch: 1.9, yaw: 0.6, recover-ticks: 4, recover-factor: 0.8, aim-factor: 0.7 }
     reload: { style: MAGAZINE, ticks: 28 }
     casing: GOLD_NUGGET
     sounds:
@@ -45,7 +45,7 @@ pistol:
       damage: 25
       magazine: 13
       quiet: true
-      recoil: { pitch: 0.9, yaw: 0.3, recover-ticks: 4, recover-factor: 0.85, aim-factor: 0.7 }
+      recoil: { pitch: 1.2, yaw: 0.4, recover-ticks: 4, recover-factor: 0.85, aim-factor: 0.7 }
       sounds:
         fire: [ { sound: zbs:gun.p9_silent, volume: 0.8, pitch: 1.0, jitter: 0.03 } ]
     p9_revolver:
@@ -55,7 +55,7 @@ pistol:
       interval: 8
       range: 80
       falloff: { start: 26, min: 0.6 }
-      recoil: { pitch: 5.2, yaw: 0.9, recover-ticks: 7, recover-factor: 0.8, aim-factor: 0.75 }
+      recoil: { pitch: 7, yaw: 1.15, recover-ticks: 7, recover-factor: 0.8, aim-factor: 0.75 }
       reload: { style: MAGAZINE, ticks: 46 }
       casing: ''
       sounds:
@@ -73,7 +73,7 @@ pistol:
       interval: 6
       damage: 21
       magazine: 18
-      recoil: { pitch: 1.1, yaw: 0.5, recover-ticks: 5, recover-factor: 0.8, aim-factor: 0.7 }
+      recoil: { pitch: 1.5, yaw: 0.65, recover-ticks: 5, recover-factor: 0.8, aim-factor: 0.7 }
       sounds:
         fire: [ { sound: zbs:gun.p9_burst, volume: 3.0, pitch: 1.0, jitter: 0.03 } ]
     p9_rapid:
@@ -84,7 +84,7 @@ pistol:
       magazine: 22
       speed: 1.16
       spread: { hip: 2.2, aim: 0.7, moving: 1.15 }
-      recoil: { pitch: 0.85, yaw: 0.6, recover-ticks: 4, recover-factor: 0.7, aim-factor: 0.8 }
+      recoil: { pitch: 1.15, yaw: 0.8, recover-ticks: 4, recover-factor: 0.7, aim-factor: 0.8 }
       sounds:
         fire: [ { sound: zbs:gun.p9_rapid, volume: 3.0, pitch: 1.0, jitter: 0.03 } ]
 
@@ -102,7 +102,7 @@ shotgun:
     aim-slow: 0.2
     zoom: 1.15
     speed: 1.0
-    recoil: { pitch: 6.0, yaw: 1.3, recover-ticks: 9, recover-factor: 0.8, aim-factor: 0.8 }
+    recoil: { pitch: 8.1, yaw: 1.7, recover-ticks: 9, recover-factor: 0.8, aim-factor: 0.8 }
     reload: { style: SINGLE, ticks: 11 }
     casing: RED_CANDLE
     sounds:
@@ -123,7 +123,7 @@ shotgun:
       reload: { style: MAGAZINE, ticks: 44 }
       speed: 1.06
       casing: ''
-      recoil: { pitch: 8.5, yaw: 2.0, recover-ticks: 10, recover-factor: 0.8, aim-factor: 0.9 }
+      recoil: { pitch: 11.5, yaw: 2.6, recover-ticks: 10, recover-factor: 0.8, aim-factor: 0.9 }
       sounds:
         fire: [ { sound: zbs:gun.s12_double, volume: 4.0, pitch: 1.0, jitter: 0.03 } ]
         reload:
@@ -150,7 +150,7 @@ shotgun:
       pellets: 8
       damage: 8.5
       magazine: 8
-      recoil: { pitch: 3.6, yaw: 1.2, recover-ticks: 6, recover-factor: 0.75, aim-factor: 0.8 }
+      recoil: { pitch: 4.85, yaw: 1.55, recover-ticks: 6, recover-factor: 0.75, aim-factor: 0.8 }
       sounds:
         fire: [ { sound: zbs:gun.s12_auto, volume: 3.5, pitch: 1.0, jitter: 0.03 } ]
     s12_wide:
@@ -178,7 +178,7 @@ smg:
     aim-slow: 0.15
     zoom: 1.25
     speed: 1.06
-    recoil: { pitch: 0.75, yaw: 0.45, recover-ticks: 4, recover-factor: 0.65, aim-factor: 0.75 }
+    recoil: { pitch: 1, yaw: 0.6, recover-ticks: 4, recover-factor: 0.65, aim-factor: 0.75 }
     reload: { style: MAGAZINE, ticks: 36 }
     casing: GOLD_NUGGET
     sounds:
@@ -196,7 +196,7 @@ smg:
       interval: 1.05
       damage: 12.5
       magazine: 38
-      recoil: { pitch: 0.7, yaw: 0.65, recover-ticks: 4, recover-factor: 0.55, aim-factor: 0.8 }
+      recoil: { pitch: 0.95, yaw: 0.85, recover-ticks: 4, recover-factor: 0.55, aim-factor: 0.8 }
       sounds:
         fire: [ { sound: zbs:gun.m9_rapid, volume: 2.6, pitch: 1.0, jitter: 0.03 } ]
     m9_silent:
@@ -204,7 +204,7 @@ smg:
       interval: 1.8
       damage: 18
       quiet: true
-      recoil: { pitch: 0.38, yaw: 0.2, recover-ticks: 4, recover-factor: 0.8, aim-factor: 0.7 }
+      recoil: { pitch: 0.5, yaw: 0.25, recover-ticks: 4, recover-factor: 0.8, aim-factor: 0.7 }
       sounds:
         fire: [ { sound: zbs:gun.m9_silent, volume: 0.8, pitch: 1.0, jitter: 0.03 } ]
     m9_drum:
@@ -225,7 +225,7 @@ smg:
       falloff: { start: 8, min: 0.3 }
       spread: { hip: 1.4, aim: 1.0, moving: 1.0 }
       speed: 1.1
-      recoil: { pitch: 0.95, yaw: 0.55, recover-ticks: 4, recover-factor: 0.6, aim-factor: 0.8 }
+      recoil: { pitch: 1.3, yaw: 0.7, recover-ticks: 4, recover-factor: 0.6, aim-factor: 0.8 }
       sounds:
         fire: [ { sound: zbs:gun.m9_assault, volume: 2.6, pitch: 1.0, jitter: 0.03 } ]
 
@@ -243,7 +243,7 @@ rifle:
     aim-slow: 0.25
     zoom: 1.4
     speed: 1.0
-    recoil: { pitch: 1.05, yaw: 0.45, recover-ticks: 5, recover-factor: 0.6, aim-factor: 0.75 }
+    recoil: { pitch: 1.4, yaw: 0.6, recover-ticks: 5, recover-factor: 0.6, aim-factor: 0.75 }
     reload: { style: MAGAZINE, ticks: 42 }
     casing: GOLD_NUGGET
     sounds:
@@ -263,7 +263,7 @@ rifle:
       magazine: 20
       spread: { hip: 3.0, aim: 0.08, moving: 1.7 }
       zoom: 2.0
-      recoil: { pitch: 0.95, yaw: 0.2, recover-ticks: 5, recover-factor: 0.7, aim-factor: 0.7 }
+      recoil: { pitch: 1.3, yaw: 0.25, recover-ticks: 5, recover-factor: 0.7, aim-factor: 0.7 }
       sounds:
         fire: [ { sound: zbs:gun.r5_precise, volume: 3.5, pitch: 1.0, jitter: 0.03 } ]
     r5_short:
@@ -275,7 +275,7 @@ rifle:
       spread: { hip: 1.7, aim: 0.5, moving: 1.2 }
       speed: 1.06
       zoom: 1.25
-      recoil: { pitch: 1.25, yaw: 0.65, recover-ticks: 5, recover-factor: 0.55, aim-factor: 0.8 }
+      recoil: { pitch: 1.7, yaw: 0.85, recover-ticks: 5, recover-factor: 0.55, aim-factor: 0.8 }
       sounds:
         fire: [ { sound: zbs:gun.r5_short, volume: 3.5, pitch: 1.0, jitter: 0.03 } ]
     r5_burst:
@@ -285,7 +285,7 @@ rifle:
       burst-gap: 1.2
       interval: 6
       damage: 27
-      recoil: { pitch: 0.8, yaw: 0.25, recover-ticks: 5, recover-factor: 0.75, aim-factor: 0.7 }
+      recoil: { pitch: 1.1, yaw: 0.3, recover-ticks: 5, recover-factor: 0.75, aim-factor: 0.7 }
       sounds:
         fire: [ { sound: zbs:gun.r5_burst, volume: 3.5, pitch: 1.0, jitter: 0.03 } ]
     r5_heavy:
@@ -293,7 +293,7 @@ rifle:
       interval: 2.9
       damage: 37
       magazine: 20
-      recoil: { pitch: 2.3, yaw: 0.9, recover-ticks: 6, recover-factor: 0.6, aim-factor: 0.8 }
+      recoil: { pitch: 3.1, yaw: 1.15, recover-ticks: 6, recover-factor: 0.6, aim-factor: 0.8 }
       sounds:
         fire: [ { sound: zbs:gun.r5_heavy, volume: 3.8, pitch: 1.0, jitter: 0.03 } ]
 
@@ -312,7 +312,7 @@ dmr:
     zoom: 3.0
     scope: true
     speed: 0.97
-    recoil: { pitch: 2.6, yaw: 0.6, recover-ticks: 7, recover-factor: 0.8, aim-factor: 0.7 }
+    recoil: { pitch: 3.5, yaw: 0.8, recover-ticks: 7, recover-factor: 0.8, aim-factor: 0.7 }
     reload: { style: MAGAZINE, ticks: 48 }
     casing: GOLD_NUGGET
     sounds:
@@ -331,7 +331,7 @@ dmr:
       interval: 26
       magazine: 5
       zoom: 4.0
-      recoil: { pitch: 4.6, yaw: 0.7, recover-ticks: 9, recover-factor: 0.85, aim-factor: 0.7 }
+      recoil: { pitch: 6.2, yaw: 0.9, recover-ticks: 9, recover-factor: 0.85, aim-factor: 0.7 }
       sounds:
         fire: [ { sound: zbs:gun.d7_bolt, volume: 4.5, pitch: 1.0, jitter: 0.03 } ]
     d7_light:
@@ -342,7 +342,7 @@ dmr:
       zoom: 2.0
       speed: 1.04
       aim-slow: 0.25
-      recoil: { pitch: 1.6, yaw: 0.5, recover-ticks: 5, recover-factor: 0.75, aim-factor: 0.7 }
+      recoil: { pitch: 2.15, yaw: 0.65, recover-ticks: 5, recover-factor: 0.75, aim-factor: 0.7 }
       sounds:
         fire: [ { sound: zbs:gun.d7_light, volume: 4.0, pitch: 1.0, jitter: 0.03 } ]
     d7_heavy:
@@ -355,7 +355,7 @@ dmr:
       aim-slow: 0.55
       knockback: 0.5
       reload: { style: MAGAZINE, ticks: 72 }
-      recoil: { pitch: 7.5, yaw: 1.2, recover-ticks: 11, recover-factor: 0.8, aim-factor: 0.8 }
+      recoil: { pitch: 10.1, yaw: 1.55, recover-ticks: 11, recover-factor: 0.8, aim-factor: 0.8 }
       sounds:
         fire: [ { sound: zbs:gun.d7_heavy, volume: 5.0, pitch: 1.0, jitter: 0.03 } ]
         reload:
@@ -368,7 +368,7 @@ dmr:
       magazine: 10
       quiet: true
       zoom: 2.5
-      recoil: { pitch: 1.5, yaw: 0.3, recover-ticks: 6, recover-factor: 0.85, aim-factor: 0.7 }
+      recoil: { pitch: 2.05, yaw: 0.4, recover-ticks: 6, recover-factor: 0.85, aim-factor: 0.7 }
       sounds:
         fire: [ { sound: zbs:gun.d7_silent, volume: 0.9, pitch: 1.0, jitter: 0.03 } ]
 
@@ -387,7 +387,7 @@ matchlock:
     zoom: 1.35
     speed: 1.05
     smoke: true
-    recoil: { pitch: 7.0, yaw: 1.4, recover-ticks: 11, recover-factor: 0.8, aim-factor: 0.8 }
+    recoil: { pitch: 9.45, yaw: 1.8, recover-ticks: 11, recover-factor: 0.8, aim-factor: 0.8 }
     reload: { style: MAGAZINE, ticks: 58 }
     casing: ''
     sounds:
@@ -439,7 +439,7 @@ matchlock:
       aim-slow: 0.45
       knockback: 0.9
       reload: { style: MAGAZINE, ticks: 92 }
-      recoil: { pitch: 11, yaw: 2.2, recover-ticks: 14, recover-factor: 0.8, aim-factor: 0.85 }
+      recoil: { pitch: 14.85, yaw: 2.85, recover-ticks: 14, recover-factor: 0.8, aim-factor: 0.85 }
       sounds:
         fire: [ { sound: zbs:gun.ml_siege, volume: 6.0, pitch: 1.0, jitter: 0.03 } ]
         reload:
@@ -463,7 +463,7 @@ fun:
     aim-slow: 0.15
     zoom: 1.2
     speed: 1.08
-    recoil: { pitch: 2.5, yaw: 0.8, recover-ticks: 7, recover-factor: 0.85, aim-factor: 0.8 }
+    recoil: { pitch: 3.4, yaw: 1.05, recover-ticks: 7, recover-factor: 0.85, aim-factor: 0.8 }
     reload: { style: MAGAZINE, ticks: 38 }
     casing: ''
     sounds:
@@ -497,7 +497,7 @@ fun:
       damage: 19
       projectile: { speed: 2.0, gravity: 0.02, bounces: 2, radius: 0 }
       projectile-item: SLIME_BALL
-      recoil: { pitch: 1.0, yaw: 1.0, recover-ticks: 6, recover-factor: 0.9, aim-factor: 0.8 }
+      recoil: { pitch: 1.35, yaw: 1.3, recover-ticks: 6, recover-factor: 0.9, aim-factor: 0.8 }
       sounds:
         fire: [ { sound: zbs:gun.fun_slime, volume: 2.0, pitch: 1.0, jitter: 0.05 } ]
       god:
@@ -554,7 +554,7 @@ fun:
       quiet: true
       projectile: { speed: 2.8, gravity: 0.015, bounces: 0, radius: 0 }
       projectile-item: ORANGE_CANDLE
-      recoil: { pitch: 0.5, yaw: 0.2, recover-ticks: 4, recover-factor: 0.9, aim-factor: 0.8 }
+      recoil: { pitch: 0.7, yaw: 0.25, recover-ticks: 4, recover-factor: 0.9, aim-factor: 0.8 }
       sounds:
         fire: [ { sound: zbs:gun.fun_dart, volume: 0.8, pitch: 1.0, jitter: 0.05 } ]
         reload:

@@ -32,6 +32,14 @@ final class Sheet {
         pixels = Minecraft.getInstance().getWindow().getGuiScale();
     }
 
+    private Sheet(GuiGraphicsExtractor g) {
+        this.g = g;
+        originX = 0;
+        originY = 0;
+        scale = 1;
+        pixels = 1;
+    }
+
     /** 원점을 화면의 이 비율 자리에 둔다. (0, 0)은 왼쪽 위, (1, 1)은 오른쪽 아래. */
     static Sheet at(GuiGraphicsExtractor g, float x, float y) {
         return new Sheet(g, g.guiWidth() * x, g.guiHeight() * y);
@@ -74,6 +82,11 @@ final class Sheet {
         g.pose().popMatrix();
     }
 
+    /** push한 자리를 원점으로 삼아 그 배율 그대로 그리는 종이. */
+    Sheet here() {
+        return new Sheet(g);
+    }
+
     void fill(float x, float y, int w, int h, int color) {
         push(x, y);
         g.fill(0, 0, w, h, color);
@@ -86,9 +99,44 @@ final class Sheet {
 
     void image(String name, float x, float y, int w, int h, boolean mirror, boolean flip, int color) {
         push(x, y);
-        g.blit(GuiPipeline.TEXTURED, Identifier.fromNamespaceAndPath("zbs", "textures/gui/card/" + name + ".png"),
+        g.blit(GuiPipeline.TEXTURED, texture(name),
                 0, 0, mirror ? w : 0, flip ? h : 0, w, h, mirror ? -w : w, flip ? -h : h, w, h, color);
         pop();
+    }
+
+    /** 그림의 한 조각만 그린다. from과 to는 가로 또는 세로로 자를 비율이다. */
+    void slice(String name, float x, float y, int w, int h, float from, float to, boolean upright, boolean mirror,
+               int color) {
+        // 큰 좌표로 그려 자르는 자리를 매끈하게 한다.
+        int fine = 16;
+        int a = Math.round((upright ? h : w) * fine * from);
+        int b = Math.round((upright ? h : w) * fine * to);
+        if (b <= a) {
+            return;
+        }
+        int left = upright ? 0 : a;
+        int top = upright ? a : 0;
+        int wide = upright ? w * fine : b - a;
+        int tall = upright ? b - a : h * fine;
+        push(x, y);
+        g.pose().scale(1f / fine, 1f / fine);
+        g.blit(GuiPipeline.TEXTURED, texture(name), left, top, mirror ? w * fine - left : left, top, wide, tall,
+                mirror ? -wide : wide, tall, w * fine, h * fine, color);
+        pop();
+    }
+
+    /** 가운데를 (x, y)에 두고 돌리고 늘려 그린다. */
+    void spin(String name, float x, float y, int w, int h, float degrees, float size, int color) {
+        push(x, y);
+        g.pose().rotate((float) Math.toRadians(degrees));
+        g.pose().scale(size, size);
+        g.pose().translate(-w / 2f, -h / 2f);
+        g.blit(GuiPipeline.TEXTURED, texture(name), 0, 0, 0, 0, w, h, w, h, w, h, color);
+        pop();
+    }
+
+    private static Identifier texture(String name) {
+        return Identifier.fromNamespaceAndPath("zbs", "textures/gui/card/" + name + ".png");
     }
 
     /** 모서리를 깎은 판. 크기는 tools/build_cards.py의 PLATES에 있는 것만 된다. */

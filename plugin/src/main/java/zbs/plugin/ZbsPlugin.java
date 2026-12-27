@@ -32,7 +32,9 @@ public final class ZbsPlugin extends JavaPlugin implements Listener {
     /** 예전에 배포한 설정 파일의 SHA-256. 기본 설정을 바꿔 배포할 때 이전 것을 더한다. */
     private static final Set<String> SHIPPED = Set.of(
             // 1.0.0, 1.1.0 weapons.yml
-            "20f3ab85ee958ad2041c027f9002ad1a51ad011b50f0f73bdf284e50d994daa4");
+            "20f3ab85ee958ad2041c027f9002ad1a51ad011b50f0f73bdf284e50d994daa4",
+            // 1.2.0 weapons.yml
+            "4fe3d00252efd6b70d15fadd90c0745f45775b5b677a953e1dbe56ec9600ffba");
 
     private GameConfig config;
     private Arenas arenas;

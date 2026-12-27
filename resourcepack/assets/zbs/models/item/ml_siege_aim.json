@@ -1,1 +1,1 @@
-{"parent":"zbs:item/ml_siege","display":{"firstperson_righthand":{"rotation":[0,0,0],"scale":[0.6,0.6,0.6],"translation":[-8.96,4.54,-3]},"firstperson_lefthand":{"rotation":[0,0,0],"scale":[0.6,0.6,0.6],"translation":[8.96,4.54,-3]}}}
+{"parent":"zbs:item/ml_siege","display":{"firstperson_righthand":{"rotation":[0,0,0],"scale":[0.6,0.6,0.6],"translation":[-8.96,3.955,3.84]},"firstperson_lefthand":{"rotation":[0,0,0],"scale":[0.6,0.6,0.6],"translation":[8.96,3.955,3.84]}}}
