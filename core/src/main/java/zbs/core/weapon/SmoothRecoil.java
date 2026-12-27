@@ -3,6 +3,10 @@ package zbs.core.weapon;
 /** 화면 프레임마다 나눠 적용하는 반동. 짧게 튀어 오르고, 사격이 멎으면 천천히 돌아온다. */
 public final class SmoothRecoil {
 
+    /** 이번 프레임에 시점에 더할 각도. */
+    public record Delta(double yaw, double pitch) {
+    }
+
     private static final double KICK_SECONDS = 0.018;
     private static final double SETTLE_SECONDS = 0.07;
 
@@ -13,9 +17,12 @@ public final class SmoothRecoil {
     private double recoverSeconds = 1;
     private double sinceShot = Double.MAX_VALUE;
 
-    /** @param yawRoll -1~1 사이 난수 */
-    public void kick(RecoilSpec spec, boolean aiming, double yawRoll) {
-        double factor = aiming ? spec.aimFactor() : 1.0;
+    /**
+     * @param strength 증강으로 바뀐 반동 배율
+     * @param yawRoll -1~1 사이 난수
+     */
+    public void kick(RecoilSpec spec, boolean aiming, double strength, double yawRoll) {
+        double factor = (aiming ? spec.aimFactor() : 1.0) * strength;
         double pitch = -spec.pitchDegrees() * factor;
         double yaw = spec.yawDegrees() * factor * yawRoll;
         kickPitch += pitch;
@@ -27,7 +34,7 @@ public final class SmoothRecoil {
     }
 
     /** @param seconds 지난 프레임부터 흐른 시간 */
-    public RecoilState.Delta step(double seconds) {
+    public Delta step(double seconds) {
         double kicked = 1 - Math.exp(-seconds / KICK_SECONDS);
         double pitch = kickPitch * kicked;
         double yaw = kickYaw * kicked;
@@ -41,6 +48,6 @@ public final class SmoothRecoil {
             debtPitch -= debtPitch * recovered;
             debtYaw -= debtYaw * recovered;
         }
-        return new RecoilState.Delta(yaw, pitch);
+        return new Delta(yaw, pitch);
     }
 }

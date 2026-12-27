@@ -1,0 +1,152 @@
+package zbs.client;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import zbs.core.match.Side;
+import zbs.core.net.ModMessage;
+import zbs.core.net.ModMessage.Card;
+import zbs.core.net.ModMessage.Gun;
+import zbs.core.net.ModMessage.Kill;
+import zbs.core.net.ModMessage.Member;
+import zbs.core.net.ModMessage.Phase;
+import zbs.core.net.ModMessage.Slot;
+import zbs.core.net.ModMessage.Stage;
+
+/** 서버가 알려 준 경기 상태. 화면은 이것만 보고 그린다. */
+public final class GameState {
+
+    /** @param at 도착한 때(밀리초) */
+    public record Shown(Kill kill, long at) {
+    }
+
+    private static final int FEED_SIZE = 5;
+
+    private final Map<String, Gun> guns = new HashMap<>();
+    private final Map<String, Card> cards = new HashMap<>();
+    private final Map<Integer, Long> outlines = new HashMap<>();
+    private final Map<String, Long> readyAt = new HashMap<>();
+    private final Deque<Shown> feed = new ArrayDeque<>();
+
+    private Stage stage = new Stage(Phase.LOBBY, 0, 0, 0, 0, "", "");
+    private long stageEnd;
+    private List<Member> roster = List.of();
+    private List<Slot> kit = List.of();
+
+    void reset() {
+        outlines.clear();
+        readyAt.clear();
+        feed.clear();
+        roster = List.of();
+        kit = List.of();
+        stage(new Stage(Phase.LOBBY, 0, 0, 0, 0, "", ""));
+    }
+
+    void catalog(ModMessage.Catalog catalog) {
+        guns.clear();
+        catalog.guns().forEach(gun -> guns.put(gun.id(), gun));
+        cards.clear();
+        catalog.cards().forEach(card -> cards.put(card.id(), card));
+    }
+
+    void stage(Stage next) {
+        stage = next;
+        stageEnd = next.millis() == 0 ? 0 : now() + next.millis();
+    }
+
+    void roster(List<Member> members) {
+        roster = members;
+    }
+
+    void kit(List<Slot> slots) {
+        kit = slots;
+        slots.forEach(slot -> {
+            // 대시의 쿨타임은 모드가 먼저 재기 시작한다.
+            if (slot.readyInMillis() > 0 || slot.charges() >= 0) {
+                readyAt.put(slot.id(), now() + slot.readyInMillis());
+            }
+        });
+    }
+
+    void kill(Kill kill) {
+        feed.addFirst(new Shown(kill, now()));
+        while (feed.size() > FEED_SIZE) {
+            feed.removeLast();
+        }
+    }
+
+    void outline(ModMessage.Outline outline) {
+        long until = now() + outline.millis();
+        outline.entities().forEach(id -> outlines.merge(id, until, Math::max));
+    }
+
+    static long now() {
+        return System.nanoTime() / 1_000_000;
+    }
+
+    /** 없으면 null. */
+    public Gun gun(String id) {
+        return guns.get(id);
+    }
+
+    /** 없으면 null. */
+    public Card card(String id) {
+        return cards.get(id);
+    }
+
+    public Stage stage() {
+        return stage;
+    }
+
+    /** 이 단계가 끝날 때까지 남은 시간. 정해지지 않았으면 0. */
+    public long stageLeft() {
+        return stageEnd == 0 ? 0 : Math.max(0, stageEnd - now());
+    }
+
+    public boolean inLobby() {
+        return stage.phase() == Phase.LOBBY || stage.phase() == Phase.SUMMARY;
+    }
+
+    public List<Member> roster() {
+        return roster;
+    }
+
+    /** 아직 명단이 오지 않았으면 null. */
+    public Member me() {
+        var player = Minecraft.getInstance().player;
+        return player == null ? null : roster.stream()
+                .filter(member -> member.name().equals(player.getGameProfile().name())).findFirst().orElse(null);
+    }
+
+    public Side mySide() {
+        Member me = me();
+        return me == null ? null : me.side();
+    }
+
+    public List<Slot> kit() {
+        return kit;
+    }
+
+    public boolean has(String augment) {
+        return kit.stream().anyMatch(slot -> slot.id().equals(augment));
+    }
+
+    public long cooldownLeft(String augment) {
+        return Math.max(0, readyAt.getOrDefault(augment, 0L) - now());
+    }
+
+    void coolDown(String augment, long millis) {
+        readyAt.put(augment, now() + millis);
+    }
+
+    public Deque<Shown> feed() {
+        return feed;
+    }
+
+    public boolean outlined(int entity) {
+        return outlines.getOrDefault(entity, 0L) > now();
+    }
+}

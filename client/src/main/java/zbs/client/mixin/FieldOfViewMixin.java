@@ -8,16 +8,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import zbs.client.ZbsClient;
 
-/** 서버의 감속을 기다리지 않고 누르는 즉시 시야를 좁힌다. */
+/** 시야는 조준할 때만 좁아진다. 속도가 바뀌어도 흔들리지 않는다. */
 @Mixin(AbstractClientPlayer.class)
 abstract class FieldOfViewMixin {
 
     @Inject(method = "getFieldOfViewModifier", at = @At("HEAD"), cancellable = true)
     private void zbs$zoom(boolean firstPerson, float effectScale, CallbackInfoReturnable<Float> info) {
-        var control = ZbsClient.control();
-        if ((Object) this == Minecraft.getInstance().player && control.aiming() && control.active()) {
-            var gun = control.gun(Minecraft.getInstance().player.getMainHandItem());
-            info.setReturnValue((float) (1 - gun.aimSlow() / 2));
+        if (ZbsClient.connected() && (Object) this == Minecraft.getInstance().player) {
+            info.setReturnValue(ZbsClient.control().fieldOfView());
         }
     }
 }

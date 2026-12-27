@@ -1,267 +1,135 @@
 package zbs.plugin.config;
 
 import java.io.IOException;
-import java.io.Reader;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import org.bukkit.Color;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Zombie;
-import zbs.core.loot.LootTable;
-import zbs.core.noise.NoiseProfile;
+import zbs.core.augment.Augment;
+import zbs.core.augment.Tier;
+import zbs.core.augment.Tuning;
 import zbs.core.weapon.RecoilSpec;
+import zbs.core.weapon.WeaponClass;
 import zbs.core.weapon.WeaponSpec;
-import zbs.core.weapon.WeaponSpec.FireMode;
-import zbs.core.weapon.WeaponSpec.ReloadStyle;
-import zbs.core.zombie.SpawnBudget;
-import zbs.core.zombie.ZombieSpec;
-import zbs.core.zone.BoxZoneResolver;
-import zbs.core.zone.Zone;
 
-/** 모든 설정의 불변 스냅샷. 전부 읽고 서로의 참조까지 확인된 뒤에만 만들어진다. */
-public record GameConfig(Settings settings, Map<String, NoiseProfile> noises, Map<String, GunDef> guns,
-                         Map<String, ItemDef> items, Map<String, ZombieDef> zombies, Map<String, LootTable> loot,
-                         long refillMillis, List<BoxZoneResolver.Box> zones, Map<String, String> messages) {
+/** 세 설정 파일을 읽어 검증한 결과. */
+public record GameConfig(Rules rules, Map<String, GunDef> guns, Map<Augment, AugmentDef> augments, Tuning tuning) {
 
-    public static final List<String> FILES = List.of("config.yml", "noise.yml", "weapons.yml", "items.yml",
-            "zombies.yml", "loot.yml", "zones.yml", "messages.yml");
+    public static final List<String> FILES = List.of("config.yml", "weapons.yml", "augments.yml");
 
-    /** 코드가 이름으로 직접 찾는 소음. */
-    private static final List<String> BUILT_IN_NOISES = List.of("sneak", "walk", "sprint", "melee", "reload");
+    private static final Pattern VALUE = Pattern.compile("\\{([+-]?)([a-z-]+)(%?)}");
 
     public static GameConfig load(Path folder) {
-        Map<String, NoiseProfile> noises = noises(open(folder, "noise.yml"));
-        Map<String, ItemDef> items = items(open(folder, "items.yml"));
-        Map<String, GunDef> guns = guns(open(folder, "weapons.yml"), items, noises);
-        Map<String, ZombieDef> zombies = zombies(open(folder, "zombies.yml"), noises);
-        Node lootFile = open(folder, "loot.yml");
-        Map<String, LootTable> loot = loot(lootFile.child("tables"), items, guns);
-        return new GameConfig(settings(open(folder, "config.yml")), noises, guns, items, zombies, loot,
-                lootFile.positive("refill-minutes") * 60_000L, zones(open(folder, "zones.yml"), loot, zombies),
-                messages(open(folder, "messages.yml")));
+        Tuning tuning = tuning(root(folder, "augments.yml"));
+        return new GameConfig(rules(root(folder, "config.yml")), guns(root(folder, "weapons.yml")),
+                augments(root(folder, "augments.yml"), tuning), tuning);
     }
 
-    private static Node open(Path folder, String file) {
+    private static Node root(Path folder, String file) {
         YamlConfiguration yaml = new YamlConfiguration();
-        try (Reader reader = Files.newBufferedReader(folder.resolve(file))) {
-            yaml.load(reader);
-        } catch (IOException e) {
-            throw new ConfigException(file + " — 읽을 수 없음: " + e.getMessage());
-        } catch (InvalidConfigurationException e) {
-            throw new ConfigException(file + " — YAML 문법 오류: " + e.getMessage());
+        try {
+            yaml.load(folder.resolve(file).toFile());
+        } catch (IOException | InvalidConfigurationException e) {
+            throw new ConfigException(file + ": " + e.getMessage());
         }
         return new Node(file + ": ", yaml);
     }
 
-    private static Settings settings(Node root) {
-        Node world = root.child("world");
-        Node zombies = root.child("zombies");
-        Node limits = zombies.child("limits");
-        Node ambient = zombies.child("ambient");
-        Node noise = root.child("noise");
-        Node pack = root.child("resource-pack");
-        double min = ambient.number("min-distance");
-        double max = ambient.number("max-distance");
-        if (min < 1 || max <= min) {
-            throw ambient.error("max-distance", "min-distance보다 커야 함");
-        }
-        if (zombies.number("despawn-distance") <= max) {
-            throw zombies.error("despawn-distance", "ambient.max-distance보다 커야 함");
-        }
-        return new Settings(world.flag("protect-blocks"), world.flag("block-natural-spawns"),
-                new Settings.Zombies(
-                        limits.build(() -> new SpawnBudget(limits.integer("global"), limits.integer("per-chunk"),
-                                limits.integer("per-player"))),
-                        zombies.number("despawn-distance"), zombies.number("sleep-distance"),
-                        zombies.positive("think-interval-ticks"), zombies.positive("paths-per-tick"),
-                        zombies.number("sneak-sight-factor"), ambient.positive("interval-ticks"), min, max),
-                noise.positive("hud-hold-ticks"), noise.number("hud-warn-radius"),
-                root.child("corpse").positive("lifetime-minutes"),
-                new Settings.Pack(pack.flag("enabled"), pack.positive("port"), pack.text("public-host").strip(),
-                        pack.flag("required")));
+    private static Rules rules(Node root) {
+        Node match = root.child("match");
+        Node gas = root.child("gas");
+        Node cards = root.child("cards");
+        Node combat = root.child("combat");
+        return new Rules(match.positive("wins"), match.positive("team-limit"), match.seconds("start-countdown"),
+                match.seconds("pick-seconds"), match.seconds("ready-seconds"), match.seconds("fight-seconds"),
+                match.seconds("round-end-seconds"), match.seconds("summary-seconds"),
+                new Rules.Gas(gas.seconds("shrink-seconds"), gas.number("end-radius"),
+                        gas.number("damage-per-second"), gas.number("damage-growth")),
+                cards.positive("count"), odds(cards.child("odds")), odds(cards.child("lost")),
+                combat.number("health"), combat.number("head-fraction"), combat.integer("rewind-ticks"),
+                combat.integer("bullet-holes"));
     }
 
-    private static Map<String, NoiseProfile> noises(Node root) {
-        Map<String, NoiseProfile> result = new LinkedHashMap<>();
-        for (String id : root.keys()) {
-            Node node = root.child(id);
-            result.put(id, node.build(() -> new NoiseProfile(node.number("radius"), node.number("intensity"))));
+    private static Map<Tier, Integer> odds(Node node) {
+        Map<Tier, Integer> odds = new EnumMap<>(Tier.class);
+        for (Tier tier : Tier.values()) {
+            odds.put(tier, node.integer(tier.name().toLowerCase(Locale.ROOT)));
         }
-        for (String id : BUILT_IN_NOISES) {
-            if (!result.containsKey(id)) {
-                throw root.error(id, "반드시 있어야 하는 항목");
-            }
+        if (odds.values().stream().anyMatch(v -> v < 0) || odds.values().stream().allMatch(v -> v == 0)) {
+            throw node.error("silver", "비중은 0 이상이고 하나는 0보다 커야 함");
         }
-        return result;
+        return odds;
     }
 
-    private static Map<String, ItemDef> items(Node root) {
-        Map<String, ItemDef> result = new LinkedHashMap<>();
-        for (String id : root.keys()) {
-            Node node = root.child(id);
-            ItemDef.Food food = null;
-            if (node.has("food")) {
-                Node f = node.child("food");
-                food = new ItemDef.Food(f.positive("nutrition"), (float) f.number("saturation"));
+    private static Map<String, GunDef> guns(Node root) {
+        Map<String, GunDef> guns = new LinkedHashMap<>();
+        for (WeaponClass type : WeaponClass.values()) {
+            Node family = root.child(type.name().toLowerCase(Locale.ROOT));
+            Node variants = family.child("variants");
+            for (String id : variants.keys()) {
+                guns.put(id, gun(id, type, variants.child(id).over(family.child("base"))));
             }
-            ItemDef.Melee melee = node.has("damage")
-                    ? new ItemDef.Melee(node.number("damage"), node.number("attack-speed")) : null;
-            int maxStack = node.positive("max-stack");
-            if (maxStack > 99) {
-                throw node.error("max-stack", "99 이하여야 함");
-            }
-            result.put(id, new ItemDef(id, node.text("name"), material(node, "material"), key(node, "model"),
-                    maxStack, food, melee));
         }
-        return result;
+        return guns;
     }
 
-    private static Map<String, GunDef> guns(Node root, Map<String, ItemDef> items,
-                                            Map<String, NoiseProfile> noises) {
-        Map<String, GunDef> result = new LinkedHashMap<>();
-        for (String id : root.keys()) {
-            if (items.containsKey(id)) {
-                throw root.error(id, "items.yml에 같은 이름이 있음");
-            }
-            Node node = root.child(id);
-            Node spread = node.child("spread");
-            Node recoil = node.child("recoil");
-            Node reload = node.child("reload");
-            reference(node, "ammo", items);
-            reference(node, "noise", noises);
-            RecoilSpec recoilSpec = recoil.build(() -> new RecoilSpec(recoil.number("pitch"), recoil.number("yaw"),
-                    recoil.integer("recover-ticks"), recoil.number("recover-factor"), recoil.number("aim-factor")));
-            WeaponSpec spec = node.build(() -> new WeaponSpec(id, node.text("ammo"), node.integer("magazine"),
-                    node.choice("fire-mode", FireMode.class), node.integer("fire-interval-ticks"),
-                    node.integer("pellets"), node.number("damage"), node.number("headshot-multiplier"),
-                    node.number("range"), node.number("falloff-start"), node.number("falloff-min-factor"),
-                    spread.number("hip"), spread.number("aim"), spread.number("moving-factor"),
-                    reload.choice("style", ReloadStyle.class), reload.integer("ticks"), recoilSpec,
-                    node.text("noise")));
-            Node sounds = node.child("sounds");
-            double aimSlow = node.number("aim-slow");
-            if (aimSlow < 0 || aimSlow >= 1) {
-                throw node.error("aim-slow", "0 이상 1 미만이어야 함");
-            }
-            result.put(id, new GunDef(spec, node.text("name"), material(node, "material"), key(node, "model"),
-                    aimSlow, material(node, "casing"),
-                    sounds.children("fire").stream().map(GameConfig::cue).toList(),
-                    sounds.children("reload").stream()
-                            .map(n -> new GunDef.TimedCue(n.number("at"), cue(n))).toList()));
+    private static GunDef gun(String id, WeaponClass type, Node node) {
+        Node falloff = node.child("falloff");
+        Node spread = node.child("spread");
+        Node recoil = node.child("recoil");
+        Node reload = node.child("reload");
+        Node sounds = node.child("sounds");
+        WeaponSpec.Projectile projectile = null;
+        if (node.has("projectile")) {
+            Node p = node.child("projectile");
+            projectile = new WeaponSpec.Projectile(p.number("speed"), p.number("gravity"), p.integer("bounces"),
+                    p.number("radius"));
         }
-        return result;
+        WeaponSpec.Projectile flying = projectile;
+        WeaponSpec spec = node.build(() -> new WeaponSpec(id, type, node.text("name"), node.positive("magazine"),
+                node.choice("mode", WeaponSpec.FireMode.class), node.has("burst") ? node.positive("burst") : 1,
+                node.number("interval"), node.has("burst-gap") ? node.number("burst-gap") : 0,
+                node.positive("pellets"), node.number("damage"), node.number("head"), node.number("range"),
+                falloff.number("start"), falloff.number("min"), spread.number("hip"), spread.number("aim"),
+                spread.number("moving"), reload.choice("style", WeaponSpec.ReloadStyle.class),
+                reload.positive("ticks"),
+                new RecoilSpec(recoil.number("pitch"), recoil.number("yaw"), recoil.positive("recover-ticks"),
+                        recoil.number("recover-factor"), recoil.number("aim-factor")),
+                node.number("aim-slow"), node.number("zoom"), on(node, "scope"), on(node, "quiet"),
+                on(node, "smoke"), on(node, "confetti"), node.has("knockback") ? node.number("knockback") : 0,
+                flying));
+        GunDef god = node.has("god") ? gun(id, type, node.child("god").over(without(node))) : null;
+        String casing = node.text("casing");
+        return new GunDef(spec, god, casing.isEmpty() ? null : material(node, "casing"), node.number("speed"),
+                node.has("slam") ? node.number("slam") : 0,
+                projectile == null ? null : material(node, "projectile-item"),
+                sounds.children("fire").stream().map(GameConfig::cue).toList(),
+                sounds.children("reload").stream().map(n -> new GunDef.TimedCue(n.number("at"), cue(n))).toList());
     }
 
-    private static Map<String, ZombieDef> zombies(Node root, Map<String, NoiseProfile> noises) {
-        Map<String, ZombieDef> result = new LinkedHashMap<>();
-        for (String id : root.keys()) {
-            Node node = root.child(id);
-            Node speed = node.child("speed");
-            Node attack = node.child("attack");
-            Node outfit = node.child("outfit");
-            Node sounds = node.child("sounds");
-            ZombieSpec.Lunge lunge = null;
-            if (node.has("lunge")) {
-                Node n = node.child("lunge");
-                lunge = new ZombieSpec.Lunge(n.number("min"), n.number("max"), n.positive("cooldown-ticks"),
-                        n.number("power"));
-            }
-            ZombieSpec.Scream scream = null;
-            if (node.has("scream")) {
-                Node n = node.child("scream");
-                reference(n, "noise", noises);
-                if (!root.has(n.text("reinforcement"))) {
-                    throw n.error("reinforcement", "없는 좀비 '" + n.text("reinforcement") + "'");
-                }
-                scream = new ZombieSpec.Scream(n.positive("windup-ticks"), n.positive("cooldown-ticks"),
-                        n.integer("reinforcements"), n.text("reinforcement"), n.text("noise"));
-            }
-            ZombieSpec.Lunge finalLunge = lunge;
-            ZombieSpec.Scream finalScream = scream;
-            ZombieSpec spec = node.build(() -> new ZombieSpec(id, node.number("health"), node.number("damage"),
-                    speed.number("wander"), speed.number("investigate"), speed.number("chase"),
-                    node.number("sight-range"), node.number("hearing-threshold"), attack.number("reach"),
-                    attack.integer("interval-ticks"), node.integer("memory-ticks"), node.number("head-fraction"),
-                    finalLunge, finalScream));
-            EntityType type = node.choice("entity", EntityType.class);
-            if (type.getEntityClass() == null || !Zombie.class.isAssignableFrom(type.getEntityClass())) {
-                throw node.error("entity", "좀비 계열이어야 함");
-            }
-            Node ambient = sounds.child("ambient");
-            result.put(id, new ZombieDef(spec, type, node.number("scale"), node.number("knockback-resistance"),
-                    node.flag("arms-raised"), color(outfit, "chest"), color(outfit, "legs"),
-                    cue(ambient), ambient.positive("interval-ticks"), cue(sounds.child("alert")),
-                    cue(sounds.child("attack")), scream == null ? null : cue(sounds.child("scream"))));
-        }
-        return result;
+    private static Node without(Node node) {
+        return node.over(node).drop("god");
     }
 
-    private static Map<String, LootTable> loot(Node root, Map<String, ItemDef> items, Map<String, GunDef> guns) {
-        Map<String, LootTable> result = new LinkedHashMap<>();
-        for (String id : root.keys()) {
-            Node node = root.child(id);
-            Node rolls = node.child("rolls");
-            List<LootTable.Entry> entries = new ArrayList<>();
-            for (Node n : node.children("entries")) {
-                String item = n.text("item");
-                if (!items.containsKey(item) && !guns.containsKey(item)) {
-                    throw n.error("item", "없는 아이템 '" + item + "'");
-                }
-                entries.add(n.build(() -> new LootTable.Entry(item, n.integer("weight"), n.integer("min"),
-                        n.integer("max"))));
-            }
-            result.put(id, node.build(() -> new LootTable(id, rolls.integer("min"), rolls.integer("max"), entries)));
-        }
-        return result;
+    private static boolean on(Node node, String key) {
+        return node.has(key) && node.flag(key);
     }
 
-    private static List<BoxZoneResolver.Box> zones(Node root, Map<String, LootTable> loot,
-                                                   Map<String, ZombieDef> zombies) {
-        List<BoxZoneResolver.Box> result = new ArrayList<>();
-        for (String id : root.keys()) {
-            Node node = root.child(id);
-            Node weightNode = node.child("zombies");
-            Map<String, Integer> weights = new LinkedHashMap<>();
-            for (String zombie : weightNode.keys()) {
-                if (!zombies.containsKey(zombie)) {
-                    throw weightNode.error(zombie, "없는 좀비");
-                }
-                weights.put(zombie, weightNode.positive(zombie));
-            }
-            reference(node, "loot", loot);
-            Node min = node.child("min");
-            Node max = node.child("max");
-            result.add(node.build(() -> new BoxZoneResolver.Box(node.text("world"), min.integer("x"),
-                    min.integer("z"), max.integer("x"), max.integer("z"),
-                    new Zone(id, node.text("name"), node.integer("tier"), node.text("loot"), weights))));
+    private static Material material(Node node, String key) {
+        Material material = Material.matchMaterial(node.text(key));
+        if (material == null) {
+            throw node.error(key, "없는 아이템 '" + node.text(key) + "'");
         }
-        return result;
-    }
-
-    private static Map<String, String> messages(Node root) {
-        Map<String, String> result = new LinkedHashMap<>();
-        for (String group : root.keys()) {
-            Node node = root.child(group);
-            for (String key : node.keys()) {
-                result.put(group + "." + key, node.text(key));
-            }
-        }
-        return result;
-    }
-
-    private static void reference(Node node, String key, Map<String, ?> known) {
-        if (!known.containsKey(node.text(key))) {
-            throw node.error(key, "없는 이름 '" + node.text(key) + "'");
-        }
+        return material;
     }
 
     private static SoundCue cue(Node node) {
@@ -269,30 +137,46 @@ public record GameConfig(Settings settings, Map<String, NoiseProfile> noises, Ma
                 (float) node.number("pitch"), (float) node.number("jitter"));
     }
 
-    private static Material material(Node node, String key) {
-        Material material = Material.getMaterial(node.text(key).toUpperCase(Locale.ROOT));
-        if (material == null) {
-            throw node.error(key, "없는 재질 '" + node.text(key) + "'");
+    private static Tuning tuning(Node root) {
+        Map<Augment, Map<String, Double>> all = new EnumMap<>(Augment.class);
+        for (Augment augment : Augment.values()) {
+            Node values = root.child(augment.id()).child("values");
+            Map<String, Double> map = new HashMap<>();
+            for (String key : values.keys()) {
+                map.put(key, values.number(key));
+            }
+            all.put(augment, map);
         }
-        return material;
+        return new Tuning(all);
     }
 
-    private static NamespacedKey key(Node node, String key) {
-        NamespacedKey parsed = NamespacedKey.fromString(node.text(key));
-        if (parsed == null) {
-            throw node.error(key, "'이름공간:이름' 형식이어야 함");
+    private static Map<Augment, AugmentDef> augments(Node root, Tuning tuning) {
+        Map<Augment, AugmentDef> defs = new EnumMap<>(Augment.class);
+        for (Augment augment : Augment.values()) {
+            Node node = root.child(augment.id());
+            defs.put(augment, node.build(() -> new AugmentDef(augment, node.text("name"),
+                    fill(node.text("effect"), augment, tuning))));
         }
-        return parsed;
+        List<String> unknown = new ArrayList<>(root.keys());
+        unknown.removeIf(id -> Augment.byId(id) != null);
+        if (!unknown.isEmpty()) {
+            throw new ConfigException("augments.yml: 모르는 증강 " + unknown);
+        }
+        return defs;
     }
 
-    private static Color color(Node node, String key) {
-        if (!node.has(key)) {
-            return null;
-        }
-        String value = node.text(key);
-        if (!value.matches("#[0-9A-Fa-f]{6}")) {
-            throw node.error(key, "#RRGGBB 형식이어야 함");
-        }
-        return Color.fromRGB(Integer.parseInt(value.substring(1), 16));
+    private static String fill(String text, Augment augment, Tuning tuning) {
+        return VALUE.matcher(text).replaceAll(match -> {
+            double value = tuning.get(augment, match.group(2));
+            value = switch (match.group(1)) {
+                case "+" -> value - 1;
+                case "-" -> 1 - value;
+                default -> value;
+            };
+            boolean percent = !match.group(3).isEmpty();
+            double shown = Math.round(value * (percent ? 100 : 10)) / (percent ? 1.0 : 10.0);
+            String number = shown == Math.rint(shown) ? String.valueOf((long) shown) : String.valueOf(shown);
+            return Matcher.quoteReplacement(number + (percent ? "%" : ""));
+        });
     }
 }

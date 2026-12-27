@@ -21,22 +21,22 @@ public final class Reload {
         return Math.clamp((now - stepStart) / (double) spec.reloadTicks(), 0.0, 1.0);
     }
 
-    public Step tick(long now, int loaded, int reserve) {
-        if (loaded >= spec.magazineSize() || reserve <= 0) {
+    public Step tick(long now, int loaded) {
+        if (loaded >= spec.magazine()) {
             return new Step(0, true);
         }
         if (now - stepStart < spec.reloadTicks()) {
             return Step.WAIT;
         }
-        int missing = spec.magazineSize() - loaded;
+        int missing = spec.magazine() - loaded;
         if (spec.reloadStyle() == ReloadStyle.MAGAZINE) {
-            return new Step(Math.min(missing, reserve), true);
+            return new Step(missing, true);
         }
         stepStart = now;
-        return new Step(1, missing == 1 || reserve == 1);
+        return new Step(1, missing == 1);
     }
 
-    /** @param rounds 이번 틱에 예비탄에서 탄창으로 옮길 수 */
+    /** @param rounds 이번 틱에 탄창에 넣을 수 */
     public record Step(int rounds, boolean done) {
         static final Step WAIT = new Step(0, false);
     }

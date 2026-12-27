@@ -3,7 +3,7 @@
   "id": "zbs",
   "version": "${version}",
   "name": "ZBS",
-  "description": "ZBS 서버용 사격 조작. 좌클릭 사격, 우클릭 조준.",
+  "description": "증강 라운드 총격전 ZBS의 사격 조작과 화면.",
   "environment": "client",
   "entrypoints": {
     "client": ["zbs.client.ZbsClient"]

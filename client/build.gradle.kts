@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "zbs"
-version = "0.1.0"
+version = "1.0.0"
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(25))
@@ -12,7 +12,6 @@ java {
 // 총기 규칙과 통신 형식은 서버와 같은 소스를 쓴다.
 sourceSets.main {
     java.srcDir("../core/src/main/java")
-    java.exclude("zbs/core/loot/**", "zbs/core/noise/**", "zbs/core/zombie/**", "zbs/core/zone/**")
 }
 
 dependencies {
@@ -25,6 +24,8 @@ tasks.processResources {
     val version = project.version.toString()
     inputs.property("version", version)
     filesMatching("fabric.mod.json") { expand("version" to version) }
+    // 총 모델. 서버가 따로 내려주지 않아도 되게 모드에 넣는다.
+    from("../resourcepack") { include("assets/**") }
 }
 
 tasks.withType<JavaCompile>().configureEach {

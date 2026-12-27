@@ -1,46 +1,37 @@
-# 서버 전반. 틱은 1/20초.
+# 경기 규칙. 시간은 초, 거리는 블록.
 
-world:
-  # 플레이어의 블록 파괴·설치를 막는다. zbs.build 권한 + 크리에이티브는 예외.
-  protect-blocks: true
-  # 바닐라 몹 자연 스폰을 막는다.
-  block-natural-spawns: true
+match:
+  wins: 5
+  team-limit: 4
+  start-countdown: 5
+  # 증강을 고르는 시간. 넘기면 아무거나 하나 받는다.
+  pick-seconds: 12
+  # 시작 위치에 선 뒤 움직이기까지.
+  ready-seconds: 3
+  fight-seconds: 70
+  round-end-seconds: 5
+  # 경기 결과 화면을 보여 주는 시간. 그 전에 모두 한 판 더를 누르면 바로 시작한다.
+  summary-seconds: 60
 
-zombies:
-  limits:
-    global: 300
-    per-chunk: 6
-    per-player: 28
-  # 가장 가까운 플레이어가 이 거리를 넘으면 삭제한다.
-  despawn-distance: 96
-  # 이 거리 밖에서 할 일이 없는 좀비는 판단을 멈춘다.
-  sleep-distance: 64
-  # 한 마리가 판단하는 주기.
-  think-interval-ticks: 4
-  # 모든 좀비를 합친 틱당 경로 탐색 수.
-  paths-per-tick: 12
-  # 웅크린 플레이어를 알아보는 거리 배율.
-  sneak-sight-factor: 0.45
-  ambient:
-    interval-ticks: 40
-    min-distance: 26
-    max-distance: 56
+gas:
+  # 시간이 다 되면 가운데로 좁혀 온다.
+  shrink-seconds: 24
+  end-radius: 0
+  damage-per-second: 9
+  # 1초가 지날 때마다 더해지는 초당 피해.
+  damage-growth: 0.5
 
-noise:
-  # HUD가 방금 낸 소음을 보여주는 시간.
-  hud-hold-ticks: 40
-  # 이 반경 이상이면 HUD에서 경고색으로 표시한다.
-  hud-warn-radius: 40
+# 카드 3장의 등급이 나올 비중. 직전 라운드를 진 팀은 lost를 쓴다.
+cards:
+  count: 3
+  odds: { silver: 50, gold: 35, prism: 15 }
+  lost: { silver: 34, gold: 41, prism: 25 }
 
-corpse:
-  # 사망 시 소지품이 담긴 시체가 남는 시간.
-  lifetime-minutes: 15
-
-resource-pack:
-  # 플러그인이 직접 팩을 내려준다. 방화벽에서 이 포트를 열어야 한다.
-  enabled: true
-  port: 25580
-  # 비워 두면 플레이어가 접속할 때 입력한 주소를 쓴다.
-  public-host: ''
-  # true면 팩을 거절한 플레이어는 접속할 수 없다.
-  required: true
+combat:
+  health: 100
+  # 발에서 머리까지의 키 가운데 머리로 치는 비율.
+  head-fraction: 0.22
+  # 쏜 사람이 보던 때로 상대 위치를 되감는 한도(틱).
+  rewind-ticks: 8
+  # 벽 탄흔을 남기는 최대 개수.
+  bullet-holes: 120

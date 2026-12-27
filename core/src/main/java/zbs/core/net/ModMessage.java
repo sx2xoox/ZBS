@@ -6,72 +6,151 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.ArrayList;
 import java.util.List;
-import zbs.core.weapon.RecoilSpec;
+import zbs.core.augment.Tier;
+import zbs.core.match.Side;
+import zbs.core.weapon.WeaponSpec;
 
 /** 서버 플러그인과 클라이언트 모드가 한 채널로 주고받는 말. 형식이 바뀌면 {@link #PROTOCOL}을 올린다. */
 public sealed interface ModMessage {
 
     String CHANNEL = "zbs:main";
-    int PROTOCOL = 1;
+    int PROTOCOL = 2;
+
+    // ── 양쪽
 
     /** 접속하면 서버가 먼저 보내고, 번호가 같으면 모드가 똑같이 답한다. */
     record Hello(int protocol) implements ModMessage {
     }
 
-    /** 서버 → 모드. 모드가 반동과 연사 간격을 바로 계산하는 데 쓴다. */
-    record Guns(List<Gun> guns) implements ModMessage {
-        public Guns {
-            guns = List.copyOf(guns);
-        }
+    // ── 서버 → 모드
+
+    record Catalog(List<Gun> guns, List<Card> cards) implements ModMessage {
     }
 
-    /** @param singleReload 한 발씩 넣는 총. 장전 중에도 쏠 수 있다. */
-    record Gun(String id, boolean auto, int intervalTicks, boolean singleReload, double aimSlow, RecoilSpec recoil) {
+    /** @param casing 튀어나오는 탄피 아이템. 없으면 빈 문자열 */
+    record Gun(String id, String name, String casing, List<Cue> fire, List<TimedCue> reload) {
     }
 
-    /** 서버 → 모드. */
-    record Reloading(boolean active) implements ModMessage {
+    record Cue(String sound, float volume, float pitch, float jitter) {
     }
 
-    /** 모드 → 서버. 우클릭을 누르거나 뗐을 때. */
+    /** @param at 재장전 진행률(0~1) */
+    record TimedCue(double at, Cue cue) {
+    }
+
+    /**
+     * @param key   누르는 능력이 아니면 false
+     * @param power 모드가 직접 움직이는 능력(대시, 2단 점프, 벽 타기)의 세기. 나머지는 0
+     */
+    record Card(String id, Tier tier, String name, String effect, boolean key, int cooldownMillis, double power) {
+    }
+
+    /**
+     * 지금 든 총의 수치. 증강이 반영되어 있다.
+     *
+     * @param crouchRecoil 앉았을 때의 반동 배율
+     */
+    record Weapon(WeaponSpec spec, double crouchRecoil) implements ModMessage {
+    }
+
+    record Ammo(int rounds) implements ModMessage {
+    }
+
+    /** @param ticks 한 번에 걸리는 시간. 0이면 끝났거나 끊겼다 */
+    record Reloading(int ticks) implements ModMessage {
+    }
+
+    enum HitKind { BODY, HEAD, KILL }
+
+    record Hit(HitKind kind) implements ModMessage {
+    }
+
+    /** @param cause 총 이름 대신 적을 말. 총으로 죽었으면 빈 문자열 */
+    record Kill(String killer, Side killerSide, String gun, String cause, boolean head, String victim,
+                Side victimSide) implements ModMessage {
+    }
+
+    enum Phase { LOBBY, PICK, READY, FIGHT, GAS, ROUND_END, SUMMARY }
+
+    /** @param millis 이 단계가 끝날 때까지 남은 시간. 정해지지 않았으면 0 */
+    record Stage(Phase phase, int round, int olive, int rust, int millis, String map, String note)
+            implements ModMessage {
+    }
+
+    /** @param side 아직 정해지지 않았으면 null */
+    record Member(String name, int entity, Side side, boolean watching, boolean ready, boolean alive, int kills, int deaths,
+                  List<String> augments) {
+    }
+
+    record Roster(List<Member> members) implements ModMessage {
+    }
+
+    record Offer(List<String> cards, int millis) implements ModMessage {
+    }
+
+    /** 내가 가진 증강. 도박사의 주사위로 잠깐 얻은 것도 들어 있다. */
+    record Kit(List<Slot> slots) implements ModMessage {
+    }
+
+    /** @param charges 남은 횟수. 횟수가 없는 능력이면 -1 */
+    record Slot(String id, int charges, int readyInMillis) {
+    }
+
+    record Outline(List<Integer> entities, int millis) implements ModMessage {
+    }
+
+    enum Effect { FLASH, CONFETTI, SHAKE, GAS, HURT }
+
+    /** @param strength 0~1. GAS는 0이면 벗어난 것 */
+    record Screen(Effect effect, float strength) implements ModMessage {
+    }
+
+    record Summary(Side winner, int olive, int rust, List<Award> awards) implements ModMessage {
+    }
+
+    record Award(String title, String player, Side side, String detail, List<String> augments) {
+    }
+
+    // ── 모드 → 서버
+
     record Aim(boolean active) implements ModMessage {
     }
 
-    /** 모드 → 서버. 한 발. 쏜 순간의 시선을 함께 보내 반동 뒤의 방향으로 나가지 않게 한다. */
+    /** 한 발. 쏜 순간의 시선을 함께 보내 반동 뒤의 방향으로 나가지 않게 한다. */
     record Shot(float yaw, float pitch) implements ModMessage {
     }
+
+    record UseAbility(String augment) implements ModMessage {
+    }
+
+    /** 고른 카드의 번호. */
+    record Pick(int index) implements ModMessage {
+    }
+
+    enum Wish { AUTO, OLIVE, RUST, SPECTATE }
+
+    record Join(Wish wish) implements ModMessage {
+    }
+
+    record Ready(boolean ready) implements ModMessage {
+    }
+
+    /** 다음 맵 선택으로 넘긴다. */
+    record CycleMap() implements ModMessage {
+    }
+
+    /** 순서가 곧 종류 번호다. */
+    List<Class<? extends ModMessage>> TYPES = List.of(Hello.class, Catalog.class, Weapon.class, Ammo.class,
+            Reloading.class, Hit.class, Kill.class, Stage.class, Roster.class, Offer.class, Kit.class, Outline.class, Screen.class,
+            Summary.class, Aim.class, Shot.class, UseAbility.class, Pick.class, Join.class, Ready.class,
+            CycleMap.class);
 
     static byte[] encode(ModMessage message) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (DataOutputStream out = new DataOutputStream(bytes)) {
-            switch (message) {
-                case Hello hello -> {
-                    out.writeByte(0);
-                    out.writeInt(hello.protocol());
-                }
-                case Guns guns -> {
-                    out.writeByte(1);
-                    out.writeByte(guns.guns().size());
-                    for (Gun gun : guns.guns()) {
-                        write(out, gun);
-                    }
-                }
-                case Reloading reloading -> {
-                    out.writeByte(2);
-                    out.writeBoolean(reloading.active());
-                }
-                case Aim aim -> {
-                    out.writeByte(3);
-                    out.writeBoolean(aim.active());
-                }
-                case Shot shot -> {
-                    out.writeByte(4);
-                    out.writeFloat(shot.yaw());
-                    out.writeFloat(shot.pitch());
-                }
-            }
+            out.writeByte(TYPES.indexOf(message.getClass()));
+            Wire.write(out, message.getClass(), message);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -82,46 +161,12 @@ public sealed interface ModMessage {
     static ModMessage decode(byte[] data) throws IOException {
         DataInputStream in = new DataInputStream(new ByteArrayInputStream(data));
         int type = in.readUnsignedByte();
-        return switch (type) {
-            case 0 -> new Hello(in.readInt());
-            case 1 -> {
-                int count = in.readUnsignedByte();
-                List<Gun> guns = new ArrayList<>();
-                for (int i = 0; i < count; i++) {
-                    guns.add(readGun(in));
-                }
-                yield new Guns(guns);
-            }
-            case 2 -> new Reloading(in.readBoolean());
-            case 3 -> new Aim(in.readBoolean());
-            case 4 -> {
-                float yaw = in.readFloat();
-                float pitch = in.readFloat();
-                if (!Float.isFinite(yaw) || !(Math.abs(pitch) <= 90)) {
-                    throw new IOException("시선 값이 잘못됨");
-                }
-                yield new Shot(yaw, pitch);
-            }
-            default -> throw new IOException("모르는 메시지 " + type);
-        };
-    }
-
-    private static void write(DataOutputStream out, Gun gun) throws IOException {
-        out.writeUTF(gun.id());
-        out.writeBoolean(gun.auto());
-        out.writeShort(gun.intervalTicks());
-        out.writeBoolean(gun.singleReload());
-        out.writeDouble(gun.aimSlow());
-        out.writeDouble(gun.recoil().pitchDegrees());
-        out.writeDouble(gun.recoil().yawDegrees());
-        out.writeShort(gun.recoil().recoverTicks());
-        out.writeDouble(gun.recoil().recoverFactor());
-        out.writeDouble(gun.recoil().aimFactor());
-    }
-
-    private static Gun readGun(DataInputStream in) throws IOException {
-        return new Gun(in.readUTF(), in.readBoolean(), in.readUnsignedShort(), in.readBoolean(), in.readDouble(),
-                new RecoilSpec(in.readDouble(), in.readDouble(), in.readUnsignedShort(), in.readDouble(),
-                        in.readDouble()));
+        if (type >= TYPES.size()) {
+            throw new IOException("모르는 메시지 " + type);
+        }
+        if (Wire.read(in, TYPES.get(type)) instanceof ModMessage message) {
+            return message;
+        }
+        throw new IOException("빈 메시지 " + type);
     }
 }

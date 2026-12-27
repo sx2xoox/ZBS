@@ -30,9 +30,19 @@ public final class AimPose {
     }
 
     /** 모델이 스스로 허리 자세를 적용하므로, 그 앞에 차이만큼을 곱한다. */
-    public static void apply(PoseStack stack, ItemStack item, boolean rightArm, float progress, float push) {
+    public static void apply(PoseStack stack, ItemStack item, boolean rightArm, GunControl control) {
+        float progress = control.aimProgress();
+        float push = control.push();
         // 손에서 밀리는 양은 조준 중에 줄여 조준기가 눈에 닿지 않게 한다.
         stack.translate(0, 0.012f * push, (0.075f - 0.035f * progress) * push);
+        float lowered = control.lowered();
+        if (lowered > 0) {
+            // 장전하거나 꺼낼 때는 총구를 들고 옆으로 눕혀 탄창 쪽을 보인다.
+            float side = rightArm ? 1 : -1;
+            float shove = (float) Math.sin(control.reloadProgress() * Math.PI * 4) * 0.02f * lowered;
+            stack.translate(-0.10f * side * lowered, -0.20f * lowered + shove, 0.06f * lowered);
+            stack.mulPose(new Matrix4f().rotateZ(0.5f * side * lowered).rotateX(0.35f * lowered));
+        }
         Identifier model = item.get(DataComponents.ITEM_MODEL);
         AimPose pose = model == null || progress <= 0 ? null : find(model);
         if (pose != null) {
