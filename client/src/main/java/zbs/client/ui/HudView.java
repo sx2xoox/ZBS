@@ -18,6 +18,8 @@ import zbs.core.weapon.WeaponSpec;
 /** 바닐라 화면 표시를 대신한다. */
 public final class HudView {
 
+    /** 이보다 많이 드는 총은 한 발을 한 칸으로 나누지 않고 이어진 막대로 보인다. */
+    private static final int MOST_CELLS = 15;
     private static final int FEED_MILLIS = 6000;
     /** 바닐라 체력 1이 이 게임의 체력 5다. */
     private static final int HEALTH_SCALE = 5;
@@ -179,7 +181,8 @@ public final class HudView {
         double reload = control.reloadProgress();
         boolean low = left * 4 <= spec.magazine() && spec.magazine() > 1;
         int color = left == 0 || control.lastRound() ? Theme.VERMILION : low ? Theme.SIGNAL : Theme.PAPER;
-        corner.image("hud-ammo", -380, -140, 352, 112, Theme.CHARCOAL);
+        // 총이 바로 뒤를 지나가므로 다른 판보다 짙게 깔아 흰 총 위에서도 숫자가 읽히게 한다.
+        corner.image("hud-ammo", -380, -140, 352, 112, 0xE4121417);
         corner.fill(-32, -140, 4, 84, left == 0 || control.lastRound() ? Theme.VERMILION : Theme.SIGNAL);
         corner.write(PixelText.HEAVY, String.valueOf(left), -358, -118, 64, 0, color);
         float wide = corner.width(PixelText.HEAVY, String.valueOf(left), 64);
@@ -189,14 +192,21 @@ public final class HudView {
         corner.write(PixelText.CARD, ask ? ZbsClient.moves().reloadKey() + " 장전" : spec.name(), -44, -68, 17, 1,
                 ask ? Theme.VERMILION : Theme.SILVER);
         if (reload > 0) {
-            corner.fill(-358, -44, 300, 6, Theme.HOLLOW);
-            corner.push(-358, -44);
-            g.pose().scale((float) reload, 1);
-            g.fill(0, 0, 300, 6, Theme.SIGNAL);
-            corner.pop();
+            solid(g, corner, reload, Theme.SIGNAL);
+        } else if (spec.magazine() > MOST_CELLS) {
+            solid(g, corner, (double) left / spec.magazine(), color);
         } else {
-            cells(corner, -358, -44, Math.clamp(spec.magazine(), 1, 30), 300, 6, (double) left / spec.magazine(), color);
+            cells(corner, -358, -44, spec.magazine(), 300, 6, (double) left / spec.magazine(), color);
         }
+    }
+
+    /** 끊기지 않는 탄약 막대. */
+    private static void solid(GuiGraphicsExtractor g, Sheet corner, double filled, int color) {
+        corner.fill(-358, -44, 300, 6, Theme.HOLLOW);
+        corner.push(-358, -44);
+        g.pose().scale((float) Math.clamp(filled, 0, 1), 1);
+        g.fill(0, 0, 300, 6, color);
+        corner.pop();
     }
 
     // ── 나머지

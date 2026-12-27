@@ -17,6 +17,9 @@ final class SightView {
     /** 저격 틀은 시안보다 크게 그려 안쪽 시야를 넓힌다. */
     private static final float SCOPE_SIZE = 1.35f;
 
+    /** 산탄이라 퍼짐대로 그리면 종이폭죽만 유독 크다. */
+    private static final float POPPER_SIZE = 0.75f;
+
     private final GuiGraphicsExtractor g;
     private final GunControl control;
     private final WeaponSpec spec;
@@ -214,7 +217,8 @@ final class SightView {
                 middle.fill(wide, -1, 12, 2, color);
             }
             case "fun" -> {
-                frame(spec.id().replace('_', '-'), 0, 0, 148, 148, Math.max(0.22f, gap / 58), line, shown);
+                float wide = Math.max(0.22f, gap / 58) * (spec.id().equals("fun_popper") ? POPPER_SIZE : 1);
+                frame(spec.id().replace('_', '-'), 0, 0, 148, 148, wide, line, shown);
                 frame("dot", 0, 0, 16, 16, 0.45f, dot(Theme.SIGNAL), shown);
             }
             default -> {

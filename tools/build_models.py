@@ -27,6 +27,11 @@ HOLD = {
     "ml": ((-3.0, 2.2, 2.6), 0.60, (0, -3.6, -1.2), 0.6),
     "fun": ((-3.0, 2.0, 0.6), 0.60, (0, -2.0, -1.0), 0.55),
 }
+# 덩치 큰 총은 조금 작게, 낮게 들어 오른쪽 시야를 비운다. (화면 속 오른손 자리, 크기)
+SMALLER = {
+    "fun_potato": ((-2.9, 1.5, 0.6), 0.47), "fun_slime": ((-3.0, 1.8, 0.6), 0.51), "fun_dart": ((-3.0, 1.8, 0.6), 0.52),
+    "d7_heavy": ((-3.0, 1.9, 2.4), 0.56),
+}
 # 노리쇠 움직임 (방식, 거리). 적지 않으면 쏠 때마다 저절로 왕복한다.
 BOLTS = {
     "p9_revolver": ("hammer", 0.7), "s12_pump": ("pump", 4.2), "s12_slug": ("pump", 4.0), "s12_wide": ("pump", 3.4),
@@ -253,6 +258,7 @@ def main():
         gun = build()
         gun.kind = name.split("_")[0]
         hold = HOLD[gun.kind]
+        hold = (*SMALLER.get(name, hold[:2]), *hold[2:])
         shown = display(gun, hold)
         rigs[name] = rig(name, gun)
         for part in ("body", "bolt", "mag", "sight"):
