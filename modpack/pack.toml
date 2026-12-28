@@ -1,11 +1,11 @@
 name = "ZBS"
-version = "1.5.0"
+version = "1.5.1"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "d8a5611c8d01dd6e9c2980df1efb48ed4354fe3e49509e29675c1692a4d248ff"
+hash = "cf7cd22239f323cacb08705ef5ee78fbc8c50a3aa43e03822aa8badbc316fe04"
 
 [versions]
 fabric = "0.20.1"
