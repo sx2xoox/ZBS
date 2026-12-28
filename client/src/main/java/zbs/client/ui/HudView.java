@@ -85,6 +85,13 @@ public final class HudView {
         int color = Theme.color(side);
         top.fill(way * 76 - 1, 26, 2, 38, 0x30F4F4F0);
         top.write(PixelText.HEAVY, String.valueOf(score), way * 108, 31, 38, 0.5f, color);
+        if (state.free() && side == Side.RUST) {
+            // 상대가 일곱까지 늘어나므로 남은 수만 적는다.
+            long left = state.roster().stream().filter(m -> m.side() == side && !m.watching() && m.alive()).count();
+            top.image("hud-person", way * 146 - 8, 35, 16, 20, color);
+            top.write(PixelText.HEAVY, String.valueOf(left), way * 166, 36, 24, 0, color);
+            return;
+        }
         int index = 0;
         for (Member member : state.roster()) {
             if (member.side() == side && !member.watching()) {
@@ -327,6 +334,11 @@ public final class HudView {
                 top.fill(x, y, 4, h, Theme.color(side));
                 top.write(PixelText.CARD, member.name(), x + 24, y + 16, 19, 0,
                         member.alive() ? Theme.WHITE : Theme.STEEL);
+                for (var score : state.scores()) {
+                    if (score.player().equals(member.name())) {
+                        top.write(PixelText.CARD, score.wins() + "승", x + 218, y + 17, 17, 1, Theme.SIGNAL);
+                    }
+                }
                 top.write(PixelText.CARD, member.kills() + " / " + member.deaths(), x + 284, y + 17, 17, 1, Theme.SILVER);
                 top.paragraph(augments, x + 312, y + 17, w - 330, 16, lines + 1, 24, Theme.SILVER);
                 y += h + 4;

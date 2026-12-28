@@ -34,8 +34,8 @@ public final class LobbyScreen extends Panel {
         boolean lobby = state.stage().phase() == Phase.LOBBY;
         Sheet.ornaments(g);
         Sheet page = Sheet.page(g);
-        page.header(lobby ? "대기실" : state.alone() ? "혼자 연습 중" : "경기 중", lobby ? "맵  " + state.stage().map()
-                : state.stage().map());
+        page.header(lobby ? "대기실" : state.alone() ? "혼자 연습 중" : "경기 중", (lobby ? "맵  " : "")
+                + state.stage().map() + (state.free() ? "     개인전" : state.formats() ? "     팀전" : ""));
         team(page, state, Side.OLIVE, -PANEL_WIDTH - 88, lobby);
         team(page, state, Side.RUST, 88, lobby);
         waiting(page, state);
@@ -51,7 +51,9 @@ public final class LobbyScreen extends Panel {
 
     /** 팀 한 칸. 누르면 그 팀으로 간다. */
     private void team(Sheet page, GameState state, Side side, int x, boolean lobby) {
-        int color = Theme.color(side);
+        boolean free = state.free();
+        int first = free && side == Side.RUST ? SEATS : 0;
+        int color = free ? Theme.YELLOW : Theme.color(side);
         int left = page.guiX(x);
         int top = page.guiY(TOP);
         int wide = page.guiSize(PANEL_WIDTH);
@@ -59,12 +61,13 @@ public final class LobbyScreen extends Panel {
         boolean over = lobby && hovered(left, top, wide, tall);
         page.plate(x, TOP, PANEL_WIDTH, PANEL_HEIGHT, Theme.alpha(Theme.INK, 0.9f), over ? color : 0x60FFFFFF);
         page.image("band", x + 12, TOP + 12, 400, 44, color);
-        page.write(PixelText.HEAVY, Theme.name(side), x + 42, TOP + 25, 23, 0, Theme.INK);
-        List<Member> members = state.roster().stream().filter(m -> m.side() == side && !m.watching()).toList();
-        page.write(PixelText.HEAVY, members.size() + " / " + SEATS, x + 396, TOP + 20, 16, 1, Theme.INK);
+        page.write(PixelText.HEAVY, free ? "개인전" : Theme.name(side), x + 42, TOP + 25, 23, 0, Theme.INK);
+        List<Member> members = state.roster().stream().filter(m -> (free || m.side() == side) && !m.watching())
+                .skip(first).limit(free ? SEATS : Long.MAX_VALUE).toList();
+        page.write(PixelText.HEAVY, free ? first + 1 + " - " + (first + SEATS) : members.size() + " / " + SEATS, x + 396, TOP + 20, 16, 1, Theme.INK);
         for (int i = 0; i < SEATS; i++) {
             int y = TOP + 74 + i * SEAT_HEIGHT;
-            page.write(PixelText.HEAVY, "0" + (i + 1), x + 32, y + 22, 20, 0, i < members.size() ? color : 0x50FFFFFF);
+            page.write(PixelText.HEAVY, "0" + (first + i + 1), x + 32, y + 22, 20, 0, i < members.size() ? color : 0x50FFFFFF);
             if (i < members.size()) {
                 seat(page, state, members.get(i), x + 78, y + 22);
             } else {
@@ -77,7 +80,7 @@ public final class LobbyScreen extends Panel {
         }
         if (lobby) {
             hot(left, top, wide, tall, () -> ZbsClient.send(
-                    new ModMessage.Join(side == Side.OLIVE ? Wish.OLIVE : Wish.RUST)));
+                    new ModMessage.Join(free ? Wish.AUTO : side == Side.OLIVE ? Wish.OLIVE : Wish.RUST)));
         }
     }
 
@@ -94,10 +97,12 @@ public final class LobbyScreen extends Panel {
 
     /** 가운데. 팀을 고르지 않은 사람과 관전자. */
     private static void waiting(Sheet page, GameState state) {
-        page.write(PixelText.HEAVY, "VS", 0, TOP + 20, 30, 0.5f, Theme.WHITE);
+        page.write(PixelText.HEAVY, state.free() ? state.roster().stream().filter(m -> !m.watching()).count() + "명"
+                : "VS", 0, TOP + 20, 30, 0.5f, Theme.WHITE);
         page.cells(-33, TOP + 56, 3, 22, 24, 6, 1, Theme.YELLOW, 0);
         int y = TOP + 92;
-        y = group(page, "자동 배정", state.roster().stream().filter(m -> m.side() == null && !m.watching()).toList(), y);
+        y = group(page, "자동 배정", state.roster().stream()
+                .filter(m -> !state.free() && m.side() == null && !m.watching()).toList(), y);
         group(page, "관전", state.roster().stream().filter(Member::watching).toList(), y);
     }
 
@@ -121,9 +126,13 @@ public final class LobbyScreen extends Panel {
         boolean ready = me != null && me.ready();
         long left = state.stageLeft();
         int y = 562;
-        button(page, "자동 배정", -512, y, 196, 50, 19, auto, () -> ZbsClient.send(new ModMessage.Join(Wish.AUTO)));
+        button(page, state.free() ? "참가" : "자동 배정", -512, y, 196, 50, 19, auto, () -> ZbsClient.send(new ModMessage.Join(Wish.AUTO)));
         button(page, "관전", -306, y, 196, 50, 19, watching,
                 () -> ZbsClient.send(new ModMessage.Join(Wish.SPECTATE)));
+        if (state.formats()) {
+            button(page, state.free() ? "팀전으로" : "개인전으로", -98, y, 196, 50, 19, false,
+                    () -> ZbsClient.send(new ModMessage.CycleFormat()));
+        }
         button(page, "맵 바꾸기", 110, y, 196, 50, 19, false, () -> ZbsClient.send(new ModMessage.CycleMap()));
         button(page, "총 쏴 보기", 316, y, 196, 50, 19, false, () -> minecraft.gui.setScreen(new GunScreen()));
         if (!watching) {

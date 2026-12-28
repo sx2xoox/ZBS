@@ -44,7 +44,9 @@ class ModMessageTest {
             new ModMessage.Pick(2), new ModMessage.Join(ModMessage.Wish.AUTO), new ModMessage.Ready(true),
             new ModMessage.CycleMap(), new ModMessage.TryGun("g"),
             new ModMessage.WatchPostures(), new ModMessage.Posture(7, true, 40, 1200, 1190, 1.5f, false),
-            new ModMessage.Zone(400.5, -3.5, 72, 0, 24000, 500));
+            new ModMessage.Zone(400.5, -3.5, 72, 0, 24000, 500),
+            new ModMessage.Format(true, List.of(new ModMessage.Score("a", 3), new ModMessage.Score("b", 1))),
+            new ModMessage.CycleFormat());
 
     @Test
     void everyMessageSurvivesTheTrip() throws IOException {

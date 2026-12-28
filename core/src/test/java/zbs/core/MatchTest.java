@@ -17,26 +17,45 @@ import zbs.core.match.GasZone;
 import zbs.core.match.GunDraw;
 import zbs.core.match.Series;
 import zbs.core.match.Side;
+import zbs.core.match.Squad;
 import zbs.core.match.Teams;
 
 class MatchTest {
+
+    private static final Squad OLIVE = Squad.team(Side.OLIVE);
+    private static final Squad RUST = Squad.team(Side.RUST);
+
+    /** 개인전은 옷 색이 같아도 사람마다 따로 센다. */
+    @Test
+    void everyoneForThemselves() {
+        Series series = new Series(2);
+        for (String winner : List.of("a", "b", "c", "b")) {
+            assertNull(series.champion());
+            series.startRound();
+            series.endRound(Squad.alone(winner));
+        }
+        assertEquals(Squad.alone("b"), series.champion());
+        assertEquals(1, series.wins(Squad.alone("a")));
+        assertEquals(0, series.wins(RUST));
+        assertTrue(series.lostLast(Squad.alone("a")));
+    }
 
     @Test
     void firstToFiveWins() {
         Series series = new Series(5);
         for (int i = 0; i < 4; i++) {
             series.startRound();
-            series.endRound(Side.OLIVE);
+            series.endRound(OLIVE);
             assertNull(series.champion());
         }
         series.startRound();
         series.endRound(null);
-        assertFalse(series.lostLast(Side.RUST));
+        assertFalse(series.lostLast(RUST));
         series.startRound();
-        series.endRound(Side.OLIVE);
-        assertEquals(Side.OLIVE, series.champion());
-        assertTrue(series.lostLast(Side.RUST));
-        assertFalse(series.lostLast(Side.OLIVE));
+        series.endRound(OLIVE);
+        assertEquals(OLIVE, series.champion());
+        assertTrue(series.lostLast(RUST));
+        assertFalse(series.lostLast(OLIVE));
         assertEquals(6, series.round());
     }
 

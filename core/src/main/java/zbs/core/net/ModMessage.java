@@ -172,12 +172,27 @@ public sealed interface ModMessage {
     record Zone(double x, double z, double from, double to, int millis, int elapsed) implements ModMessage {
     }
 
+    /**
+     * 팀전인지 개인전인지. 개인전에서는 나를 OLIVE, 나머지를 모두 RUST로 바꿔 보내므로 팀전만 아는 모드도 적을 알아본다.
+     *
+     * @param scores 개인전 경기의 라운드 승수. 앞선 사람부터. 이긴 사람이 정해졌으면 그 사람이 맨 앞이다
+     */
+    record Format(boolean free, List<Score> scores) implements ModMessage {
+    }
+
+    record Score(String player, int wins) {
+    }
+
+    /** 대기실에서 팀전과 개인전을 바꾼다. */
+    record CycleFormat() implements ModMessage {
+    }
+
     /** 순서가 곧 종류 번호다. 새 종류는 끝에 붙인다. 모르는 종류를 받은 쪽은 버린다. */
     List<Class<? extends ModMessage>> TYPES = List.of(Hello.class, Catalog.class, Weapon.class, Ammo.class,
             Reloading.class, Hit.class, Kill.class, Stage.class, Roster.class, Offer.class, Kit.class, Outline.class, Screen.class,
             Summary.class, Aim.class, Shot.class, UseAbility.class, Pick.class, Join.class, Ready.class,
             CycleMap.class, TryGun.class, WatchPostures.class, Posture.class,
-            Zone.class);
+            Zone.class, Format.class, CycleFormat.class);
 
     static byte[] encode(ModMessage message) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

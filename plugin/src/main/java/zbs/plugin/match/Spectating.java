@@ -7,7 +7,7 @@ import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import zbs.plugin.combat.Fighter;
 
-/** 죽은 사람은 살아 있는 팀원의 눈으로 본다. 팀이 없는 관전자는 자유롭게 날아다닌다. */
+/** 죽은 사람은 살아 있는 팀원의 눈으로 본다. 개인전이면 남은 아무나의 눈으로 본다. 팀이 없는 관전자는 자유롭게 날아다닌다. */
 public final class Spectating {
 
     private final Supplier<Collection<Fighter>> fighters;
@@ -37,11 +37,12 @@ public final class Spectating {
     }
 
     private static boolean locked(Fighter fighter) {
-        return fighter.side != null && !fighter.alive && fighter.player().getGameMode() == GameMode.SPECTATOR;
+        return fighter.squad != null && !fighter.alive && fighter.player().getGameMode() == GameMode.SPECTATOR;
     }
 
     private List<Player> living(Fighter fighter) {
-        return fighters.get().stream().filter(f -> f.alive && f.side == fighter.side && f != fighter)
+        return fighters.get().stream().filter(f -> f.alive && f.squad != null && f != fighter
+                        && (fighter.squad.single() || f.squad.equals(fighter.squad)))
                 .map(Fighter::player).toList();
     }
 }

@@ -11,6 +11,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.BoundingBox;
 import zbs.core.augment.Augment;
 import zbs.core.match.Side;
+import zbs.core.match.Squad;
 import zbs.core.net.ModMessage;
 import zbs.core.net.ModMessage.Wish;
 import zbs.core.weapon.Bloom;
@@ -33,6 +34,8 @@ public final class Fighter implements Target {
     public boolean ready;
 
     // 경기
+    /** 구경만 하면 null. side는 옷 색이고, 적인지는 squad로 가린다. */
+    public Squad squad;
     public Side side;
     public boolean alive;
     public int kills;
@@ -121,8 +124,9 @@ public final class Fighter implements Target {
         alive = true;
     }
 
-    public void beginMatch(Side team) {
-        side = team;
+    public void beginMatch(Squad joined) {
+        squad = joined;
+        side = joined == null ? null : joined.side();
         kills = 0;
         deaths = 0;
         damageDealt = 0;
@@ -184,6 +188,6 @@ public final class Fighter implements Target {
 
     @Override
     public boolean hittableBy(Fighter shooter) {
-        return alive && shooter != this && side != null && side != shooter.side && player.isOnline();
+        return alive && shooter != this && squad != null && !squad.equals(shooter.squad) && player.isOnline();
     }
 }

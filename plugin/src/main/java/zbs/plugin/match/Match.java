@@ -2,6 +2,9 @@ package zbs.plugin.match;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -9,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -25,6 +29,7 @@ import zbs.core.match.GasZone;
 import zbs.core.match.GunDraw;
 import zbs.core.match.Series;
 import zbs.core.match.Side;
+import zbs.core.match.Squad;
 import zbs.core.match.Teams;
 import zbs.core.net.ModMessage;
 import zbs.core.net.ModMessage.Effect;
@@ -75,6 +80,9 @@ public final class Match {
 
     /** 고른 맵. null이면 무작위. */
     private Arena chosen;
+    /** 다음 경기를 개인전으로 할지. 대기실에서만 바뀐다. */
+    private boolean free;
+    private final Spread spread = new Spread();
     private Arena arena;
     private Series series;
     private GunDraw gunDraw;
@@ -86,7 +94,7 @@ public final class Match {
     private final Map<Fighter, List<Augment>> offers = new LinkedHashMap<>();
     private final Set<Fighter> reviving = new HashSet<>();
     private final Set<Fighter> inGas = new HashSet<>();
-    private final Map<Fighter, Side> rematch = new LinkedHashMap<>();
+    private final Map<Fighter, Squad> rematch = new LinkedHashMap<>();
 
     public Match(Plugin plugin, Supplier<GameConfig> config, Arenas arenas, Effects.Net net) {
         this.config = config;
@@ -131,7 +139,8 @@ public final class Match {
             watch(fighter, arena.middle());
         }
         rosterChanged = true;
-        net.send(player, stage());
+        net.send(player, format(null));
+        net.send(player, stage(fighter));
         if (gas != null) {
             net.send(player, zone());
         }
@@ -150,8 +159,13 @@ public final class Match {
         reviving.remove(fighter);
         rematch.remove(fighter);
         rosterChanged = true;
-        if (!inLobby() && fighter.side != null && team(fighter.side).isEmpty()) {
-            finish(fighter.side.other(), fighter.side == Side.OLIVE ? "올리브팀이 모두 나감" : "러스트팀이 모두 나감");
+        if (inLobby() || fighter.squad == null) {
+            return;
+        }
+        Set<Squad> left = squads(team(null));
+        if (left.size() <= 1) {
+            finish(left.isEmpty() ? Squad.team(fighter.side.other()) : left.iterator().next(), fighter.squad.single()
+                    ? "다른 사람이 모두 나감" : fighter.squad.label() + "이 모두 나감");
         }
     }
 
@@ -194,6 +208,7 @@ public final class Match {
                 int next = chosen == null ? 0 : list.indexOf(chosen) + 1;
                 choose(next < list.size() ? list.get(next) : null);
             }
+            case ModMessage.CycleFormat cycle when phase == Phase.LOBBY -> format(!free);
             default -> {
             }
         }
@@ -246,8 +261,10 @@ public final class Match {
                 }
             }
             case SUMMARY -> {
-                if (everyoneReady() && !rematch.isEmpty()) {
-                    startMatch(Map.copyOf(rematch));
+                Map<Fighter, Squad> again = !everyoneReady() || rematch.isEmpty() ? Map.of()
+                        : free ? split() : Map.copyOf(rematch);
+                if (!again.isEmpty()) {
+                    startMatch(again);
                 } else if (now >= phaseEnd) {
                     all().forEach(f -> f.ready = false);
                     rematch.clear();
@@ -261,12 +278,12 @@ public final class Match {
         }
         if (rosterChanged) {
             rosterChanged = false;
-            broadcast(roster());
+            broadcast(this::roster);
         }
     }
 
     private void tickLobby(long now) {
-        Map<Fighter, Side> teams = everyoneReady() ? split() : Map.of();
+        Map<Fighter, Squad> teams = everyoneReady() ? split() : Map.of();
         if (teams.isEmpty()) {
             if (phaseEnd != 0) {
                 enter(Phase.LOBBY, 0, "");
@@ -283,21 +300,30 @@ public final class Match {
         return !players.isEmpty() && players.stream().allMatch(f -> f.ready);
     }
 
-    private Map<Fighter, Side> split() {
+    private Map<Fighter, Squad> split() {
+        Map<Fighter, Squad> squads = new LinkedHashMap<>();
+        List<Fighter> players = all().stream().filter(f -> f.wish != Wish.SPECTATE).toList();
+        if (free && players.size() > 1) {
+            if (players.size() <= rules().teamLimit() * Side.values().length) {
+                players.forEach(f -> squads.put(f, Squad.alone(f.player().getName())));
+            }
+            return squads;
+        }
         Map<Fighter, Side> wishes = new LinkedHashMap<>();
-        all().stream().filter(f -> f.wish != Wish.SPECTATE).forEach(f -> wishes.put(f, switch (f.wish) {
+        players.forEach(f -> wishes.put(f, switch (f.wish) {
             case OLIVE -> Side.OLIVE;
             case RUST -> Side.RUST;
             default -> null;
         }));
         if (wishes.size() == 1) {
             wishes.replaceAll((fighter, side) -> side == null ? Side.OLIVE : side);
-            return wishes;
         }
-        return Teams.split(wishes, rules().teamLimit());
+        Map<Fighter, Side> sides = wishes.size() == 1 ? wishes : Teams.split(wishes, rules().teamLimit());
+        sides.forEach((fighter, side) -> squads.put(fighter, Squad.team(side)));
+        return squads;
     }
 
-    private void startMatch(Map<Fighter, Side> teams) {
+    private void startMatch(Map<Fighter, Squad> teams) {
         Arena previous = arena;
         List<Arena> pool = new ArrayList<>(arenas.all());
         if (pool.size() > 1) {
@@ -308,14 +334,14 @@ public final class Match {
         series = new Series(rules().wins());
         gunDraw = new GunDraw(List.copyOf(config.get().guns().keySet()), ThreadLocalRandom.current());
         for (Fighter fighter : all()) {
-            Side side = teams.get(fighter);
-            fighter.beginMatch(side);
+            Squad squad = teams.get(fighter);
+            fighter.beginMatch(squad);
             fighter.ready = false;
             fighter.alive = false;
-            if (side == null) {
+            if (squad == null) {
                 watch(fighter, arena.middle());
             } else {
-                uniforms.join(fighter.player(), side);
+                uniforms.join(fighter.player(), squad);
             }
         }
         rematch.clear();
@@ -323,14 +349,22 @@ public final class Match {
     }
 
     private void nextRound() {
-        Side champion = series.champion();
+        Squad champion = series.champion();
         if (champion != null) {
             finish(champion, "");
             return;
         }
         clearField();
         int round = series.startRound();
-        for (Side side : Side.values()) {
+        if (contest()) {
+            List<Fighter> players = team(null);
+            List<Location> starts = spread.pick(arena, players.size());
+            Collections.shuffle(starts);
+            for (int i = 0; i < players.size(); i++) {
+                stand(players.get(i), starts.get(i));
+            }
+        }
+        for (Side side : contest() ? new Side[0] : Side.values()) {
             List<Location> starts = arena.starts(side, round);
             int index = 0;
             for (Fighter fighter : team(side)) {
@@ -345,8 +379,14 @@ public final class Match {
         }
         offers.clear();
         for (Fighter fighter : cardsDue(round) ? team(null) : List.<Fighter>of()) {
-            Map<Tier, Integer> odds = series.lostLast(fighter.side) ? rules().lostOdds() : rules().odds();
-            List<Augment> cards = CardDraw.draw(odds, fighter.owned, rules().cardCount(),
+            Map<Tier, Integer> odds = series.lostLast(fighter.squad) ? rules().lostOdds() : rules().odds();
+            Set<Augment> skipped = EnumSet.noneOf(Augment.class);
+            skipped.addAll(fighter.owned);
+            if (mates(fighter).isEmpty()) {
+                // 팀원이 죽어야 쓰는 증강이라 혼자인 사람에게는 주지 않는다.
+                skipped.add(Augment.AVENGER);
+            }
+            List<Augment> cards = CardDraw.draw(odds, skipped, rules().cardCount(),
                     ThreadLocalRandom.current());
             if (!cards.isEmpty()) {
                 offers.put(fighter, cards);
@@ -441,23 +481,24 @@ public final class Match {
         if (phase == Phase.GAS) {
             tickGas(now);
         }
-        boolean olive = standing(Side.OLIVE);
-        boolean rust = standing(Side.RUST);
-        if (olive && rust) {
+        Set<Squad> standing = squads(team(null).stream().filter(f -> f.alive || reviving.contains(f)).toList());
+        if (drill != null && !drill.over()) {
+            standing.add(Squad.team(team(null).getFirst().side.other()));
+        }
+        if (standing.size() > 1) {
             return;
         }
-        Side winner = olive ? Side.OLIVE : rust ? Side.RUST : null;
+        Squad winner = standing.isEmpty() ? null : standing.iterator().next();
         series.endRound(winner);
         clearGas();
         enter(Phase.ROUND_END, rules().roundEndTicks(), winner == null ? "무승부"
-                : winner == Side.OLIVE ? "올리브팀 승리" : "러스트팀 승리");
+                : winner.label() + " 승리");
     }
 
-    private boolean standing(Side side) {
-        if (drill != null && team(side).isEmpty()) {
-            return !drill.over();
-        }
-        return team(side).stream().anyMatch(f -> f.alive || reviving.contains(f));
+    private static Set<Squad> squads(Collection<Fighter> fighters) {
+        Set<Squad> squads = new HashSet<>();
+        fighters.forEach(f -> squads.add(f.squad));
+        return squads;
     }
 
     private void struck(Fighter shooter, Puppet.Hurt hurt, boolean dead) {
@@ -521,11 +562,12 @@ public final class Match {
             reap(killer);
         }
         String gun = suicide || !blow.cause().isEmpty() ? "" : killer.gun.id();
-        broadcast(new ModMessage.Kill(suicide ? "" : killer.player().getName(), suicide ? null : killer.side, gun,
-                blow.cause(), blow.head(), player.getName(), victim.side));
+        broadcast(viewer -> new ModMessage.Kill(suicide ? "" : killer.player().getName(),
+                suicide ? null : seen(viewer, killer), gun, blow.cause(), blow.head(), player.getName(),
+                seen(viewer, victim)));
         Location at = player.getLocation();
         Mannequin fallen = Fall.show(field, effects, victim);
-        for (Fighter mate : team(victim.side)) {
+        for (Fighter mate : mates(victim)) {
             if (mate.alive && mate.has(Augment.AVENGER)) {
                 mate.avengingUntil = Bukkit.getCurrentTick() + tuning().ticks(Augment.AVENGER, "seconds");
                 guns.retune(mate, true);
@@ -585,13 +627,15 @@ public final class Match {
 
     // ── 끝
 
-    private void finish(Side winner, String reason) {
+    private void finish(Squad winner, String reason) {
         List<Fighter> played = team(null);
-        broadcast(new ModMessage.Summary(winner, series.wins(Side.OLIVE), series.wins(Side.RUST),
-                Awards.of(played)));
+        broadcast(format(winner));
+        broadcast(viewer -> new ModMessage.Summary(!winner.single() ? winner.side()
+                : winner.equals(viewer.squad) ? Side.OLIVE : Side.RUST, mine(viewer), theirs(viewer),
+                Awards.of(played, f -> seen(viewer, f))));
         rematch.clear();
-        played.forEach(f -> rematch.put(f, f.side));
-        if (drill == null && !(rematch.containsValue(Side.OLIVE) && rematch.containsValue(Side.RUST))) {
+        played.forEach(f -> rematch.put(f, f.squad));
+        if (drill == null && squads(played).size() < 2) {
             rematch.clear();
         }
         disband();
@@ -660,7 +704,19 @@ public final class Match {
 
     public void choose(Arena map) {
         chosen = map;
-        broadcast(stage());
+        broadcast(this::stage);
+    }
+
+    /** 팀전과 개인전을 바꾼다. 준비는 새 방식을 보고 다시 누른다. @return 경기 중이라 바꾸지 못했으면 false */
+    public boolean format(boolean individual) {
+        if (phase != Phase.LOBBY) {
+            return false;
+        }
+        free = individual;
+        all().forEach(f -> f.ready = false);
+        broadcast(format(null));
+        rosterChanged = true;
+        return true;
     }
 
     /** 걷거나 점프를 두 번 눌러 날면서 맵을 둘러본다. 경기가 시작되면 저절로 끝난다. */
@@ -730,26 +786,70 @@ public final class Match {
         phase = next;
         phaseEnd = ticks == 0 ? 0 : Bukkit.getCurrentTick() + ticks;
         note = text;
-        broadcast(stage());
+        broadcast(format(null));
+        broadcast(this::stage);
     }
 
-    private ModMessage.Stage stage() {
+    /** 지금 경기가 개인전인지. 대기실에서는 다음 경기. */
+    private boolean contest() {
+        return free && drill == null;
+    }
+
+    /** 개인전에서는 누구에게나 자기가 OLIVE, 나머지가 RUST로 보인다. */
+    private static Side seen(Fighter viewer, Fighter who) {
+        return who.squad == null || !who.squad.single() ? who.side
+                : who.squad.equals(viewer.squad) ? Side.OLIVE : Side.RUST;
+    }
+
+    private int mine(Fighter viewer) {
+        return !contest() ? series.wins(Squad.team(Side.OLIVE)) : viewer.squad == null ? 0 : series.wins(viewer.squad);
+    }
+
+    /** 개인전이면 나를 뺀 사람 가운데 가장 앞선 승수. */
+    private int theirs(Fighter viewer) {
+        return !contest() ? series.wins(Squad.team(Side.RUST)) : team(null).stream().filter(f -> f != viewer)
+                .mapToInt(f -> series.wins(f.squad)).max().orElse(0);
+    }
+
+    /** @param winner 이긴 편. 아직 없으면 null */
+    private ModMessage.Format format(Squad winner) {
+        if (!contest() || inLobby()) {
+            return new ModMessage.Format(contest(), List.of());
+        }
+        return new ModMessage.Format(true, team(null).stream()
+                .sorted(Comparator.comparing((Fighter f) -> !f.squad.equals(winner))
+                        .thenComparing(f -> -series.wins(f.squad)))
+                .map(f -> new ModMessage.Score(f.player().getName(), series.wins(f.squad))).toList());
+    }
+
+    private ModMessage.Stage stage(Fighter viewer) {
         long left = phaseEnd == 0 ? 0 : Math.max(0, phaseEnd - Bukkit.getCurrentTick()) * 50;
         String map = inLobby() ? chosen == null ? "무작위" : chosen.name() : arena.name();
         return new ModMessage.Stage(phase, series == null ? 0 : series.round(),
-                series == null ? 0 : series.wins(Side.OLIVE), series == null ? 0 : series.wins(Side.RUST),
+                series == null ? 0 : mine(viewer), series == null ? 0 : theirs(viewer),
                 (int) left, map, note);
     }
 
-    private ModMessage.Roster roster() {
+    private ModMessage.Roster roster(Fighter viewer) {
         return new ModMessage.Roster(all().stream().map(f -> new ModMessage.Member(f.player().getName(),
-                f.entityId(), f.side != null ? f.side : f.wish == Wish.OLIVE ? Side.OLIVE
+                f.entityId(), f.squad != null ? seen(viewer, f) : contest() ? null
+                        : f.wish == Wish.OLIVE ? Side.OLIVE
                         : f.wish == Wish.RUST ? Side.RUST : null, f.wish == Wish.SPECTATE, f.ready, f.alive, f.kills,
                 f.deaths, f.augments().stream().map(Augment::id).toList())).toList());
     }
 
     private void broadcast(ModMessage message) {
         all().forEach(fighter -> net.send(fighter.player(), message));
+    }
+
+    /** 받는 사람마다 다른 내용을 보낸다. */
+    private void broadcast(Function<Fighter, ModMessage> message) {
+        all().forEach(fighter -> net.send(fighter.player(), message.apply(fighter)));
+    }
+
+    /** 자기를 뺀 같은 편. */
+    private List<Fighter> mates(Fighter fighter) {
+        return team(null).stream().filter(f -> f != fighter && f.squad.equals(fighter.squad)).toList();
     }
 
     /** @param side null이면 두 팀 모두 */

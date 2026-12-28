@@ -36,6 +36,8 @@ public final class GameState {
     private long stageEnd;
     private List<Member> roster = List.of();
     private List<Slot> kit = List.of();
+    /** 서버가 개인전을 모르면 null. */
+    private ModMessage.Format format;
 
     void reset() {
         outlines.clear();
@@ -43,6 +45,7 @@ public final class GameState {
         feed.clear();
         roster = List.of();
         kit = List.of();
+        format = null;
         stage(new Stage(Phase.LOBBY, 0, 0, 0, 0, "", ""));
     }
 
@@ -60,6 +63,10 @@ public final class GameState {
 
     void roster(List<Member> members) {
         roster = members;
+    }
+
+    void format(ModMessage.Format next) {
+        format = next;
     }
 
     void kit(List<Slot> slots) {
@@ -109,6 +116,20 @@ public final class GameState {
 
     public boolean inLobby() {
         return stage.phase() == Phase.LOBBY || stage.phase() == Phase.SUMMARY;
+    }
+
+    /** 팀전과 개인전을 바꿀 수 있는 서버인지. */
+    public boolean formats() {
+        return format != null;
+    }
+
+    public boolean free() {
+        return format != null && format.free();
+    }
+
+    /** 개인전의 라운드 승수. 앞선 사람부터. */
+    public List<ModMessage.Score> scores() {
+        return format == null ? List.of() : format.scores();
     }
 
     public List<Member> roster() {

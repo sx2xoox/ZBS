@@ -21,6 +21,8 @@ public final class SummaryScreen extends Panel {
     private static final int LIST = 9;
 
     private final ModMessage.Summary summary;
+    /** 개인전 순위. 팀전이면 비어 있다. 대기실로 돌아가면 상태에서 지워지므로 받아 둔다. */
+    private final List<ModMessage.Score> scores = ZbsClient.state().scores();
 
     public SummaryScreen(ModMessage.Summary summary) {
         super("결과");
@@ -32,11 +34,14 @@ public final class SummaryScreen extends Panel {
         GameState state = ZbsClient.state();
         Sheet.ornaments(g);
         Sheet page = Sheet.page(g);
-        page.write(PixelText.HEAVY, Theme.name(summary.winner()) + " 승리", 0, 56, 36, 0.5f,
+        page.write(PixelText.HEAVY, (scores.isEmpty() ? Theme.name(summary.winner()) : scores.getFirst().player()) + " 승리", 0, 56, 36, 0.5f,
                 Theme.color(summary.winner()));
-        page.write(PixelText.HEAVY, String.valueOf(summary.olive()), -22, 104, 30, 1, Theme.color(Side.OLIVE));
-        page.write(PixelText.HEAVY, ":", 0, 102, 30, 0.5f, Theme.STEEL);
-        page.write(PixelText.HEAVY, String.valueOf(summary.rust()), 22, 104, 30, 0, Theme.color(Side.RUST));
+        if (scores.isEmpty()) {
+            tally(page);
+        } else {
+            page.write(PixelText.HEAVY, String.join("     ", scores.stream().map(s -> s.player() + " " + s.wins())
+                    .toList()), 0, 108, scores.size() > 5 ? 15 : 20, 0.5f, Theme.SILVER);
+        }
         int count = summary.awards().size();
         for (int i = 0; i < count; i++) {
             award(page, summary.awards().get(i), i * STEP - ((count - 1) * STEP + CARD_WIDTH) / 2, i == 0);
@@ -55,8 +60,14 @@ public final class SummaryScreen extends Panel {
         button(page, "한 판 더  " + ready + "/" + players, -30, 612, 268, 50, 20, mine,
                 () -> ZbsClient.send(new ModMessage.Ready(!mine)));
         String note = state.stage().note();
-        page.write(PixelText.CARD, (note.isEmpty() ? "" : note + ". ") + "모두 누르면 같은 팀으로 바로 시작  "
+        page.write(PixelText.CARD, (note.isEmpty() ? "" : note + ". ") + (state.free() ? "모두 누르면 바로 시작  " : "모두 누르면 같은 팀으로 바로 시작  ")
                 + (state.stageLeft() + 999) / 1000 + "초", 0, 676, 16, 0.5f, Theme.SILVER);
+    }
+
+    private void tally(Sheet page) {
+        page.write(PixelText.HEAVY, String.valueOf(summary.olive()), -22, 104, 30, 1, Theme.color(Side.OLIVE));
+        page.write(PixelText.HEAVY, ":", 0, 102, 30, 0.5f, Theme.STEEL);
+        page.write(PixelText.HEAVY, String.valueOf(summary.rust()), 22, 104, 30, 0, Theme.color(Side.RUST));
     }
 
     /** 증강 카드와 같은 틀에 담는다. 첫째가 가장 귀한 카드다. */

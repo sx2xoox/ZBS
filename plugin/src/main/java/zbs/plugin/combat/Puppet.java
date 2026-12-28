@@ -49,6 +49,6 @@ public final class Puppet implements Target {
 
     @Override
     public boolean hittableBy(Fighter shooter) {
-        return body.isValid() && (owner == null || owner.side != shooter.side);
+        return body.isValid() && (owner == null || !owner.squad.equals(shooter.squad));
     }
 }

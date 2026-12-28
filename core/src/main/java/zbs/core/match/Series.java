@@ -1,12 +1,15 @@
 package zbs.core.match;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /** 먼저 정해진 수를 이기면 끝나는 승부. */
 public final class Series {
 
     private final int target;
-    private final int[] wins = new int[Side.values().length];
+    private final Map<Squad, Integer> wins = new HashMap<>();
     private int round;
-    private Side lastWinner;
+    private Squad lastWinner;
 
     public Series(int target) {
         this.target = target;
@@ -17,10 +20,10 @@ public final class Series {
     }
 
     /** @param winner 무승부면 null */
-    public void endRound(Side winner) {
+    public void endRound(Squad winner) {
         lastWinner = winner;
         if (winner != null) {
-            wins[winner.ordinal()]++;
+            wins.merge(winner, 1, Integer::sum);
         }
     }
 
@@ -28,22 +31,17 @@ public final class Series {
         return round;
     }
 
-    public int wins(Side side) {
-        return wins[side.ordinal()];
+    public int wins(Squad squad) {
+        return wins.getOrDefault(squad, 0);
     }
 
-    /** 직전 라운드를 진 팀인지. */
-    public boolean lostLast(Side side) {
-        return lastWinner != null && lastWinner != side;
+    /** 직전 라운드를 진 편인지. */
+    public boolean lostLast(Squad squad) {
+        return lastWinner != null && !lastWinner.equals(squad);
     }
 
     /** 아직 끝나지 않았으면 null. */
-    public Side champion() {
-        for (Side side : Side.values()) {
-            if (wins(side) >= target) {
-                return side;
-            }
-        }
-        return null;
+    public Squad champion() {
+        return lastWinner != null && wins(lastWinner) >= target ? lastWinner : null;
     }
 }
