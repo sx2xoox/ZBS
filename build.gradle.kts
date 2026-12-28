@@ -6,7 +6,7 @@ subprojects {
     apply(plugin = "java")
 
     group = "zbs"
-    version = "1.7.0"
+    version = "1.8.0"
 
     java {
         toolchain.languageVersion.set(JavaLanguageVersion.of(25))

@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -44,9 +46,11 @@ import zbs.plugin.combat.Effects;
 import zbs.plugin.combat.Field;
 import zbs.plugin.combat.Fighter;
 import zbs.plugin.combat.Gunfire;
+import zbs.plugin.combat.Marksman;
 import zbs.plugin.combat.Postures;
 import zbs.plugin.combat.Projectiles;
 import zbs.plugin.combat.Puppet;
+import zbs.plugin.combat.Rival;
 import zbs.plugin.config.GameConfig;
 import zbs.plugin.config.GunDef;
 import zbs.plugin.config.Rules;
@@ -68,6 +72,7 @@ public final class Match {
     private final Combat combat;
     private final Gunfire guns;
     private final Postures postures;
+    private final Marksman marksman;
     private final Abilities abilities;
     private final Body body;
     private final Uniforms uniforms = new Uniforms();
@@ -82,6 +87,8 @@ public final class Match {
     private Arena chosen;
     /** 다음 경기를 개인전으로 할지. 대기실에서만 바뀐다. */
     private boolean free;
+    /** 혼자 할 때 고른 난이도의 순서. 0이면 가만히 선 표적이다. */
+    private int level = 2;
     private final Spread spread = new Spread();
     private Arena arena;
     private Series series;
@@ -89,8 +96,10 @@ public final class Match {
     private GunDef roundGun;
     private GasZone gas;
     private long gasStart;
-    /** 혼자 하는 경기의 표적. 사람끼리 하는 경기면 null. */
+    /** 혼자 하는 경기의 상대. 사람끼리 하는 경기면 null. */
     private Drill drill;
+    /** 봇마다 이번 경기에서 잡은 수. */
+    private final Map<String, Integer> tally = new HashMap<>();
     private final Map<Fighter, List<Augment>> offers = new LinkedHashMap<>();
     private final Set<Fighter> reviving = new HashSet<>();
     private final Set<Fighter> inGas = new HashSet<>();
@@ -105,6 +114,7 @@ public final class Match {
         combat = new Combat(config, this::all, this::fighting, field, effects, net, this::down);
         Projectiles projectiles = new Projectiles(config, this::all, field, effects, combat);
         postures = new Postures(this::all, net);
+        marksman = new Marksman(config, this::all, field, effects, combat);
         guns = new Gunfire(config, this::all, field, effects, combat, projectiles, this::mayShoot, net);
         projectiles.connect(guns);
         abilities = new Abilities(config, this::all, field, effects, combat, projectiles, net);
@@ -140,6 +150,7 @@ public final class Match {
         }
         rosterChanged = true;
         net.send(player, format(null));
+        net.send(player, bots());
         net.send(player, stage(fighter));
         if (gas != null) {
             net.send(player, zone());
@@ -160,6 +171,10 @@ public final class Match {
         rematch.remove(fighter);
         rosterChanged = true;
         if (inLobby() || fighter.squad == null) {
+            return;
+        }
+        if (drill != null) {
+            stopDrill();
             return;
         }
         Set<Squad> left = squads(team(null));
@@ -209,6 +224,7 @@ public final class Match {
                 choose(next < list.size() ? list.get(next) : null);
             }
             case ModMessage.CycleFormat cycle when phase == Phase.LOBBY -> format(!free);
+            case ModMessage.CycleBots cycle when phase == Phase.LOBBY -> level((level + 1) % (levels().size() + 1));
             default -> {
             }
         }
@@ -236,6 +252,9 @@ public final class Match {
                 }
                 body.tick(fighter, now);
             }
+        }
+        if (drill != null && fighting()) {
+            drill.tick(now, gas, now - gasStart);
         }
         postures.tick();
         field.tick();
@@ -330,7 +349,8 @@ public final class Match {
             pool.remove(previous);
         }
         arena = chosen != null ? chosen : pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
-        drill = teams.size() == 1 ? new Drill(field, effects) : null;
+        drill = teams.size() != 1 ? null : new Drill(field, effects, marksman, postures, items, rules().bots().count(),
+                level == 0 ? null : levels().get(level - 1), this::struck);
         series = new Series(rules().wins());
         gunDraw = new GunDraw(List.copyOf(config.get().guns().keySet()), ThreadLocalRandom.current());
         for (Fighter fighter : all()) {
@@ -374,8 +394,8 @@ public final class Match {
         if (drill != null) {
             Fighter alone = team(null).getFirst();
             Side enemy = alone.side.other();
-            drill.stand(enemy, arena.starts(enemy, round).getFirst(), arena.starts(alone.side, round).getFirst(),
-                    rules().health(), this::struck);
+            drill.stand(enemy, arena, arena.starts(alone.side, round).getFirst(), rules().health());
+            broadcast(bots());
         }
         offers.clear();
         for (Fighter fighter : cardsDue(round) ? team(null) : List.<Fighter>of()) {
@@ -449,6 +469,9 @@ public final class Match {
             give(fighter, roundGun);
             abilities.refill(fighter);
         }
+        if (drill != null) {
+            drill.arm(roundGun, List.copyOf(config.get().guns().values()));
+        }
         enter(Phase.READY, rules().readyTicks(), roundGun.spec().name());
         rosterChanged = true;
     }
@@ -492,7 +515,7 @@ public final class Match {
         series.endRound(winner);
         clearGas();
         enter(Phase.ROUND_END, rules().roundEndTicks(), winner == null ? "무승부"
-                : winner.label() + " 승리");
+                : (drill != null && winner.side() != team(null).getFirst().side ? "봇" : winner.label()) + " 승리");
     }
 
     private static Set<Squad> squads(Collection<Fighter> fighters) {
@@ -501,7 +524,14 @@ public final class Match {
         return squads;
     }
 
-    private void struck(Fighter shooter, Puppet.Hurt hurt, boolean dead) {
+    private void struck(Fighter shooter, String name, Puppet.Hurt hurt, boolean dead) {
+        if (shooter == null) {
+            if (dead) {
+                broadcast(new ModMessage.Kill("", null, "", "자기장", false, name, team(null).getFirst().side.other()));
+                rosterChanged = true;
+            }
+            return;
+        }
         shooter.damageDealt += hurt.damage();
         if (shooter.alive && shooter.has(Augment.VAMPIRE)) {
             combat.heal(shooter, hurt.damage() * tuning().get(Augment.VAMPIRE, "heal"));
@@ -511,7 +541,7 @@ public final class Match {
             reap(shooter);
             net.send(shooter.player(), new ModMessage.Hit(ModMessage.HitKind.KILL));
             broadcast(new ModMessage.Kill(shooter.player().getName(), shooter.side, shooter.gun.id(), "", hurt.head(),
-                    Drill.NAME, shooter.side.other()));
+                    name, shooter.side.other()));
             rosterChanged = true;
         }
     }
@@ -561,10 +591,14 @@ public final class Match {
             killer.kills++;
             reap(killer);
         }
-        String gun = suicide || !blow.cause().isEmpty() ? "" : killer.gun.id();
-        broadcast(viewer -> new ModMessage.Kill(suicide ? "" : killer.player().getName(),
-                suicide ? null : seen(viewer, killer), gun, blow.cause(), blow.head(), player.getName(),
-                seen(viewer, victim)));
+        if (blow.rival() != null) {
+            tally.merge(blow.rival().name(), 1, Integer::sum);
+        }
+        Rival rival = blow.rival();
+        String by = rival != null ? rival.name() : suicide ? "" : killer.player().getName();
+        String gun = rival != null ? rival.gun() : suicide || !blow.cause().isEmpty() ? "" : killer.gun.id();
+        broadcast(viewer -> new ModMessage.Kill(by, rival != null ? rival.side() : suicide ? null : seen(viewer, killer),
+                gun, blow.cause(), blow.head(), player.getName(), seen(viewer, victim)));
         Location at = player.getLocation();
         Mannequin fallen = Fall.show(field, effects, victim);
         for (Fighter mate : mates(victim)) {
@@ -650,7 +684,11 @@ public final class Match {
 
     /** 맵을 치우고 모두 대기실로 데려온다. */
     private void disband() {
+        if (drill != null) {
+            drill.clear();
+        }
         drill = null;
+        tally.clear();
         offers.clear();
         clearGas();
         clearField();
@@ -661,6 +699,7 @@ public final class Match {
             fighter.ready = false;
             enterLobby(fighter);
         }
+        broadcast(bots());
         arenas.populateRange(field, effects);
         rosterChanged = true;
     }
@@ -831,11 +870,46 @@ public final class Match {
     }
 
     private ModMessage.Roster roster(Fighter viewer) {
-        return new ModMessage.Roster(all().stream().map(f -> new ModMessage.Member(f.player().getName(),
+        return new ModMessage.Roster(Stream.concat(all().stream().map(f -> new ModMessage.Member(f.player().getName(),
                 f.entityId(), f.squad != null ? seen(viewer, f) : contest() ? null
                         : f.wish == Wish.OLIVE ? Side.OLIVE
                         : f.wish == Wish.RUST ? Side.RUST : null, f.wish == Wish.SPECTATE, f.ready, f.alive, f.kills,
-                f.deaths, f.augments().stream().map(Augment::id).toList())).toList());
+                f.deaths, f.augments().stream().map(Augment::id).toList())), foes()).toList());
+    }
+
+    /** 혼자 할 때 명단에 섞을 상대. */
+    private Stream<ModMessage.Member> foes() {
+        if (drill == null || team(null).isEmpty()) {
+            return Stream.empty();
+        }
+        Side side = team(null).getFirst().side.other();
+        return drill.names().stream().map(name -> new ModMessage.Member(name, drill.entityId(name), side, false, true,
+                drill.alive(name), tally.getOrDefault(name, 0), 0, List.of()));
+    }
+
+    private ModMessage.Bots bots() {
+        return new ModMessage.Bots(level == 0 ? "표적" : "봇 " + levels().get(level - 1).name(),
+                drill == null ? List.of() : drill.names());
+    }
+
+    private List<Rules.Skill> levels() {
+        return rules().bots().skills();
+    }
+
+    /** @param next 0이면 표적, 1부터 약한 순서 */
+    private void level(int next) {
+        level = next;
+        broadcast(bots());
+    }
+
+    /** @return 그런 난이도가 없거나 경기 중이면 false */
+    public boolean level(String id) {
+        List<String> ids = levels().stream().map(Rules.Skill::id).toList();
+        if (phase != Phase.LOBBY || !id.equals("off") && !ids.contains(id)) {
+            return false;
+        }
+        level(ids.indexOf(id) + 1);
+        return true;
     }
 
     private void broadcast(ModMessage message) {

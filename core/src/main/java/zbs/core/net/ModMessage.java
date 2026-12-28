@@ -187,12 +187,25 @@ public sealed interface ModMessage {
     record CycleFormat() implements ModMessage {
     }
 
+    /**
+     * 혼자 할 때의 상대.
+     *
+     * @param level 고른 난이도의 이름
+     * @param names 지금 맵에 있는 봇. 명단에도 섞여 있다
+     */
+    record Bots(String level, List<String> names) implements ModMessage {
+    }
+
+    /** 대기실에서 봇의 난이도를 바꾼다. */
+    record CycleBots() implements ModMessage {
+    }
+
     /** 순서가 곧 종류 번호다. 새 종류는 끝에 붙인다. 모르는 종류를 받은 쪽은 버린다. */
     List<Class<? extends ModMessage>> TYPES = List.of(Hello.class, Catalog.class, Weapon.class, Ammo.class,
             Reloading.class, Hit.class, Kill.class, Stage.class, Roster.class, Offer.class, Kit.class, Outline.class, Screen.class,
             Summary.class, Aim.class, Shot.class, UseAbility.class, Pick.class, Join.class, Ready.class,
             CycleMap.class, TryGun.class, WatchPostures.class, Posture.class,
-            Zone.class, Format.class, CycleFormat.class);
+            Zone.class, Format.class, CycleFormat.class, Bots.class, CycleBots.class);
 
     static byte[] encode(ModMessage message) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

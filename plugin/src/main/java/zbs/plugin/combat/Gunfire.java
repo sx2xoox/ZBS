@@ -1,11 +1,14 @@
 package zbs.plugin.combat;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.SoundCategory;
@@ -218,8 +221,10 @@ public final class Gunfire {
         }
         double best = Math.toRadians(tuning().get(Augment.HOMING, "degrees"));
         Vector chosen = null;
-        for (Fighter enemy : fighters.get()) {
-            if (!enemy.hittableBy(shooter) || enemy.player().getWorld() != eye.getWorld()) {
+        List<Target> enemies = new ArrayList<>(fighters.get());
+        enemies.addAll(field.puppets());
+        for (Target enemy : enemies) {
+            if (!enemy.hittableBy(shooter) || enemy.eye().getWorld() != eye.getWorld()) {
                 continue;
             }
             Vector chest = enemy.box(rewind(shooter)).getCenter();
@@ -247,7 +252,11 @@ public final class Gunfire {
     void strike(Fighter shooter, Target target, double damage, boolean head, Vector direction, double distance) {
         if (target instanceof Puppet puppet) {
             net.send(shooter.player(), new ModMessage.Hit(head ? ModMessage.HitKind.HEAD : ModMessage.HitKind.BODY));
-            puppet.hit(shooter, new Puppet.Hurt(damage, head));
+            puppet.hit(shooter, new Puppet.Hurt(damage + crush(shooter, puppet, direction), head, shooter.entityId()));
+            chain(shooter, puppet, damage);
+            if (shooter.has(Augment.SLOW_ROUND)) {
+                puppet.slowedUntil = Bukkit.getCurrentTick() + tuning().ticks(Augment.SLOW_ROUND, "seconds");
+            }
             return;
         }
         Fighter victim = (Fighter) target;
@@ -278,6 +287,14 @@ public final class Gunfire {
         }
     }
 
+    /** 밀쳐 벽에 부딪히게 하는 총. 봇은 밀리지 않으므로 바로 뒤에 벽이 있으면 부딪힌 것으로 친다. */
+    private static double crush(Fighter shooter, Puppet puppet, Vector direction) {
+        GunDef gun = shooter.has(Augment.FUN_GOD) && shooter.gun.god() != null ? shooter.gun.god() : shooter.gun;
+        Vector flat = direction.clone().setY(0);
+        return gun.slam() > 0 && flat.lengthSquared() > 1e-6 && puppet.eye().getWorld().rayTraceBlocks(puppet.eye(),
+                flat.normalize(), 4, FluidCollisionMode.NEVER, true) != null ? gun.slam() : 0;
+    }
+
     private void fling(Fighter shooter, Fighter victim, Vector direction, WeaponSpec spec) {
         combat.push(victim, direction, spec.knockback());
         GunDef gun = shooter.has(Augment.FUN_GOD) && shooter.gun.god() != null ? shooter.gun.god() : shooter.gun;
@@ -289,17 +306,25 @@ public final class Gunfire {
         }
     }
 
-    private void chain(Fighter shooter, Fighter from, double damage) {
+    private void chain(Fighter shooter, Target from, double damage) {
         if (!shooter.has(Augment.CHAIN)) {
             return;
         }
         double range = tuning().get(Augment.CHAIN, "range");
         for (Fighter other : fighters.get()) {
             if (other != from && other.hittableBy(shooter)
-                    && other.player().getWorld() == from.player().getWorld()
+                    && other.player().getWorld() == from.eye().getWorld()
                     && other.eye().distance(from.eye()) <= range) {
                 effects.arc(from.eye().subtract(0, 0.5, 0), other.eye().subtract(0, 0.5, 0));
                 combat.hurt(other, shooter, Blow.of(damage * tuning().get(Augment.CHAIN, "damage"), "체인 라이트닝"));
+            }
+        }
+        for (Puppet other : field.puppets()) {
+            if (other != from && other.hittableBy(shooter) && other.eye().getWorld() == from.eye().getWorld()
+                    && other.eye().distance(from.eye()) <= range) {
+                effects.arc(from.eye().subtract(0, 0.5, 0), other.eye().subtract(0, 0.5, 0));
+                other.hit(shooter, new Puppet.Hurt(damage * tuning().get(Augment.CHAIN, "damage"), false,
+                        shooter.entityId()));
             }
         }
     }
@@ -324,7 +349,7 @@ public final class Gunfire {
     static Contact nearest(Collection<Fighter> fighters, Field field, Fighter shooter, Vector from, Vector direction,
                            double length, int rewind) {
         Contact best = null;
-        java.util.List<Target> targets = new java.util.ArrayList<>(field.puppets());
+        List<Target> targets = new ArrayList<>(field.puppets());
         fighters.stream().filter(f -> f.player().getWorld() == shooter.player().getWorld()).forEach(targets::add);
         for (Target target : targets) {
             if (!target.hittableBy(shooter)) {

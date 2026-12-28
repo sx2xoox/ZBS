@@ -1,16 +1,22 @@
 package zbs.plugin.combat;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.function.BiConsumer;
 import org.bukkit.Location;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.util.BoundingBox;
 
-/** 사람 모양의 표적. 가짜 분신과 대기실의 연습 표적에 쓴다. */
+/** 사람 모양의 표적. 가짜 분신, 봇, 대기실의 연습 표적에 쓴다. */
 public final class Puppet implements Target {
 
     private final Mannequin body;
     private final Fighter owner;
     private final BiConsumer<Fighter, Hurt> onHit;
+    private final Deque<BoundingBox> history = new ArrayDeque<>();
+    /** 섬광탄에 눈이 멀거나 감속탄에 느려진 동안(서버 틱). */
+    public long blindUntil;
+    public long slowedUntil;
 
     /**
      * @param owner 이 사람의 팀은 맞히지 못한다. 누구나 맞힐 수 있으면 null
@@ -21,11 +27,30 @@ public final class Puppet implements Target {
         this.onHit = onHit;
     }
 
-    public record Hurt(double damage, boolean head) {
+    /** @param from 때린 쪽의 엔티티 번호 */
+    public record Hurt(double damage, boolean head, int from) {
+    }
+
+    /** 움직이는 것은 매 틱 자리를 남겨, 쏜 사람이 보던 때로 되감을 수 있게 한다. */
+    public void remember() {
+        if (history.size() >= Fighter.HISTORY) {
+            history.removeLast();
+        }
+        history.addFirst(body.getBoundingBox());
+    }
+
+    /** 누군가를 흉내 낸 분신인지. */
+    public boolean decoy() {
+        return owner != null;
     }
 
     public Mannequin body() {
         return body;
+    }
+
+    /** 쏜 사람 없이 다친다. */
+    public void burn(double damage) {
+        onHit.accept(null, new Hurt(damage, false, 0));
     }
 
     void hit(Fighter shooter, Hurt hurt) {
@@ -34,7 +59,8 @@ public final class Puppet implements Target {
 
     @Override
     public BoundingBox box(int ticksAgo) {
-        return body.getBoundingBox();
+        int index = Math.min(ticksAgo, history.size() - 1);
+        return index < 0 ? body.getBoundingBox() : history.stream().skip(index).findFirst().orElseThrow().clone();
     }
 
     @Override

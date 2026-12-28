@@ -1,5 +1,6 @@
 package zbs.plugin.config;
 
+import java.util.List;
 import java.util.Map;
 import zbs.core.augment.Tier;
 
@@ -7,7 +8,25 @@ import zbs.core.augment.Tier;
 public record Rules(int wins, int teamLimit, int startCountdown, int pickTicks, int readyTicks, int fightTicks,
                     int roundEndTicks, int summaryTicks, Gas gas, int cardCount, int cardEvery, Map<Tier, Integer> odds,
                     Map<Tier, Integer> lostOdds, double health, double headFraction, int rewindTicks,
-                    int bulletHoles) {
+                    int bulletHoles, Bots bots) {
+
+    /** @param skills 약한 것부터 */
+    public record Bots(int count, List<Skill> skills) {
+    }
+
+    /**
+     * 봇의 솜씨.
+     *
+     * @param react  보고 나서 쏘기까지(틱)
+     * @param error  손의 오차(도)
+     * @param damage 피해 배율
+     * @param speed  이동 속도 배율
+     * @param pause  점사 사이에 쉬는 최소 시간(틱)
+     * @param hunt   단서가 없을 때 사람 있는 쪽을 뒤질 확률(%)
+     */
+    public record Skill(String id, String name, int react, double error, double damage, double speed, int pause,
+                        int hunt) {
+    }
 
     public record Gas(int shrinkTicks, double endRadius, double damagePerSecond, double damageGrowth) {
     }

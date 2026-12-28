@@ -25,7 +25,7 @@ public final class Fighter implements Target {
 
     /** 서버가 받아 주는 이른 발사(틱). 네트워크 흔들림만큼이다. */
     private static final double EARLY_TICKS = 3;
-    private static final int HISTORY = 20;
+    static final int HISTORY = 20;
 
     private final Player player;
 

@@ -10,6 +10,7 @@ import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Entity;
+import org.bukkit.util.Vector;
 
 /** 라운드 동안 맵에 생긴 것. 라운드가 바뀌면 모두 치운다. */
 public final class Field {
@@ -18,7 +19,31 @@ public final class Field {
     private final List<Entity> placed = new ArrayList<>();
     private final Deque<Entity> holes = new ArrayDeque<>();
     private final List<Puppet> puppets = new ArrayList<>();
+    private final List<Cloud> clouds = new ArrayList<>();
     private final List<Task> tasks = new ArrayList<>();
+
+    private record Cloud(Vector middle, double radius) {
+    }
+
+    /** 시야를 막는 연막. 돌려받은 일을 하면 걷힌다. */
+    Runnable cloud(Location middle, double radius) {
+        Cloud cloud = new Cloud(middle.toVector(), radius);
+        clouds.add(cloud);
+        return () -> clouds.remove(cloud);
+    }
+
+    /** 두 점 사이에 연막이 있는지. */
+    boolean smoky(Vector from, Vector to) {
+        Vector way = to.clone().subtract(from);
+        double length = way.lengthSquared();
+        for (Cloud cloud : clouds) {
+            double along = length < 1e-6 ? 0 : Math.clamp(cloud.middle.clone().subtract(from).dot(way) / length, 0, 1);
+            if (from.clone().add(way.clone().multiply(along)).distance(cloud.middle) < cloud.radius) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /** 매 틱 부른다. false를 돌려주면 끝난다. */
     public interface Task {
@@ -89,6 +114,7 @@ public final class Field {
         List.copyOf(tasks).forEach(this::finish);
         changed.forEach((at, data) -> at.getBlock().setBlockData(data, false));
         changed.clear();
+        clouds.clear();
         placed.forEach(Entity::remove);
         placed.clear();
         holes.forEach(Entity::remove);

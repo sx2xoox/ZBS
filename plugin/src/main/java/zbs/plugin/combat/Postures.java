@@ -12,7 +12,7 @@ public final class Postures {
 
     private final Supplier<Collection<Fighter>> fighters;
     private final Effects.Net net;
-    private final Map<Fighter, Posture> sent = new HashMap<>();
+    private final Map<Object, Posture> sent = new HashMap<>();
 
     public Postures(Supplier<Collection<Fighter>> fighters, Effects.Net net) {
         this.fighters = fighters;
@@ -25,7 +25,7 @@ public final class Postures {
         sent.forEach((fighter, posture) -> tell(viewer, fighter, posture));
     }
 
-    public void leave(Fighter fighter) {
+    public void leave(Object fighter) {
         sent.remove(fighter);
     }
 
@@ -38,13 +38,18 @@ public final class Postures {
                     fighter.reload == null ? 0 : fighter.reload.spec().reloadTicks(),
                     fighter.reload == null ? 0 : fighter.reloadAt, fighter.shotAt,
                     (float) fighter.spec.recoil().pitchDegrees(), fighter.spec.quiet());
-            if (!now.equals(sent.put(fighter, now))) {
-                fighters.get().forEach(viewer -> tell(viewer, fighter, now));
-            }
+            show(fighter, now);
         }
     }
 
-    private void tell(Fighter viewer, Fighter fighter, ModMessage posture) {
+    /** @param who 사람이나 봇 */
+    public void show(Object who, Posture now) {
+        if (!now.equals(sent.put(who, now))) {
+            fighters.get().forEach(viewer -> tell(viewer, who, now));
+        }
+    }
+
+    private void tell(Fighter viewer, Object fighter, ModMessage posture) {
         if (viewer != fighter && viewer.watchesPostures) {
             net.send(viewer.player(), posture);
         }

@@ -34,6 +34,8 @@ public final class ZbsPlugin extends JavaPlugin implements Listener {
             // 1.0.0~1.2.0, 1.3.0~1.5.0 config.yml
             "03539530108288840850f659b25bf8cc4e9b9f3cc1d5cd6e1edaa9a2f6a13f21",
             "478832f42cab4a770c0a9264afc0c4796628caa413cfe3fd84d1491ebaf7e5c6",
+            // 1.6.0, 1.7.0 config.yml
+            "2e34a882b10b8c431ed3eff3d2d09ecbb01cc5c75097f874062fe4adee021cd6",
             // 1.0.0, 1.1.0 weapons.yml
             "20f3ab85ee958ad2041c027f9002ad1a51ad011b50f0f73bdf284e50d994daa4",
             // 1.2.0 weapons.yml

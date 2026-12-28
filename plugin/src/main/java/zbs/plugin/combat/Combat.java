@@ -25,8 +25,13 @@ public final class Combat {
     /**
      * @param bullet 총알 한 번. 거울 방패가 막을 수 있다
      * @param cause  총이 아닌 이유. 총이면 빈 문자열
+     * @param rival  봇이 쏜 것이면 그 봇. 아니면 null
      */
-    public record Blow(double damage, boolean head, boolean bullet, String cause) {
+    public record Blow(double damage, boolean head, boolean bullet, String cause, Rival rival) {
+        public Blow(double damage, boolean head, boolean bullet, String cause) {
+            this(damage, head, bullet, cause, null);
+        }
+
         static Blow of(double damage, String cause) {
             return new Blow(damage, false, false, cause);
         }
@@ -56,11 +61,16 @@ public final class Combat {
         if (!victim.alive || !live.getAsBoolean() || blow.damage() <= 0) {
             return false;
         }
-        if (blow.bullet() && attacker != null && attacker != victim && victim.has(Augment.MIRROR)
+        boolean shot = blow.rival() != null || attacker != null && attacker != victim;
+        if (blow.bullet() && shot && victim.has(Augment.MIRROR)
                 && victim.charges.merge(Augment.MIRROR, -1, (a, b) -> a + b) >= 0) {
             effects.sound(victim.eye(), "item.shield.block", 1.4f, 1.6f);
             effects.sound(victim.eye(), "block.amethyst_block.break", 1.6f, 1.3f);
-            effects.arc(victim.eye(), attacker.eye());
+            effects.arc(victim.eye(), blow.rival() != null ? blow.rival().eye() : attacker.eye());
+            if (blow.rival() != null) {
+                blow.rival().reflect(victim, blow.damage());
+                return false;
+            }
             hurt(attacker, victim, Blow.of(blow.damage(), "거울 방패"));
             return false;
         }
@@ -80,7 +90,8 @@ public final class Combat {
             return true;
         }
         showHealth(victim);
-        Location from = attacker == null ? victim.player().getLocation() : attacker.player().getLocation();
+        Location from = blow.rival() != null ? blow.rival().eye()
+                : attacker == null ? victim.player().getLocation() : attacker.player().getLocation();
         Vector toward = from.toVector().subtract(victim.player().getLocation().toVector());
         float yaw = (float) Math.toDegrees(Math.atan2(toward.getZ(), toward.getX())) - victim.player().getYaw();
         victim.player().playHurtAnimation(yaw);
@@ -136,7 +147,8 @@ public final class Combat {
             double distance = Math.max(0, puppet.box(0).getCenter().distance(at.toVector()) - 0.5);
             if (distance <= radius && Effects.sees(at.clone().add(0, 0.1, 0), eye)) {
                 net.send(owner.player(), new ModMessage.Hit(HitKind.BODY));
-                puppet.hit(owner, new Puppet.Hurt(damage * (1 - 0.6 * distance / radius), false));
+                puppet.hit(owner, new Puppet.Hurt(damage * (1 - 0.6 * distance / radius), false,
+                        owner.entityId()));
             }
         }
     }
@@ -149,6 +161,8 @@ public final class Combat {
         if (flat.lengthSquared() > 1e-6) {
             flat.normalize();
         }
-        victim.player().setVelocity(flat.multiply(power).setY(0.18 + power * 0.22));
+        // 떠 있는 사람을 또 맞혀도 더 띄우지는 않는다. 여럿이 쏘면 하늘로 날아간다.
+        double lift = victim.player().isOnGround() ? 0.18 + power * 0.22 : 0;
+        victim.player().setVelocity(flat.multiply(power).setY(lift));
     }
 }

@@ -33,6 +33,9 @@ import zbs.plugin.config.GameConfig;
 /** 눌러 쓰는 증강과, 매 틱 살펴야 하는 증강. */
 public final class Abilities {
 
+    /** 섬광탄에 봇이 멍하니 서 있는 시간. */
+    private static final int BLIND_TICKS = 50;
+
     private static final Particle.DustOptions SMOKE = new Particle.DustOptions(Color.fromRGB(0xB9B8B0), 4);
     private static final double PAD_REACH = 0.95;
 
@@ -218,9 +221,16 @@ public final class Abilities {
         projectiles.toss(fighter, Material.FIREWORK_STAR, 22, at -> {
             effects.sound(at, "block.fire.extinguish", 1.6f, 0.8f);
             Location middle = at.clone().add(0, 1.2, 0);
+            Runnable[] lift = {() -> { }};
             field.run(age -> {
                 double grown = radius * Math.min(1, age / 12.0) * 0.5;
                 middle.getWorld().spawnParticle(Particle.DUST, middle, 46, grown, grown * 0.6, grown, 0, SMOKE, true);
+                if (age == 10) {
+                    lift[0] = field.cloud(middle, radius * 0.75);
+                }
+                if (age >= ticks) {
+                    lift[0].run();
+                }
                 return age < ticks;
             });
         });
@@ -244,6 +254,12 @@ public final class Abilities {
                 double strength = (facing > 0.35 ? 1 : 0.35) * (1 - 0.5 * eye.distance(light) / range);
                 net.send(near.player(), new ModMessage.Screen(Effect.FLASH, (float) strength));
             }
+            for (Puppet near : field.puppets()) {
+                if (near.eye().getWorld() == light.getWorld() && near.eye().distance(light) <= range
+                        && Effects.sees(near.eye(), light)) {
+                    near.blindUntil = Bukkit.getCurrentTick() + BLIND_TICKS;
+                }
+            }
         });
         return true;
     }
@@ -261,7 +277,7 @@ public final class Abilities {
             effects.poof(body.getLocation());
             field.remove(self[0]);
             int millis = (int) (tuning().get(Augment.DECOY, "reveal") * 1000);
-            net.send(fighter.player(), new ModMessage.Outline(List.of(shooter.entityId()), millis));
+            net.send(fighter.player(), new ModMessage.Outline(List.of(hurt.from()), millis));
             fighter.player().playSound(fighter.player(), "minecraft:block.note_block.pling", 1, 1.6f);
         });
         field.add(self[0]);
@@ -321,7 +337,9 @@ public final class Abilities {
         camouflage(fighter, now);
         if (fighter.has(Augment.RADAR) && now % tuning().ticks(Augment.RADAR, "every") == 0) {
             List<Integer> enemies = fighters.get().stream().filter(enemy -> enemy.hittableBy(fighter))
-                    .map(Fighter::entityId).toList();
+                    .map(Fighter::entityId).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+            field.puppets().stream().filter(p -> !p.decoy() && p.eye().getWorld() == fighter.player().getWorld())
+                    .forEach(p -> enemies.add(p.entityId()));
             if (!enemies.isEmpty()) {
                 net.send(fighter.player(), new ModMessage.Outline(enemies,
                         (int) (tuning().get(Augment.RADAR, "seconds") * 1000)));

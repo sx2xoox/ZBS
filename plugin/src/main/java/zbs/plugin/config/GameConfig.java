@@ -57,7 +57,25 @@ public record GameConfig(Rules rules, Map<String, GunDef> guns, Map<Augment, Aug
                 cards.positive("count"),
                 cards.has("every") ? cards.positive("every") : 2, odds(cards.child("odds")), odds(cards.child("lost")),
                 combat.number("health"), combat.number("head-fraction"), combat.integer("rewind-ticks"),
-                combat.integer("bullet-holes"));
+                combat.integer("bullet-holes"), bots(root));
+    }
+
+    /** 예전 config.yml에는 bots가 없다. */
+    private static Rules.Bots bots(Node root) {
+        if (!root.has("bots")) {
+            return new Rules.Bots(3, List.of(new Rules.Skill("easy", "쉬움", 16, 4.2, 0.35, 0.8, 12, 40),
+                    new Rules.Skill("normal", "보통", 10, 2.6, 0.5, 0.95, 8, 55),
+                    new Rules.Skill("hard", "어려움", 5, 1.5, 0.8, 1.1, 5, 75)));
+        }
+        Node bots = root.child("bots");
+        return new Rules.Bots(bots.positive("count"), List.of(skill(bots, "easy", "쉬움"),
+                skill(bots, "normal", "보통"), skill(bots, "hard", "어려움")));
+    }
+
+    private static Rules.Skill skill(Node bots, String id, String name) {
+        Node skill = bots.child(id);
+        return new Rules.Skill(id, name, skill.integer("react"), skill.number("error"), skill.number("damage"),
+                skill.number("speed"), skill.positive("pause"), skill.integer("hunt"));
     }
 
     private static Map<Tier, Integer> odds(Node node) {

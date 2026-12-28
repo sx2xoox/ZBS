@@ -36,6 +36,8 @@ public final class GameState {
     private long stageEnd;
     private List<Member> roster = List.of();
     private List<Slot> kit = List.of();
+    /** 서버가 봇을 모르면 null. */
+    private ModMessage.Bots bots;
     /** 서버가 개인전을 모르면 null. */
     private ModMessage.Format format;
 
@@ -46,6 +48,7 @@ public final class GameState {
         roster = List.of();
         kit = List.of();
         format = null;
+        bots = null;
         stage(new Stage(Phase.LOBBY, 0, 0, 0, 0, "", ""));
     }
 
@@ -67,6 +70,15 @@ public final class GameState {
 
     void format(ModMessage.Format next) {
         format = next;
+    }
+
+    void bots(ModMessage.Bots next) {
+        bots = next;
+    }
+
+    /** 고른 봇 난이도. 봇이 없는 서버면 빈 문자열. */
+    public String botLevel() {
+        return bots == null ? "" : bots.level();
     }
 
     void kit(List<Slot> slots) {
@@ -138,7 +150,8 @@ public final class GameState {
 
     /** 겨룰 상대 없이 나 혼자인지. */
     public boolean alone() {
-        return roster.stream().filter(member -> !member.watching()).count() == 1;
+        return roster.stream().filter(member -> !member.watching()
+                && (bots == null || !bots.names().contains(member.name()))).count() == 1;
     }
 
     /** 서버가 보낸 순서. 종류별로 다섯 자루씩이다. */

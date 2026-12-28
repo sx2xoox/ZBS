@@ -24,9 +24,23 @@ public final class SummaryScreen extends Panel {
     /** 개인전 순위. 팀전이면 비어 있다. 대기실로 돌아가면 상태에서 지워지므로 받아 둔다. */
     private final List<ModMessage.Score> scores = ZbsClient.state().scores();
 
+    private final String winner;
+
     public SummaryScreen(ModMessage.Summary summary) {
         super("결과");
         this.summary = summary;
+        winner = winner(ZbsClient.state());
+    }
+
+    private String winner(GameState state) {
+        if (!scores.isEmpty()) {
+            return scores.getFirst().player();
+        }
+        var me = state.me();
+        if (state.alone() && me != null) {
+            return me.side() == summary.winner() ? me.name() : "봇";
+        }
+        return Theme.name(summary.winner());
     }
 
     @Override
@@ -34,7 +48,7 @@ public final class SummaryScreen extends Panel {
         GameState state = ZbsClient.state();
         Sheet.ornaments(g);
         Sheet page = Sheet.page(g);
-        page.write(PixelText.HEAVY, (scores.isEmpty() ? Theme.name(summary.winner()) : scores.getFirst().player()) + " 승리", 0, 56, 36, 0.5f,
+        page.write(PixelText.HEAVY, winner + " 승리", 0, 56, 36, 0.5f,
                 Theme.color(summary.winner()));
         if (scores.isEmpty()) {
             tally(page);

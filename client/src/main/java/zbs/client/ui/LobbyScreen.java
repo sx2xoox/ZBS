@@ -139,6 +139,10 @@ public final class LobbyScreen extends Panel {
             button(page, left > 0 ? (left + 999) / 1000 + "초 뒤 시작" : ready ? "준비 완료" : state.alone() ? "혼자 시작"
                     : "준비", -134, y + 66, 268, 50, 22, ready, () -> ZbsClient.send(new ModMessage.Ready(!ready)));
         }
+        if (state.alone() && !state.botLevel().isEmpty()) {
+            button(page, "상대  " + state.botLevel(), 144, y + 66, 196, 50, 19, false,
+                    () -> ZbsClient.send(new ModMessage.CycleBots()));
+        }
         page.write(PixelText.CARD, "ESC 사격장     " + ZbsClient.moves().lobbyKey() + " 대기실     " + VERSION, 0, y + 134, 16, 0.5f,
                 Theme.STEEL);
     }

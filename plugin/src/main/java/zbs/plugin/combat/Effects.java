@@ -55,9 +55,13 @@ public final class Effects {
     }
 
     void fire(Fighter shooter, GunDef gun, WeaponSpec spec) {
-        Location eye = shooter.player().getEyeLocation();
+        fire(shooter, shooter.player().getEyeLocation(), shooter.aiming, gun, spec);
+    }
+
+    /** @param shooter 봇이면 null */
+    void fire(Fighter shooter, Location eye, boolean aiming, GunDef gun, WeaponSpec spec) {
         World world = eye.getWorld();
-        Location muzzle = muzzle(eye, shooter.aiming, 1.3);
+        Location muzzle = muzzle(eye, aiming, 1.3);
         for (Fighter other : audience.get()) {
             if (other != shooter && other.player().getWorld() == world) {
                 for (SoundCue cue : gun.fire()) {
@@ -70,7 +74,7 @@ public final class Effects {
             }
         }
         if (gun.casing() != null) {
-            Location port = muzzle(eye, shooter.aiming, 0.8);
+            Location port = muzzle(eye, aiming, 0.8);
             Vector right = eye.getDirection().crossProduct(new Vector(0, 1, 0)).multiply(0.14);
             // 쏜 사람과 자세를 그리는 모드는 탄피가 총에서 직접 튀어나오게 그린다.
             for (Fighter other : audience.get()) {
@@ -81,12 +85,12 @@ public final class Effects {
             }
         }
         if (spec.smoke()) {
-            Location cloud = muzzle(eye, shooter.aiming, 2.6);
+            Location cloud = muzzle(eye, aiming, 2.6);
             world.spawnParticle(Particle.CLOUD, cloud, 30, 0.4, 0.22, 0.4, 0.015, null, true);
             world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, cloud, 7, 0.35, 0.15, 0.35, 0.012, null, true);
         }
         if (spec.confetti()) {
-            Location burst = muzzle(eye, shooter.aiming, 1.8);
+            Location burst = muzzle(eye, aiming, 1.8);
             for (Material paper : new Material[] {Material.ORANGE_CONCRETE, Material.WHITE_CONCRETE,
                 Material.YELLOW_CONCRETE, Material.LIGHT_BLUE_CONCRETE}) {
                 world.spawnParticle(Particle.BLOCK, burst, 14, 0.4, 0.3, 0.4, 0.2, paper.createBlockData());

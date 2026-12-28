@@ -20,7 +20,7 @@ import zbs.plugin.match.Match;
 /** /zbs. 경기 진행과 시험용 명령. */
 public final class ZbsCommand implements BasicCommand {
 
-    private static final List<String> VERBS = List.of("start", "skip", "gun", "augment", "heal", "map", "mode", "look", "reload");
+    private static final List<String> VERBS = List.of("start", "skip", "gun", "augment", "heal", "map", "mode", "bots", "look", "reload");
 
     private final ZbsPlugin plugin;
 
@@ -89,6 +89,8 @@ public final class ZbsCommand implements BasicCommand {
                 sender.sendMessage(!solo && !value.equals("team") ? "사용법: /zbs mode <team|solo>"
                         : match.format(solo) ? "다음 경기: " + (solo ? "개인전" : "팀전") : "경기 중에는 쓸 수 없음");
             }
+            case "bots" -> sender.sendMessage(match.level(value) ? "혼자 할 때의 상대를 바꿈: " + value
+                    : "사용법: /zbs bots <off|easy|normal|hard>. 대기실에서만 바뀐다");
             case "look" -> {
                 Arena arena = plugin.arenas().find(value);
                 Player player = player(sender, args);
@@ -118,6 +120,7 @@ public final class ZbsCommand implements BasicCommand {
                 ? Bukkit.getOnlinePlayers().stream().map(Player::getName) : switch (args[0]) {
                     case "gun" -> plugin.config().guns().keySet().stream();
                     case "augment" -> Arrays.stream(Augment.values()).map(Augment::id);
+                    case "bots" -> Stream.of("off", "easy", "normal", "hard");
                     case "mode" -> Stream.of("team", "solo");
                     case "map", "look" -> plugin.arenas().all().stream().map(Arena::id);
                     default -> Stream.empty();
