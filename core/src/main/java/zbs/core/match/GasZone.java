@@ -1,6 +1,6 @@
 package zbs.core.match;
 
-/** 시간이 다 되면 맵 가운데로 좁혀 오는 가스. */
+/** 시간이 다 되면 맵 가운데로 좁혀 오는 자기장. */
 public record GasZone(double x, double z, double startRadius, double endRadius, int shrinkTicks,
                       double damagePerSecond, double damageGrowth) {
 

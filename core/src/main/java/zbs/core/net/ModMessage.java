@@ -102,7 +102,7 @@ public sealed interface ModMessage {
 
     enum Effect { FLASH, CONFETTI, SHAKE, GAS, HURT }
 
-    /** @param strength 0~1. GAS는 0이면 벗어난 것 */
+    /** @param strength 0~1. GAS는 자기장 밖이면 1, 안으로 돌아오면 0 */
     record Screen(Effect effect, float strength) implements ModMessage {
     }
 
@@ -163,11 +163,21 @@ public sealed interface ModMessage {
             implements ModMessage {
     }
 
+    /**
+     * 가운데로 좁혀 오는 자기장. 보낸 때부터 모드가 시간을 재서 벽을 그린다. 단계가 GAS에서 벗어나면 끝난다.
+     *
+     * @param millis  다 좁혀질 때까지 걸리는 시간
+     * @param elapsed 그 가운데 이미 지난 시간
+     */
+    record Zone(double x, double z, double from, double to, int millis, int elapsed) implements ModMessage {
+    }
+
     /** 순서가 곧 종류 번호다. 새 종류는 끝에 붙인다. 모르는 종류를 받은 쪽은 버린다. */
     List<Class<? extends ModMessage>> TYPES = List.of(Hello.class, Catalog.class, Weapon.class, Ammo.class,
             Reloading.class, Hit.class, Kill.class, Stage.class, Roster.class, Offer.class, Kit.class, Outline.class, Screen.class,
             Summary.class, Aim.class, Shot.class, UseAbility.class, Pick.class, Join.class, Ready.class,
-            CycleMap.class, TryGun.class, WatchPostures.class, Posture.class);
+            CycleMap.class, TryGun.class, WatchPostures.class, Posture.class,
+            Zone.class);
 
     static byte[] encode(ModMessage message) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

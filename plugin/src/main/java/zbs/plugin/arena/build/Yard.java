@@ -4,7 +4,7 @@ import java.util.List;
 import org.bukkit.Location;
 
 /**
- * 옥상 컨테이너장. 100×100칸.
+ * 옥상 컨테이너장. 112×112칸.
  *
  * <p>길은 넷이다. 가운데 하역장, 서쪽과 동쪽의 컨테이너 골목, 그 위를 잇는 2층 캣워크와 크레인.
  */
@@ -13,7 +13,7 @@ public final class Yard {
     private static final String DECK = "smooth_stone";
     private static final String LINE = "yellow_terracotta";
     private static final String STEEL = "polished_deepslate";
-    private static final int EDGE = 50;
+    private static final int EDGE = 56;
     private static final int WALK = 5;
 
     private final Canvas c;
@@ -30,7 +30,8 @@ public final class Yard {
             westMaze(half);
             workshop(half);
             loading(half);
-            spawnShed(half);
+            spawnShed(half.at(0, 0, 6, 0));
+            outskirts(half);
             catwalk(half);
         }
         crane();
@@ -157,6 +158,26 @@ public final class Yard {
         Parts.barrier(h, 4, 30, 7, 30);
     }
 
+    /** 난간을 따라 도는 바깥 길과 시작 건물 앞마당. */
+    private static void outskirts(Canvas h) {
+        Parts.container(h.at(-52, 0, -14, 1), "light_gray", true, true);
+        // 난간 옆 공조 덕트. 꺾인 관이 길을 두 갈래로 나눈다.
+        h.fill(-53, 0, 4, -52, 1, 14, "light_gray_concrete");
+        h.fill(-53, 0, 4, -50, 1, 5, "light_gray_concrete");
+        h.fill(-53, 2, 6, -52, 2, 13, "smooth_stone_slab");
+        for (int z : new int[] {7, 10, 13}) {
+            h.fill(-53, 0, z, -52, 1, z, "polished_deepslate");
+        }
+        Parts.crate(h, -54, 30, 2, 2);
+        Parts.crate(h, -52, 32, 2, 1);
+        Parts.barrier(h, -54, -34, -51, -34);
+        Parts.drums(h, -53, 20, "cyan");
+        Parts.barrier(h, -17, 35, -14, 35);
+        Parts.barrier(h, 13, 34, 13, 37);
+        Parts.crate(h, 26, 35, 2, 2);
+        Parts.crate(h, -40, 36, 3, 2);
+    }
+
     /** 컨테이너 위 2층 길. 골목 쪽 계단과 하역장 쪽 계단으로 오른다. */
     private static void catwalk(Canvas h) {
         String deck = "smooth_stone_slab[type=top]";
@@ -242,12 +263,12 @@ public final class Yard {
     }
 
     public List<Location> north() {
-        return List.of(c.spot(-7, 0, -41, 0), c.spot(6, 0, -41, 0), c.spot(-3, 0, -44, 0), c.spot(2, 0, -44, 0));
+        return List.of(c.spot(-7, 0, -47, 0), c.spot(6, 0, -47, 0), c.spot(-3, 0, -50, 0), c.spot(2, 0, -50, 0));
     }
 
     public List<Location> south() {
-        return List.of(c.spot(6, 0, 40, 180), c.spot(-7, 0, 40, 180), c.spot(2, 0, 43, 180),
-                c.spot(-3, 0, 43, 180));
+        return List.of(c.spot(6, 0, 46, 180), c.spot(-7, 0, 46, 180), c.spot(2, 0, 49, 180),
+                c.spot(-3, 0, 49, 180));
     }
 
     public Location middle() {

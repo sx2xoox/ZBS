@@ -22,8 +22,11 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.persistence.PersistentDataType;
 import zbs.core.match.Side;
 import zbs.plugin.arena.build.Canvas;
+import zbs.plugin.arena.build.Mall;
 import zbs.plugin.arena.build.OldTown;
+import zbs.plugin.arena.build.Quarry;
 import zbs.plugin.arena.build.Range;
+import zbs.plugin.arena.build.Sawmill;
 import zbs.plugin.arena.build.Subway;
 import zbs.plugin.arena.build.Yard;
 import zbs.plugin.combat.Effects;
@@ -36,7 +39,7 @@ public final class Arenas {
 
     private static final String WORLD = "zbs_arena";
     /** 맵 모양을 바꾸면 올린다. 그러면 다음에 켤 때 새로 짓는다. */
-    private static final int EDITION = 5;
+    private static final int EDITION = 6;
     private static final NamespacedKey BUILT = new NamespacedKey("zbs", "arena_edition");
     private static final int GROUND = 64;
     private static final int GAP = 400;
@@ -52,15 +55,22 @@ public final class Arenas {
         Subway subway = new Subway(canvas(1));
         Yard yard = new Yard(canvas(2));
         OldTown town = new OldTown(canvas(3));
+        Sawmill sawmill = new Sawmill(canvas(4));
+        Mall mall = new Mall(canvas(5));
+        Quarry quarry = new Quarry(canvas(6));
         Integer edition = world.getPersistentDataContainer().get(BUILT, PersistentDataType.INTEGER);
         if (edition == null || edition != EDITION) {
-            build(List.of(range::build, subway::build, yard::build, town::build));
+            build(List.of(range::build, subway::build, yard::build, town::build, sawmill::build, mall::build,
+                    quarry::build));
             world.getPersistentDataContainer().set(BUILT, PersistentDataType.INTEGER, EDITION);
         }
         arenas = List.of(
-                new Arena("subway", "지하 전철역", subway.middle(), 66, subway.west(), subway.east()),
-                new Arena("yard", "옥상 컨테이너장", yard.middle(), 66, yard.north(), yard.south()),
-                new Arena("town", "구도심 골목", town.middle(), 72, town.west(), town.east()));
+                new Arena("subway", "지하 전철역", subway.middle(), 72, subway.west(), subway.east()),
+                new Arena("yard", "옥상 컨테이너장", yard.middle(), 74, yard.north(), yard.south()),
+                new Arena("town", "구도심 골목", town.middle(), 79, town.west(), town.east()),
+                new Arena("sawmill", "숲속 제재소", sawmill.middle(), 74, sawmill.north(), sawmill.south()),
+                new Arena("mall", "문 닫은 쇼핑몰", mall.middle(), 66, mall.west(), mall.east()),
+                new Arena("quarry", "노천 채석장", quarry.middle(), 72, quarry.north(), quarry.south()));
         // 사격장은 늘 불러 둔다. 아무도 없을 때 표적이 청크와 함께 사라지지 않게 한다.
         for (int x = -2; x <= 1; x++) {
             for (int z = -1; z <= 2; z++) {
@@ -82,7 +92,7 @@ public final class Arenas {
         long start = System.currentTimeMillis();
         parts.forEach(Runnable::run);
         canvases.forEach(Canvas::connect);
-        Bukkit.getLogger().info("[ZBS] 맵 3개를 지음 (" + (System.currentTimeMillis() - start) / 1000 + "초)");
+        Bukkit.getLogger().info("[ZBS] 맵을 지음 (" + (System.currentTimeMillis() - start) / 1000 + "초)");
     }
 
     private static World open(String name) {

@@ -1,6 +1,6 @@
 package zbs.plugin.arena.build;
 
-/** 세 맵이 함께 쓰는 부품. 앞뒤가 있는 것은 정면이 남쪽(+z)이다. */
+/** 맵들이 함께 쓰는 부품. 앞뒤가 있는 것은 정면이 남쪽(+z)이다. */
 final class Parts {
 
     private Parts() {
@@ -109,6 +109,37 @@ final class Parts {
         }
         c.set(7, 0, 0, "birch_button[face=wall,facing=east]");
         c.set(7, 0, 2, "birch_button[face=wall,facing=east]");
+    }
+
+    /** 채석장 덤프트럭. 앞은 동쪽(+x)이고 길이 11, 폭 5, 높이 6. 밑으로는 지나가지 못한다. */
+    static void hauler(Canvas c) {
+        String paint = "yellow_terracotta";
+        c.fill(0, 1, 1, 10, 1, 3, "polished_deepslate");
+        for (int x : new int[] {1, 7}) {
+            for (int z : new int[] {0, 4}) {
+                c.fill(x, 0, z, x + 2, 1, z, "black_concrete");
+                c.set(x + 1, 0, z, "light_gray_concrete");
+                c.fill(x, 2, z, x + 2, 2, z, paint);
+            }
+            c.fill(x, 0, 1, x + 2, 0, 3, "gray_concrete");
+        }
+        // 뒤로 갈수록 바닥이 낮아지는 짐칸
+        c.fill(0, 2, 0, 6, 2, 4, paint);
+        c.fill(0, 3, 0, 6, 4, 0, paint);
+        c.fill(0, 3, 4, 6, 4, 4, paint);
+        c.fill(6, 3, 0, 6, 5, 4, paint);
+        c.fill(7, 5, 0, 9, 5, 4, "yellow_terracotta");
+        c.fill(4, 3, 1, 5, 3, 3, "sandstone");
+        c.fill(2, 3, 1, 3, 3, 3, "sandstone_slab");
+        c.set(5, 4, 2, "sandstone_slab");
+        // 운전석은 왼쪽에 치우쳐 있다.
+        c.fill(7, 2, 0, 10, 2, 4, paint);
+        c.fill(8, 3, 0, 9, 4, 2, "gray_stained_glass");
+        c.fill(8, 3, 3, 8, 3, 4, "polished_deepslate");
+        c.fill(10, 1, 0, 10, 1, 4, "light_gray_concrete");
+        c.fill(10, 3, 0, 10, 3, 4, "iron_bars");
+        c.set(10, 1, 0, "sea_lantern");
+        c.set(10, 1, 4, "sea_lantern");
     }
 
     /** 천장에 줄지어 단 긴 등. x축을 따라간다. */

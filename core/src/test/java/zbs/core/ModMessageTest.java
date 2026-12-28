@@ -31,7 +31,7 @@ class ModMessageTest {
                     5, 1, 1, 1, 1, ReloadStyle.MAGAZINE, 5, new RecoilSpec(0, 0, 1, 0, 0), 0, 1, false, false, false,
                     false, 0, new WeaponSpec.Projectile(1.5, 0.04, 2, 3)), 0.1),
             new ModMessage.Ammo(3), new ModMessage.Reloading(40), new ModMessage.Hit(ModMessage.HitKind.KILL),
-            new ModMessage.Kill("", null, "", "가스", false, "b", Side.RUST),
+            new ModMessage.Kill("", null, "", "자기장", false, "b", Side.RUST),
             new ModMessage.Stage(ModMessage.Phase.GAS, 3, 1, 2, 5000, "맵", "말"),
             new ModMessage.Roster(List.of(new ModMessage.Member("a", 5, null, false, true, true, 1, 2,
                     List.of("dash")))),
@@ -43,7 +43,8 @@ class ModMessageTest {
             new ModMessage.Aim(true), new ModMessage.Shot(10, -5), new ModMessage.UseAbility("dash"),
             new ModMessage.Pick(2), new ModMessage.Join(ModMessage.Wish.AUTO), new ModMessage.Ready(true),
             new ModMessage.CycleMap(), new ModMessage.TryGun("g"),
-            new ModMessage.WatchPostures(), new ModMessage.Posture(7, true, 40, 1200, 1190, 1.5f, false));
+            new ModMessage.WatchPostures(), new ModMessage.Posture(7, true, 40, 1200, 1190, 1.5f, false),
+            new ModMessage.Zone(400.5, -3.5, 72, 0, 24000, 500));
 
     @Test
     void everyMessageSurvivesTheTrip() throws IOException {

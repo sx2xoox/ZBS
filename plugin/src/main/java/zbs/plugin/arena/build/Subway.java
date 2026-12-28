@@ -4,7 +4,7 @@ import java.util.List;
 import org.bukkit.Location;
 
 /**
- * 지하 전철역 승강장. 동서 110칸, 남북 90칸.
+ * 지하 전철역 승강장. 동서 122칸, 남북 98칸.
  *
  * <p>길은 셋이다. 가운데 선로와 객차 안, 양쪽 승강장과 그 위 2층 회랑, 벽 너머 기계실과 상가.
  * 양 끝의 비상 연결 통로가 셋을 잇는다. 승강장 바닥이 y=0, 선로 바닥이 y=-2다.
@@ -18,8 +18,8 @@ public final class Subway {
     private static final String ACCENT = "orange_terracotta";
     private static final String LAMP = "sea_lantern";
     private static final String ALARM = "waxed_copper_bulb[lit=true]";
-    private static final int WEST = -55;
-    private static final int EAST = 54;
+    private static final int WEST = -61;
+    private static final int EAST = 60;
     private static final int GALLERY = 6;
     private static final int ROOF = 11;
 
@@ -40,13 +40,13 @@ public final class Subway {
         machineRooms();
         arcade();
         signs();
-        c.glow(WEST + 3, 4, -42, EAST - 2, 42, 5, 15);
+        c.glow(WEST + 3, 4, -46, EAST - 2, 46, 5, 15);
         c.glow(WEST + 3, 9, -17, EAST - 2, 17, 5, 14);
     }
 
     private void shell() {
-        c.fill(WEST, -3, -45, EAST, -1, 44, FLOOR);
-        c.fill(WEST, 0, -45, EAST, ROOF, 44, WALL);
+        c.fill(WEST, -3, -49, EAST, -1, 48, FLOOR);
+        c.fill(WEST, 0, -49, EAST, ROOF, 48, WALL);
         // 승강장이 있는 큰 방
         c.clear(WEST + 1, 0, -20, EAST - 1, ROOF - 1, 19);
         c.fill(WEST + 1, ROOF, -20, EAST - 1, ROOF, 19, CEILING);
@@ -55,11 +55,11 @@ public final class Subway {
             c.fill(WEST + 1, 4, z, EAST - 1, 4, z, ACCENT);
         }
         // 천장 들보와 등
-        for (int x = -48; x <= 48; x += 8) {
+        for (int x = -56; x <= 56; x += 8) {
             c.fill(x, ROOF - 1, -20, x, ROOF - 1, 19, "polished_deepslate");
         }
         for (int z : new int[] {-12, 0, 11}) {
-            Parts.lamps(c, -52, 50, 8, ROOF, z, LAMP);
+            Parts.lamps(c, -60, 52, 8, ROOF, z, LAMP);
         }
     }
 
@@ -76,7 +76,7 @@ public final class Subway {
             }
         }
         // 두 선로 사이 기둥. 사이로 건너다닌다.
-        for (int x = -42; x <= 42; x += 7) {
+        for (int x = -49; x <= 49; x += 7) {
             c.fill(x, -2, -1, x + 1, ROOF - 1, 0, WALL);
             c.fill(x, 0, -1, x + 1, 0, 0, ACCENT);
         }
@@ -155,6 +155,9 @@ public final class Subway {
             vending(p, 8, 19);
             Parts.crate(p, 38, 13, 2, 2);
             Parts.crate(p, -44, 12, 2, 2);
+            Parts.barrier(p, 46, 10, 46, 13);
+            bench(p, -50, 17);
+            Parts.crate(p, -49, 8, 2, 2);
             Parts.barrier(p, 3, 10, 6, 10);
             Parts.barrier(p, -16, 14, -16, 17);
         }
@@ -275,9 +278,9 @@ public final class Subway {
 
     /** 북쪽 벽 너머 기계실. 세 방이 이어지고 승강장으로 문이 다섯 난다. */
     private void machineRooms() {
-        room(-54, -44, -20, -23);
-        room(-18, -44, 17, -23);
-        room(19, -44, 53, -23);
+        room(-60, -48, -20, -23);
+        room(-18, -48, 17, -23);
+        room(19, -48, 59, -23);
         for (int x : new int[] {-19, 18}) {
             c.clear(x, 0, -41, x, 2, -39);
             c.clear(x, 0, -28, x, 2, -26);
@@ -294,6 +297,16 @@ public final class Subway {
                 c.fill(x + 3, 3, z + 1, x + 3, 5, z + 1, "polished_deepslate");
             }
         }
+        // 넓어진 바깥쪽 통로의 배전반과 배관 묶음
+        c.fill(-58, 0, -38, -56, 2, -30, "light_gray_terracotta");
+        c.fill(-55, 1, -37, -55, 1, -31, "polished_deepslate");
+        c.fill(-30, 0, -47, -24, 0, -46, "waxed_cut_copper");
+        c.fill(-29, 1, -47, -25, 1, -47, "waxed_cut_copper");
+        c.fill(-9, 0, -47, -5, 1, -47, "smooth_stone");
+        c.fill(4, 0, -47, 8, 1, -47, "smooth_stone");
+        Parts.crate(c, 54, -46, 3, 2);
+        Parts.crate(c, 55, -30, 2, 2);
+        Parts.crate(c, 33, -47, 2, 2);
         // 물탱크와 배관
         for (int x : new int[] {-13, 7}) {
             c.fill(x, 0, -38, x + 4, 3, -34, "cyan_terracotta");
@@ -314,9 +327,9 @@ public final class Subway {
 
     /** 남쪽 벽 너머 지하상가. */
     private void arcade() {
-        room(-54, 22, -20, 43);
-        room(-18, 22, 17, 43);
-        room(19, 22, 53, 43);
+        room(-60, 22, -20, 47);
+        room(-18, 22, 17, 47);
+        room(19, 22, 59, 47);
         for (int x : new int[] {-19, 18}) {
             c.clear(x, 0, 25, x, 2, 28);
             c.clear(x, 0, 37, x, 2, 40);
@@ -330,6 +343,18 @@ public final class Subway {
             c.fill(-36, 0, z, -26, 1, z, "white_concrete");
             c.fill(-49, 1, z, -40, 1, z, z % 8 == 3 ? "red_terracotta" : "yellow_terracotta");
             c.fill(-36, 1, z, -26, 1, z, z % 8 == 3 ? "cyan_terracotta" : "red_terracotta");
+        }
+        // 바깥쪽 벽의 냉장고와 벽보 기둥
+        c.fill(-60, 0, 28, -59, 2, 38, "cyan_terracotta");
+        c.fill(-58, 0, 29, -58, 2, 37, "gray_stained_glass");
+        c.fill(-54, 0, 43, -51, 1, 44, "smooth_stone");
+        c.fill(-34, 0, 44, -30, 1, 44, "white_concrete");
+        for (int x : new int[] {-10, 8}) {
+            c.fill(x, 0, 44, x + 1, 4, 45, TILE);
+            c.fill(x, 1, 44, x + 1, 1, 45, ACCENT);
+        }
+        for (int z : new int[] {30, 40}) {
+            c.fill(54, 0, z, 56, 1, z, "smooth_stone");
         }
         // 매표 창구와 대기 의자
         c.fill(-10, 0, 32, 9, 0, 34, TILE);
@@ -374,13 +399,13 @@ public final class Subway {
     }
 
     public List<Location> west() {
-        return List.of(c.spot(-50, 0, -9, -90), c.spot(-50, 0, 8, -90), c.spot(-48, 0, -15, -90),
-                c.spot(-48, 0, 15, -90));
+        return List.of(c.spot(-56, 0, -9, -90), c.spot(-56, 0, 8, -90), c.spot(-54, 0, -15, -90),
+                c.spot(-54, 0, 15, -90));
     }
 
     public List<Location> east() {
-        return List.of(c.spot(49, 0, 8, 90), c.spot(49, 0, -9, 90), c.spot(47, 0, 14, 90),
-                c.spot(47, 0, -16, 90));
+        return List.of(c.spot(55, 0, 8, 90), c.spot(55, 0, -9, 90), c.spot(53, 0, 14, 90),
+                c.spot(53, 0, -16, 90));
     }
 
     public Location middle() {

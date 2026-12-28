@@ -132,6 +132,9 @@ public final class Match {
         }
         rosterChanged = true;
         net.send(player, stage());
+        if (gas != null) {
+            net.send(player, zone());
+        }
     }
 
     public void leave(Player player) {
@@ -341,7 +344,7 @@ public final class Match {
                     rules().health(), this::struck);
         }
         offers.clear();
-        for (Fighter fighter : team(null)) {
+        for (Fighter fighter : cardsDue(round) ? team(null) : List.<Fighter>of()) {
             Map<Tier, Integer> odds = series.lostLast(fighter.side) ? rules().lostOdds() : rules().odds();
             List<Augment> cards = CardDraw.draw(odds, fighter.owned, rules().cardCount(),
                     ThreadLocalRandom.current());
@@ -351,8 +354,16 @@ public final class Match {
                         rules().pickTicks() * 50));
             }
         }
-        enter(Phase.PICK, rules().pickTicks(), "");
+        if (offers.isEmpty()) {
+            issue();
+        } else {
+            enter(Phase.PICK, rules().pickTicks(), "");
+        }
         rosterChanged = true;
+    }
+
+    private boolean cardsDue(int round) {
+        return (round - 1) % rules().cardEvery() == 0;
     }
 
     /** 시작 위치에 세우고 움직이지 못하게 한다. 총은 아직 없다. */
@@ -424,7 +435,8 @@ public final class Match {
             gas = new GasZone(arena.middle().getX(), arena.middle().getZ(), arena.reach(), rule.endRadius(),
                     rule.shrinkTicks(), rule.damagePerSecond(), rule.damageGrowth());
             gasStart = now;
-            enter(Phase.GAS, rule.shrinkTicks(), "가스가 좁혀 온다");
+            enter(Phase.GAS, rule.shrinkTicks(), "자기장이 좁혀 온다");
+            broadcast(zone());
         }
         if (phase == Phase.GAS) {
             tickGas(now);
@@ -465,12 +477,8 @@ public final class Match {
 
     private void tickGas(long now) {
         long age = now - gasStart;
-        double radius = gas.radius(age);
         for (Fighter fighter : List.copyOf(all())) {
             Location at = fighter.player().getLocation();
-            if (now % 4 == 0) {
-                GasWall.draw(fighter.player(), arena.middle(), radius);
-            }
             boolean outside = fighter.alive && gas.outside(at.getX(), at.getZ(), age);
             if (outside != inGas.contains(fighter)) {
                 if (outside) {
@@ -481,9 +489,14 @@ public final class Match {
                 net.send(fighter.player(), new ModMessage.Screen(Effect.GAS, outside ? 1 : 0));
             }
             if (outside && now % GAS_INTERVAL == 0) {
-                combat.hurt(fighter, null, new Combat.Blow(gas.damage(age) * GAS_INTERVAL / 20, false, false, "가스"));
+                combat.hurt(fighter, null, new Combat.Blow(gas.damage(age) * GAS_INTERVAL / 20, false, false, "자기장"));
             }
         }
+    }
+
+    private ModMessage.Zone zone() {
+        return new ModMessage.Zone(gas.x(), gas.z(), gas.startRadius(), gas.endRadius(), gas.shrinkTicks() * 50,
+                (int) (Bukkit.getCurrentTick() - gasStart) * 50);
     }
 
     private void clearGas() {

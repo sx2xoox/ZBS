@@ -280,7 +280,11 @@ public final class HudView {
                         Theme.SIGNAL);
             }
             case ROUND_END -> note(top, stage.note(), Theme.SIGNAL);
-            case GAS -> note(top, stage.note(), Theme.VERMILION);
+            case GAS -> {
+                double beyond = ZbsClient.barrier().beyond(Minecraft.getInstance().player.position());
+                note(top, beyond > 0 ? "자기장 밖  안전 구역까지 %dm".formatted((int) Math.ceil(beyond)) : stage.note(),
+                        Theme.VERMILION);
+            }
             default -> {
             }
         }

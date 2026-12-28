@@ -9,7 +9,7 @@ import zbs.core.net.ModMessage;
 import zbs.core.net.ModMessage.Effect;
 import zbs.core.net.ModMessage.HitKind;
 
-/** 화면 전체에 겹치는 것. 섬광, 종이 조각, 가스, 피격, 조준경, 명중 표시. */
+/** 화면 전체에 겹치는 것. 섬광, 종이 조각, 자기장, 피격, 조준경, 명중 표시. */
 public final class Overlays {
 
     private static final Identifier VIGNETTE = Identifier.parse("zbs:textures/gui/vignette.png");
@@ -77,8 +77,8 @@ public final class Overlays {
             edge(g, Theme.alpha(0xFF000000, 0.22f * aim));
         }
         if (gas) {
-            g.fill(0, 0, w, h, 0x3A6B7340);
-            edge(g, Theme.alpha(0xFF5C6638, 0.95f));
+            g.fill(0, 0, w, h, 0x2A3F7FB0);
+            edge(g, Theme.alpha(0xFF2B5F92, 0.8f));
         }
         float pain = hurt * (1 - (now() - hurtAt) / 420f);
         if (pain > 0) {

@@ -13,6 +13,7 @@ match:
   # 경기 결과 화면을 보여 주는 시간. 그 전에 모두 한 판 더를 누르면 바로 시작한다.
   summary-seconds: 60
 
+# 자기장.
 gas:
   # 시간이 다 되면 가운데로 좁혀 온다.
   shrink-seconds: 24
@@ -21,9 +22,11 @@ gas:
   # 1초가 지날 때마다 더해지는 초당 피해.
   damage-growth: 0.5
 
-# 카드 3장의 등급이 나올 비중. 직전 라운드를 진 팀은 lost를 쓴다.
 cards:
+  # 몇 라운드마다 증강을 고르는지. 2면 1, 3, 5라운드에 고르고 1이면 매 라운드 고른다.
+  every: 2
   count: 3
+  # 카드 3장의 등급이 나올 비중. 직전 라운드를 진 팀은 lost를 쓴다.
   odds: { silver: 50, gold: 35, prism: 15 }
   lost: { silver: 34, gold: 41, prism: 25 }
 

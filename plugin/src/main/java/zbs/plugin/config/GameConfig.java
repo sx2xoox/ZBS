@@ -54,7 +54,8 @@ public record GameConfig(Rules rules, Map<String, GunDef> guns, Map<Augment, Aug
                 match.seconds("round-end-seconds"), match.seconds("summary-seconds"),
                 new Rules.Gas(gas.seconds("shrink-seconds"), gas.number("end-radius"),
                         gas.number("damage-per-second"), gas.number("damage-growth")),
-                cards.positive("count"), odds(cards.child("odds")), odds(cards.child("lost")),
+                cards.positive("count"),
+                cards.has("every") ? cards.positive("every") : 2, odds(cards.child("odds")), odds(cards.child("lost")),
                 combat.number("health"), combat.number("head-fraction"), combat.integer("rewind-ticks"),
                 combat.integer("bullet-holes"));
     }

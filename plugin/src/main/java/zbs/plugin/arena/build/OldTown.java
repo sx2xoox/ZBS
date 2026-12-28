@@ -4,7 +4,7 @@ import java.util.List;
 import org.bukkit.Location;
 
 /**
- * 구도심 골목 코너. 동서 115칸, 남북 105칸.
+ * 구도심 골목 코너. 동서 126칸, 남북 116칸.
  *
  * <p>길은 넷이다. 큰길 교차로, 건물 뒤를 도는 골목, 주차장, 상가 안 계단을 거쳐 옥상으로 가는 길.
  */
@@ -12,8 +12,8 @@ public final class OldTown {
 
     private static final String ROAD = "gray_concrete";
     private static final String WALK = "polished_andesite";
-    private static final int X = 57;
-    private static final int Z = 52;
+    private static final int X = 63;
+    private static final int Z = 58;
     private static final int STOREY = 5;
 
     private final Canvas c;
@@ -67,7 +67,7 @@ public final class OldTown {
     /** 맵을 두르는 건물 벽. 들어갈 수 없다. */
     private void border() {
         String[] skins = {"light_gray_concrete", "bricks", "white_terracotta", "calcite", "stone_bricks"};
-        int[][] north = {{-57, -40, 13}, {-39, -20, 10}, {-19, -10, 15}, {9, 24, 11}, {25, 40, 14}, {41, 56, 10}};
+        int[][] north = {{-63, -40, 13}, {-39, -20, 10}, {-19, -10, 15}, {9, 24, 11}, {25, 40, 14}, {41, 62, 10}};
         for (int side = 0; side < 2; side++) {
             for (int i = 0; i < north.length; i++) {
                 int[] b = north[i];
@@ -75,7 +75,7 @@ public final class OldTown {
                 facade(f, b[0], b[1], b[2], skins[(i + side * 2) % skins.length], i % 2 == 0);
             }
         }
-        int[][] ends = {{-49, -29, 12}, {-28, -11, 14}, {10, 27, 10}, {28, 48, 13}};
+        int[][] ends = {{-55, -29, 12}, {-28, -11, 14}, {10, 27, 10}, {28, 54, 13}};
         for (int side = 0; side < 2; side++) {
             for (int i = 0; i < ends.length; i++) {
                 Canvas f = side == 0 ? c.at(-X + 3, 0, 0, 3) : c.at(X - 4, 0, 0, 1);
@@ -262,6 +262,8 @@ public final class OldTown {
     }
 
     private void street() {
+        Parts.car(c.at(-50, 0, 2, 0), "white_concrete");
+        Parts.car(c.at(49, 0, -3, 2), "green_terracotta");
         Parts.car(c.at(-34, 0, -5, 0), "yellow_terracotta");
         Parts.car(c.at(-18, 0, 4, 2), "white_concrete");
         Parts.car(c.at(17, 0, -4, 0), "red_terracotta");
@@ -306,6 +308,26 @@ public final class OldTown {
         Parts.barrier(c, 44, 34, 47, 34);
         Parts.barrier(c, 22, 43, 26, 43);
         Parts.barrier(c, -48, 14, -45, 14);
+        // 바깥 골목. 화단과 좌판이 긴 시선을 끊는다.
+        for (int[] bed : new int[][] {{-53, -30}, {-53, 20}, {51, -24}, {51, 32}}) {
+            c.fill(bed[0], 0, bed[1], bed[0] + 2, 0, bed[1] + 5, "bricks");
+            c.fill(bed[0] + 1, 0, bed[1] + 1, bed[0] + 1, 0, bed[1] + 4, "podzol");
+            c.fill(bed[0] + 1, 1, bed[1] + 1, bed[0] + 1, 1, bed[1] + 4, "azalea_leaves");
+        }
+        for (int[] stall : new int[][] {{-32, -50}, {28, -50}, {-34, 47}, {26, 48}}) {
+            c.fill(stall[0], 0, stall[1], stall[0] + 4, 0, stall[1] + 1, "stripped_spruce_wood");
+            for (int x : new int[] {stall[0], stall[0] + 4}) {
+                c.fill(x, 1, stall[1], x, 2, stall[1], "spruce_fence");
+            }
+            for (int x = 0; x < 5; x++) {
+                c.fill(stall[0] + x, 3, stall[1] - 1, stall[0] + x, 3, stall[1] + 2,
+                        x % 2 == 0 ? "smooth_quartz_slab" : "waxed_cut_copper_slab");
+            }
+        }
+        Parts.crate(c, -44, -50, 3, 2);
+        Parts.crate(c, 41, 48, 3, 2);
+        Parts.barrier(c, -52, -14, -49, -14);
+        Parts.barrier(c, 48, 14, 51, 14);
         Parts.drums(c, -42, -30, "cyan");
         Parts.drums(c, 40, -20, "red");
         Parts.drums(c, 40, 30, "yellow");
@@ -317,13 +339,13 @@ public final class OldTown {
     }
 
     public List<Location> west() {
-        return List.of(c.spot(-52, 0, -4, -90), c.spot(-52, 0, 3, -90), c.spot(-50, 0, -9, -90),
-                c.spot(-50, 0, 8, -90));
+        return List.of(c.spot(-58, 0, -4, -90), c.spot(-58, 0, 3, -90), c.spot(-56, 0, -9, -90),
+                c.spot(-56, 0, 8, -90));
     }
 
     public List<Location> east() {
-        return List.of(c.spot(51, 0, 3, 90), c.spot(51, 0, -4, 90), c.spot(49, 0, 8, 90),
-                c.spot(49, 0, -9, 90));
+        return List.of(c.spot(57, 0, 3, 90), c.spot(57, 0, -4, 90), c.spot(55, 0, 8, 90),
+                c.spot(55, 0, -9, 90));
     }
 
     public Location middle() {

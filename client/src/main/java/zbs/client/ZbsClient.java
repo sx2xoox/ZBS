@@ -5,6 +5,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -28,6 +29,7 @@ public final class ZbsClient implements ClientModInitializer {
     private static final GunControl control = new GunControl(state, ZbsClient::send);
     private static final Overlays overlays = new Overlays();
     private static final Bearers bearers = new Bearers(state);
+    private static final Barrier barrier = new Barrier();
     private static Moves moves;
     private static boolean connected;
 
@@ -51,6 +53,10 @@ public final class ZbsClient implements ClientModInitializer {
         return bearers;
     }
 
+    public static Barrier barrier() {
+        return barrier;
+    }
+
     public static boolean connected() {
         return connected;
     }
@@ -68,6 +74,7 @@ public final class ZbsClient implements ClientModInitializer {
             }
         });
         ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> disconnect());
+        LevelRenderEvents.COLLECT_SUBMITS.register(barrier::submit);
         ClientTickEvents.START_CLIENT_TICK.register(ZbsClient::mute);
         ClientTickEvents.END_CLIENT_TICK.register(ZbsClient::tick);
     }
@@ -78,6 +85,7 @@ public final class ZbsClient implements ClientModInitializer {
         control.reset();
         overlays.reset();
         bearers.reset();
+        barrier.clear();
     }
 
     private static void receive(ModMessage message, Minecraft minecraft) {
@@ -113,6 +121,7 @@ public final class ZbsClient implements ClientModInitializer {
                 state.kit(kit.slots());
                 moves.kit(kit.slots());
             }
+            case ModMessage.Zone zone -> barrier.start(zone);
             case ModMessage.Outline outline -> state.outline(outline);
             case ModMessage.Screen screen -> {
                 overlays.start(screen);
@@ -139,6 +148,9 @@ public final class ZbsClient implements ClientModInitializer {
     private static void stage(ModMessage.Stage stage, Minecraft minecraft) {
         Phase before = state.stage().phase();
         state.stage(stage);
+        if (stage.phase() != Phase.GAS) {
+            barrier.clear();
+        }
         if (stage.phase() == before) {
             return;
         }
