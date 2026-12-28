@@ -20,6 +20,10 @@ final class SightView {
     /** 산탄이라 퍼짐대로 그리면 종이폭죽만 유독 크다. */
     private static final float POPPER_SIZE = 0.75f;
 
+    /** 가운데 점의 배율. 1080p에서 지름이 5픽셀쯤이라 80블록 밖의 머리보다 작다. */
+    private static final float AIMED = 0.34f;
+    private static final float HIP = 0.3f;
+
     private final GuiGraphicsExtractor g;
     private final GunControl control;
     private final WeaponSpec spec;
@@ -82,13 +86,19 @@ final class SightView {
         middle.spin("sight-" + name, x, y, w, h, 0, size, Theme.alpha(color, shown));
     }
 
+    /** 탄이 맞을 자리. */
+    private void point(float size, int color, float shown) {
+        frame("dot-ink", 0, 0, 16, 16, size, -1, shown);
+        frame("dot", 0, 0, 16, 16, size, color, shown);
+    }
+
     private void holo(float x, float y, float size, float shown) {
         frame("holo-ink", x, y, 272, 240, size, -1, shown);
         frame("holo-line", x, y, 320, 288, size, rim, shown);
         double left = (double) control.roundsLeft() / spec.magazine();
         arches(x, y, 166 * size, size, left, left <= 0.25 ? Theme.VERMILION : Theme.SIGNAL, shown);
         arms(50 + 14 * kick, 1, shown);
-        frame("dot", 0, 0, 16, 16, 0.92f, dot(Theme.SIGNAL), shown);
+        point(AIMED, dot(Theme.SIGNAL), shown);
     }
 
     /** 양옆의 잔탄 아치. 아래에서 위로 찬다. */
@@ -123,7 +133,7 @@ final class SightView {
         frame("bracket-line", x, y, 390, 276, size, rim, shown);
         // 맞히면 X가 확 벌어졌다 모인다.
         float hit = ZbsClient.overlays().hitFresh();
-        cross(15 + 9 * kick + 7 * hit, 1 + 0.35f * hit, shown * (0.82f + 0.18f * hit));
+        cross(19 + 9 * kick + 7 * hit, 1 + 0.35f * hit, shown * (0.82f + 0.18f * hit));
         float low = y + 103 * size;
         float left = (float) control.roundsLeft() / spec.magazine();
         frame("shell-ends", x, low, 176, 28, size, Theme.SIGNAL, shown);
@@ -152,7 +162,7 @@ final class SightView {
         float mil = SCOPE_SIZE * (1 + 0.05f * kick);
         frame("scope-mil", 0, 0, 256, 212, mil, line, shown);
         frame("scope-drop", 0, 0, 180, 212, mil, Theme.SIGNAL, shown);
-        frame("dot", 0, 0, 16, 16, 1.1f, Theme.VERMILION, shown);
+        point(AIMED, Theme.VERMILION, shown);
         int distance = control.distance();
         middle.bare(PixelText.HEAVY, distance < 0 ? "- m" : distance + "m", 62, 122, 24, 0,
                 Theme.alpha(control.onTarget() ? Theme.SIGNAL : Theme.PAPER, shown));
@@ -188,7 +198,7 @@ final class SightView {
 
     private void symbol(float x, float y, float size, float shown) {
         frame(spec.id().replace('_', '-'), x * 0.5f, y * 0.5f, 148, 148, size * (1 + 0.10f * kick), line, shown);
-        frame("dot", 0, 0, 16, 16, 0.8f, dot(Theme.SIGNAL), shown);
+        point(AIMED, dot(Theme.SIGNAL), shown);
     }
 
     // ── 허리에서 쏠 때. 벌어진 만큼 탄이 퍼진다
@@ -203,11 +213,11 @@ final class SightView {
                 middle.image("sight-hip-bracket", -wide - 8, -24, 16, 48, false, false, Theme.alpha(line, shown));
                 middle.image("sight-hip-bracket", wide - 8, -24, 16, 48, true, false, Theme.alpha(line, shown));
                 float hit = ZbsClient.overlays().hitFresh();
-                cross(7 + 5 * hit, 0.42f + 0.2f * hit, shown);
+                cross(8 + 5 * hit, 0.42f + 0.2f * hit, shown);
             }
             case "d7" -> {
                 hipArms("sight-hip-mil", 12, 24, gap + 12, shown);
-                frame("dot", 0, 0, 16, 16, 0.5f, Theme.VERMILION, shown);
+                point(HIP, Theme.VERMILION, shown);
             }
             case "ml" -> {
                 frame("hip-vee", 0, 15, 48, 32, 1, line, shown);
@@ -219,11 +229,11 @@ final class SightView {
             case "fun" -> {
                 float wide = Math.max(0.22f, gap / 58) * (spec.id().equals("fun_popper") ? POPPER_SIZE : 1);
                 frame(spec.id().replace('_', '-'), 0, 0, 148, 148, wide, line, shown);
-                frame("dot", 0, 0, 16, 16, 0.45f, dot(Theme.SIGNAL), shown);
+                point(HIP, dot(Theme.SIGNAL), shown);
             }
             default -> {
                 hipArms("sight-hip-arm", 8, 16, gap + 8, shown);
-                frame("dot", 0, 0, 16, 16, 0.45f, dot(Theme.SIGNAL), shown);
+                point(HIP, dot(Theme.SIGNAL), shown);
             }
         }
     }
@@ -239,7 +249,7 @@ final class SightView {
     /** 장전하는 동안 조준선 둘레의 아치가 차오른다. */
     private void reload() {
         float done = (float) control.reloadProgress();
-        frame("dot", 0, 0, 16, 16, 0.45f, Theme.PAPER, 0.8f);
+        point(HIP, Theme.PAPER, 0.8f);
         if (kind().equals("ml")) {
             // 화약을 붓고, 이어서 탄을 다진다.
             charge(0, -28, 0.6f, Math.min(1, done / 0.6f), Math.clamp((done - 0.6f) / 0.4f, 0, 1), 1);

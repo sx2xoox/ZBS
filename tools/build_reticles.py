@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """조준기 시안 네 장과 재미용 총 다섯 정의 조준기를 그린다.
 
-좌표는 시안(reticle_4_sheet_final.png)에서 한 칸의 한가운데를 원점으로 잰 것이다. 흰 층은 게임이 상태에 맞춰 물들인다.
+좌표는 시안(reticle_4_sheet_final.png)에서 한 칸의 한가운데를 원점으로 잰 것이다.
+점과 가운데 눈금은 멀리 있는 사람을 가리지 않게 시안보다 가늘다. 흰 층은 게임이 상태에 맞춰 물들인다.
 실행: python3 tools/build_reticles.py [미리보기.png]
 """
 import sys
@@ -97,7 +98,7 @@ def holo_ink():
 
 def holo_line():
     a = Layer(320, 288)
-    a.line(octagon(127, 111, 35, 35), 5.6, closed=True, soft=True)
+    a.line(octagon(127, 111, 35, 35), 4.4, closed=True, soft=True)
     for side in (-1, 1):
         a.area([(side * 128, -39), (side * 119, -32), (side * 119, 32), (side * 128, 39)])
         a.line([(side * 140, 0), (side * 154, 0)], 2)
@@ -113,7 +114,7 @@ def holo_line():
 def holo_arm():
     """가운데 점에서 위로 뻗은 눈금선. 나머지 셋은 돌려 쓴다. 밑변이 원점이다."""
     a = Layer(16, 64)
-    return a.line([(0, 30), (0, -30)], 1.5).line([(0, 11), (0, -30)], 2.6).line([(-7, 11), (7, 11)], 1.7)
+    return a.line([(0, 30), (0, -30)], 1.1).line([(0, 11), (0, -30)], 1.7).line([(-6, 11), (6, 11)], 1.2)
 
 
 def arc_gauge(fill):
@@ -145,7 +146,7 @@ def bracket_ink():
 def bracket_line():
     a = Layer(390, 276)
     for side in (-1, 1):
-        a.line([(side * -x, y) for x, y in BRACKET], 7)
+        a.line([(side * -x, y) for x, y in BRACKET], 5.4)
         a.area([(side * 166, -46), (side * 155, -39), (side * 155, 39), (side * 166, 46)])
     for tick in around([(-179, -120), (-190, -131)]):
         a.line(tick, 1.8)
@@ -154,7 +155,7 @@ def bracket_line():
 
 def stroke():
     """붉은 X의 한 획. 돌려 쓴다. 가로로 놓인 막대."""
-    return Layer(28, 8).line([(-11, 0), (11, 0)], 3.8)
+    return Layer(28, 8).line([(-9, 0), (9, 0)], 2)
 
 
 def shell_bar():
@@ -190,26 +191,26 @@ def scope_line():
 def scope_mil():
     a = Layer(256, 212)
     for side in (-1, 1):
-        a.line([(side * 20, 0), (side * 120, 0)], 1.7)
+        a.line([(side * 20, 0), (side * 120, 0)], 1.1)
         for i, x in enumerate(range(20, 121, 20)):
             tall = 10 if i in (1, 3, 5) else 5
-            a.line([(side * x, -tall), (side * x, tall)], 1.7)
-    a.line([(0, -20), (0, -100)], 1.7).line([(0, 20), (0, 100)], 1.7)
+            a.line([(side * x, -tall), (side * x, tall)], 1.1)
+    a.line([(0, -20), (0, -100)], 1.1).line([(0, 20), (0, 100)], 1.1)
     for y, half in ((-20, 5), (-40, 5), (-60, 10), (-80, 5), (-100, 10), (20, 5)):
-        a.line([(-half, y), (half, y)], 1.7)
+        a.line([(-half, y), (half, y)], 1.1)
     for y, left in ((40, 63), (60, 48), (80, 38), (100, 31)):
-        a.line([(-left, y), (10, y)], 1.7)
+        a.line([(-left, y), (10, y)], 1.1)
     return a
 
 
 def scope_drop():
     a = Layer(180, 212)
     for y, right in ((40, 84), (60, 50), (80, 39), (100, 34)):
-        a.line([(18 if y < 70 else 14, y), (right, y)], 2)
+        a.line([(18 if y < 70 else 14, y), (right, y)], 1.3)
     t = np.linspace(0, 1, 30)
     curve = [((1 - s) ** 2 * 66 + 2 * s * (1 - s) * 41 + s * s * 34, (1 - s) ** 2 * 40 + 2 * s * (1 - s) * 66 + s * s * 100)
              for s in t]
-    return a.line(curve, 2, soft=True)
+    return a.line(curve, 1.3, soft=True)
 
 
 # ── 04 화승총. 가늠쇠 끝이 원점이다
@@ -225,15 +226,15 @@ def vee_ink():
 
 def vee_line():
     a = Layer(360, 212)
-    a.line(VEE, 3.4, closed=True)
-    a.line([(-66, 22), (-66, 73), (66, 73), (66, 22)], 3.4)
+    a.line(VEE, 2.6, closed=True)
+    a.line([(-66, 22), (-66, 73), (66, 73), (66, 22)], 2.6)
     for side in (-1, 1):
         a.line([(side * 118, 27), (side * 170, 27)], 2).line([(side * 118, 40), (side * 141, 40)], 2)
     return a
 
 
 def vee_post():
-    return Layer(32, 104).area([(-5, 0), (5, 0), (12, 49), (-12, 49)])
+    return Layer(32, 104).area([(-0.9, 0), (0.9, 0), (1.3, 30), (8, 49), (-8, 49), (-1.3, 30)])
 
 
 def vee_arc(first):
@@ -250,25 +251,25 @@ def fun_symbol(kind):
     turn = np.radians(np.arange(0, 360, 4))
     if kind == "potato":                 # 울퉁불퉁한 감자 한 알
         r = 54 + 5 * np.sin(turn * 2 + 0.6) + 3 * np.sin(turn * 3)
-        a.line(list(zip(r * np.cos(turn) * 1.1, r * np.sin(turn) * 0.9)), 2.6, closed=True, soft=True)
+        a.line(list(zip(r * np.cos(turn) * 1.1, r * np.sin(turn) * 0.9)), 1.8, closed=True, soft=True)
         for x, y in ((-34, -16), (28, -26), (32, 18)):
-            a.line([(x - 5, y + 2), (x + 5, y - 2)], 2.2)
+            a.line([(x - 5, y + 2), (x + 5, y - 2)], 1.6)
     elif kind == "slime":                # 튀어 오른 방울 셋
-        a.band((0, 0), 50, 52.6, 20, 160).band((0, 0), 50, 52.6, 200, 340)
+        a.band((0, 0), 50, 51.8, 20, 160).band((0, 0), 50, 51.8, 200, 340)
         a.dot((-51, 0), 6).dot((51, 0), 6).dot((0, -64), 4)
     elif kind == "air":                  # 퍼지는 바람
         for r, wide in ((26, 34), (42, 38), (58, 42)):
             for side in (0, 180):
-                a.band((0, 0), r - 1.3, r + 1.3, side - wide, side + wide)
+                a.band((0, 0), r - 0.9, r + 0.9, side - wide, side + wide)
     elif kind == "popper":               # 터지는 고깔
-        a.line([(0, -58), (54, 38), (-54, 38)], 2.6, closed=True)
+        a.line([(0, -58), (54, 38), (-54, 38)], 1.8, closed=True)
         for angle in (30, 150, 270):
             c, s = np.cos(np.radians(angle)), np.sin(np.radians(angle))
-            a.line([(c * 20, s * 20), (c * 28, s * 28)], 2.4)
+            a.line([(c * 20, s * 20), (c * 28, s * 28)], 1.7)
     else:                                # 다트의 마름모
-        a.line([(0, -56), (56, 0), (0, 56), (-56, 0)], 2.6, closed=True)
+        a.line([(0, -56), (56, 0), (0, 56), (-56, 0)], 1.8, closed=True)
         for side in (-1, 1):
-            a.line([(side * 40, 0), (side * 66, 0)], 2.2).line([(0, side * 40), (0, side * 66)], 2.2)
+            a.line([(side * 40, 0), (side * 66, 0)], 1.6).line([(0, side * 40), (0, side * 66)], 1.6)
     return a
 
 
@@ -277,26 +278,31 @@ def fun_symbol(kind):
 def hip_bracket():
     """왼쪽 대괄호. 오른쪽이 원점 쪽이다."""
     a = Layer(16, 48)
-    return a.line([(6, -20), (0, -20), (-5, -14), (-5, 14), (0, 20), (6, 20)], 2.4)
+    return a.line([(6, -20), (0, -20), (-5, -14), (-5, 14), (0, 20), (6, 20)], 1.7)
 
 
 def hip_arm():
-    return Layer(8, 16).line([(0, 7), (0, -7)], 1.8)
+    return Layer(8, 16).line([(0, 7), (0, -7)], 1.3)
 
 
 def hip_mil():
     a = Layer(12, 24)
-    return a.line([(0, 11), (0, -11)], 1.4).line([(-3.5, 3), (3.5, 3)], 1.4).line([(-5, -10), (5, -10)], 1.4)
+    return a.line([(0, 11), (0, -11)], 1.1).line([(-3.5, 3), (3.5, 3)], 1.1).line([(-5, -10), (5, -10)], 1.1)
 
 
 def hip_vee():
     a = Layer(48, 32)
-    a.line([(-20, 1), (-11, 1), (-4, 12), (4, 12), (11, 1), (20, 1)], 2)
-    return a.area([(-1.6, 1), (1.6, 1), (3, 10), (-3, 10)])
+    a.line([(-20, 1), (-11, 1), (-4, 12), (4, 12), (11, 1), (20, 1)], 1.5)
+    return a.area([(-0.8, 1), (0.8, 1), (2.2, 10), (-2.2, 10)])
 
 
 def dot():
     return Layer(16, 16).dot((0, 0), 5)
+
+
+def dot_ink():
+    """밝은 하늘에서도 작은 점이 보이게 받치는 옅은 테."""
+    return Layer(16, 16).dot((0, 0), 7.4, (13, 14, 16, 120))
 
 
 LAYERS = {
@@ -306,6 +312,7 @@ LAYERS = {
     "scope-mil": scope_mil, "scope-drop": scope_drop, "vee-ink": vee_ink, "vee-line": vee_line, "vee-post": vee_post,
     "vee-powder": lambda: vee_arc(True), "vee-load": lambda: vee_arc(False), "hip-bracket": hip_bracket,
     "hip-arm": hip_arm, "hip-mil": hip_mil, "hip-vee": hip_vee, "dot": dot,
+    "dot-ink": dot_ink,
     **{f"fun-{kind}": (lambda kind=kind: fun_symbol(kind)) for kind in ("potato", "slime", "air", "popper", "dart")},
 }
 
