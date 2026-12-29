@@ -3,6 +3,7 @@ package zbs.plugin.match;
 import java.util.List;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.Team;
 import zbs.core.match.Side;
@@ -17,6 +18,15 @@ final class Uniforms {
 
     void join(Player player, Squad squad) {
         team(squad.single() ? FREE : squad.side() == Side.OLIVE ? OLIVE : RUST).addEntry(player.getName());
+    }
+
+    /** 봇도 이름표를 같은 팀에게만 보인다. */
+    void join(Entity bot, Squad squad) {
+        team(squad.single() ? FREE : squad.side() == Side.OLIVE ? OLIVE : RUST).addEntity(bot);
+    }
+
+    void leave(Entity bot) {
+        List.of(OLIVE, RUST, FREE).forEach(name -> team(name).removeEntity(bot));
     }
 
     void leave(Player player) {

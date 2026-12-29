@@ -1,5 +1,7 @@
 package zbs.plugin.item;
 
+import io.papermc.paper.datacomponent.item.ResolvableProfile;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
 import org.bukkit.Material;
@@ -9,6 +11,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.profile.PlayerTextures;
 import zbs.core.match.Side;
 import zbs.plugin.config.GunDef;
 
@@ -45,6 +48,13 @@ public final class GunItems {
             meta.addItemFlags(ItemFlag.values());
         });
         return stack;
+    }
+
+    /** 모드에 든 봇 스킨. */
+    public static ResolvableProfile soldier(Side side) {
+        return ResolvableProfile.resolvableProfile().skinPatch(skin -> skin
+                .body(Key.key("zbs", side == Side.OLIVE ? "entity/bot_olive" : "entity/bot_rust"))
+                .model(PlayerTextures.SkinModel.CLASSIC)).build();
     }
 
     public static Color color(Side side) {

@@ -1,6 +1,5 @@
 package zbs.plugin.arena;
 
-import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -136,7 +135,7 @@ public final class Arenas {
         for (Location at : range.targets()) {
             Side side = index++ % 2 == 0 ? Side.OLIVE : Side.RUST;
             Mannequin body = field.place(world.spawn(at, Mannequin.class, dummy -> {
-                dummy.setProfile(ResolvableProfile.resolvableProfile().name("Target").build());
+                dummy.setProfile(GunItems.soldier(side));
                 dummy.setDescription(null);
                 dummy.setImmovable(true);
                 dummy.setSilent(true);
@@ -144,7 +143,7 @@ public final class Arenas {
                 dummy.getEquipment().setItem(EquipmentSlot.CHEST, GunItems.vest(Material.LEATHER_CHESTPLATE, side));
                 dummy.getEquipment().setItem(EquipmentSlot.LEGS, GunItems.vest(Material.LEATHER_LEGGINGS, side));
             }));
-            field.add(new Puppet(body, null, (shooter, hurt) -> {
+            field.add(new Puppet(body, null, false, (shooter, hurt) -> {
                 Player player = shooter.player();
                 player.sendActionBar(net.kyori.adventure.text.Component.text(Math.round(hurt.damage())
                         + (hurt.head() ? " 머리" : "")));

@@ -16,7 +16,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.util.Vector;
 import zbs.core.match.GasZone;
-import zbs.core.match.Side;
+import zbs.core.match.Squad;
 import zbs.core.net.ModMessage.Posture;
 import zbs.core.weapon.WeaponSpec;
 import zbs.core.weapon.WeaponSpec.FireMode;
@@ -30,7 +30,7 @@ import zbs.plugin.combat.Target;
 import zbs.plugin.config.GunDef;
 import zbs.plugin.config.Rules;
 
-/** 혼자 하는 경기의 봇. 찾아다니고, 보이거나 들리는 쪽으로 돌아 쏘고, 다치거나 탄이 떨어지면 숨는다. */
+/** 봇. 상대편을 찾아다니고, 보이거나 들리는 쪽으로 돌아 쏘고, 다치거나 탄이 떨어지면 숨는다. */
 final class Bot implements Rival {
 
     private static final double RUN = 0.235;
@@ -48,7 +48,7 @@ final class Bot implements Rival {
     private static final int AHEAD = 100;
 
     private final String name;
-    private final Side side;
+    private final Squad squad;
     private final Rules.Skill skill;
     private final Ground ground;
     private final Location middle;
@@ -85,12 +85,12 @@ final class Bot implements Rival {
     private long lostAt;
     /** 마지막으로 보거나 들은 자리. 없으면 null. */
     private Location clue;
-    private int heard;
+    private long heard;
 
-    Bot(String name, Side side, Rules.Skill skill, Ground ground, Location middle,
+    Bot(String name, Squad squad, Rules.Skill skill, Ground ground, Location middle,
         Marksman marksman, Postures postures, Puppet puppet, double health, BiConsumer<Fighter, Double> reflected) {
         this.name = name;
-        this.side = side;
+        this.squad = squad;
         this.skill = skill;
         this.ground = ground;
         this.middle = middle;
@@ -113,8 +113,8 @@ final class Bot implements Rival {
     }
 
     @Override
-    public Side side() {
-        return side;
+    public Squad squad() {
+        return squad;
     }
 
     @Override
@@ -146,9 +146,9 @@ final class Bot implements Rival {
     }
 
     /** 맞으면 쏜 쪽을 알아챈다. */
-    void struck(Fighter shooter) {
-        if (shooter != null) {
-            clue = shooter.player().getLocation();
+    void struck(Location from) {
+        if (from != null) {
+            clue = from;
             if (enemy == null) {
                 path.clear();
                 thinkAt = 0;
@@ -180,6 +180,10 @@ final class Bot implements Rival {
         if (enemy != null && !blind) {
             shoot(now);
         }
+        if (!body.isValid()) {
+            // 거울 방패에 자기 총알을 맞고 쓰러졌다.
+            return;
+        }
         body.teleport(facing());
         puppet.remember();
         postures.show(this, new Posture(entityId(), aims(), reloading ? gun.spec().reloadTicks() : 0,
@@ -199,7 +203,7 @@ final class Bot implements Rival {
     // ── 보고 듣기
 
     private void look(long now, boolean blind) {
-        Target seen = blind ? null : marksman.prey(at).stream().filter(this::notices)
+        Target seen = blind ? null : marksman.prey(this).stream().filter(this::notices)
                 .min(Comparator.comparingDouble(target -> target.eye().distance(eye()))).orElse(null);
         if (seen != null) {
             // 모퉁이에서 잠깐 놓쳤다 다시 본 사람에게는 바로 반응한다.
@@ -229,17 +233,28 @@ final class Bot implements Rival {
     }
 
     private void listen(long now) {
-        for (Fighter fighter : marksman.people(at)) {
-            if (fighter.shotAt > heard && fighter.spec != null
-                    && fighter.eye().distance(at) < (fighter.spec.quiet() ? 12 : 48)) {
-                heard = fighter.shotAt;
-                if (enemy == null) {
-                    // 소리만으로는 자리를 어림할 뿐이다.
-                    ThreadLocalRandom random = ThreadLocalRandom.current();
-                    clue = fighter.player().getLocation().add(random.nextDouble(-4, 4), 0, random.nextDouble(-4, 4));
-                    thinkAt = Math.min(thinkAt, now + 6);
-                }
+        for (Fighter fighter : marksman.people(this)) {
+            if (fighter.spec != null) {
+                hear(now, fighter.player().getLocation(), fighter.shotAt, fighter.spec.quiet());
             }
+        }
+        for (Marksman.Noise noise : marksman.noises()) {
+            if (!noise.squad().equals(squad)) {
+                hear(now, noise.at(), noise.tick(), noise.quiet());
+            }
+        }
+    }
+
+    private void hear(long now, Location from, long shot, boolean quiet) {
+        if (shot <= heard || from.getWorld() != at.getWorld() || from.distance(at) > (quiet ? 12 : 48)) {
+            return;
+        }
+        heard = shot;
+        if (enemy == null) {
+            // 소리만으로는 자리를 어림할 뿐이다.
+            ThreadLocalRandom random = ThreadLocalRandom.current();
+            clue = from.clone().add(random.nextDouble(-4, 4), 0, random.nextDouble(-4, 4));
+            thinkAt = Math.min(thinkAt, now + 6);
         }
     }
 
@@ -327,10 +342,10 @@ final class Bot implements Rival {
         }
     }
 
-    /** 단서가 없으면 돌아다닌다. 라운드가 늘어지지 않게 절반은 사람 있는 쪽을 뒤진다. */
+    /** 단서가 없으면 돌아다닌다. 라운드가 늘어지지 않게 가끔은 상대가 있는 쪽을 뒤진다. */
     private void roam(ThreadLocalRandom random) {
         List<Integer> rooms = new ArrayList<>();
-        Location person = marksman.people(at).stream().map(f -> f.player().getLocation())
+        Location person = marksman.prey(this).stream().map(Target::eye)
                 .min(Comparator.comparingDouble(spot -> spot.distance(at))).orElse(at);
         boolean hunt = random.nextInt(100) < skill.hunt();
         for (int i = 0; i < 30; i++) {

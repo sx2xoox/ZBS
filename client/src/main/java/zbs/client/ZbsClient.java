@@ -117,6 +117,7 @@ public final class ZbsClient implements ClientModInitializer {
                 }
                 // 고른 뒤에도 모두 고를 때까지 카드를 띄워 둔다. 단계가 바뀌면 닫힌다.
             }
+            case ModMessage.Fill fill -> state.fill(fill);
             case ModMessage.Bots bots -> state.bots(bots);
             case ModMessage.Format format -> state.format(format);
             case ModMessage.Kit kit -> {

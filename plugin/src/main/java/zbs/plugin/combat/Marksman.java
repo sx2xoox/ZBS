@@ -1,16 +1,20 @@
 package zbs.plugin.combat;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
+import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.SoundCategory;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
+import zbs.core.match.Squad;
 import zbs.core.weapon.Ballistics;
 import zbs.core.weapon.WeaponSpec;
 import zbs.plugin.config.GameConfig;
@@ -20,11 +24,14 @@ import zbs.plugin.config.SoundCue;
 /** 봇이 보고 쏘는 일. 사람의 사격은 {@link Gunfire}가 맡는다. */
 public final class Marksman {
 
+    private static final int NOISE_TICKS = 40;
+
     private final Supplier<GameConfig> config;
     private final Supplier<Collection<Fighter>> fighters;
     private final Field field;
     private final Effects effects;
     private final Combat combat;
+    private final Deque<Noise> noises = new ArrayDeque<>();
 
     public Marksman(Supplier<GameConfig> config, Supplier<Collection<Fighter>> fighters, Field field,
                     Effects effects, Combat combat) {
@@ -35,16 +42,27 @@ public final class Marksman {
         this.combat = combat;
     }
 
-    public Collection<Fighter> people(Location near) {
-        return fighters.get().stream().filter(f -> f.alive && f.squad != null
-                && f.player().getWorld() == near.getWorld()).toList();
+    /** 총소리. */
+    public record Noise(Squad squad, Location at, long tick, boolean quiet) {
     }
 
-    /** 봇이 노릴 만한 것. 사람과, 사람인 척하는 분신. */
-    public List<Target> prey(Location near) {
-        List<Target> prey = new ArrayList<>(people(near));
-        field.puppets().stream().filter(p -> p.decoy() && p.body().isValid()).forEach(prey::add);
+    /** 상대편의 살아 있는 사람. */
+    public Collection<Fighter> people(Rival who) {
+        return fighters.get().stream().filter(f -> f.alive && f.squad != null && !f.squad.equals(who.squad())
+                && f.player().getWorld() == who.eye().getWorld()).toList();
+    }
+
+    /** 봇이 노릴 만한 것. 상대편의 사람과 봇, 사람인 척하는 분신. */
+    public List<Target> prey(Rival who) {
+        List<Target> prey = new ArrayList<>(people(who));
+        field.puppets().stream().filter(p -> p.squad() != null && !p.squad().equals(who.squad())
+                && p.body().isValid()).forEach(prey::add);
         return prey;
+    }
+
+    /** 요즘 봇들이 낸 총소리. 오래된 것부터. */
+    public Collection<Noise> noises() {
+        return noises;
     }
 
     /** 벽과 연막에 가리지 않는지. */
@@ -64,6 +82,11 @@ public final class Marksman {
     public void fire(Rival who, Location eye, GunDef gun, boolean aiming, double error, double power) {
         WeaponSpec spec = gun.spec();
         effects.fire(null, eye, aiming, gun, spec);
+        long now = Bukkit.getCurrentTick();
+        noises.add(new Noise(who.squad(), eye, now, spec.quiet()));
+        while (now - noises.peek().tick() > NOISE_TICKS) {
+            noises.remove();
+        }
         ThreadLocalRandom random = ThreadLocalRandom.current();
         Vector look = eye.getDirection();
         double[] aim = Ballistics.deviate(look.getX(), look.getY(), look.getZ(), error, random.nextDouble(),
@@ -78,7 +101,7 @@ public final class Marksman {
             RayTraceResult wall = eye.getWorld().rayTraceBlocks(eye, way, spec.range(), FluidCollisionMode.NEVER, true);
             Vector stop = wall == null ? eye.toVector().add(way.clone().multiply(spec.range())) : wall.getHitPosition();
             Target hit = null;
-            for (Target target : prey(eye)) {
+            for (Target target : prey(who)) {
                 BoundingBox box = target.box(0);
                 RayTraceResult contact = box.rayTrace(eye.toVector(), way, stop.distance(eye.toVector()));
                 if (contact != null) {
@@ -105,8 +128,8 @@ public final class Marksman {
             if (combat.hurt(victim, null, new Combat.Blow(damage, head, true, "", who)) && spec.knockback() > 0) {
                 combat.push(victim, look, spec.knockback());
             }
-        } else if (struck instanceof Puppet decoy) {
-            decoy.hit(null, new Puppet.Hurt(damage, head, who.entityId()));
+        } else if (struck instanceof Puppet puppet) {
+            puppet.hit(null, new Puppet.Hurt(damage, head, who.entityId()));
         }
     }
 

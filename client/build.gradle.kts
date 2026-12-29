@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "zbs"
-version = "1.8.0"
+version = "1.9.0"
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(25))

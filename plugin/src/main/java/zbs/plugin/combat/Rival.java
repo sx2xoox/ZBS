@@ -1,14 +1,14 @@
 package zbs.plugin.combat;
 
 import org.bukkit.Location;
-import zbs.core.match.Side;
+import zbs.core.match.Squad;
 
 /** 사람이 아닌 사수. */
 public interface Rival {
 
     String name();
 
-    Side side();
+    Squad squad();
 
     /** 킬로그에 띄울 총. */
     String gun();

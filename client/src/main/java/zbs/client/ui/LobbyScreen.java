@@ -142,6 +142,13 @@ public final class LobbyScreen extends Panel {
         if (state.alone() && !state.botLevel().isEmpty()) {
             button(page, "상대  " + state.botLevel(), 144, y + 66, 196, 50, 19, false,
                     () -> ZbsClient.send(new ModMessage.CycleBots()));
+        } else if (state.fills()) {
+            button(page, "빈자리 봇  " + (state.filled() ? "켬" : "끔"), 144, y + 66, 196, 50, 19, state.filled(),
+                    () -> ZbsClient.send(new ModMessage.CycleFill()));
+            if (state.filled()) {
+                button(page, state.botLevel(), -340, y + 66, 196, 50, 19, false,
+                        () -> ZbsClient.send(new ModMessage.CycleBots()));
+            }
         }
         page.write(PixelText.CARD, "ESC 사격장     " + ZbsClient.moves().lobbyKey() + " 대기실     " + VERSION, 0, y + 134, 16, 0.5f,
                 Theme.STEEL);

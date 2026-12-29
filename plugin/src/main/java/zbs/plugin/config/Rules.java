@@ -10,8 +10,13 @@ public record Rules(int wins, int teamLimit, int startCountdown, int pickTicks, 
                     Map<Tier, Integer> lostOdds, double health, double headFraction, int rewindTicks,
                     int bulletHoles, Bots bots) {
 
-    /** @param skills 약한 것부터 */
-    public record Bots(int count, List<Skill> skills) {
+    /**
+     * @param count  혼자 할 때 상대하는 수
+     * @param team   빈자리를 채울 때 한 팀 인원
+     * @param solo   빈자리를 채울 때 개인전 인원
+     * @param skills 약한 것부터
+     */
+    public record Bots(int count, int team, int solo, List<Skill> skills) {
     }
 
     /**

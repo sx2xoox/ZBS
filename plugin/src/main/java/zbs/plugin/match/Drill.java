@@ -1,11 +1,9 @@
 package zbs.plugin.match;
 
-import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -14,6 +12,7 @@ import org.bukkit.entity.Pose;
 import org.bukkit.inventory.EquipmentSlot;
 import zbs.core.match.GasZone;
 import zbs.core.match.Side;
+import zbs.core.match.Squad;
 import zbs.plugin.arena.Arena;
 import zbs.plugin.combat.Effects;
 import zbs.plugin.combat.Field;
@@ -25,7 +24,7 @@ import zbs.plugin.config.GunDef;
 import zbs.plugin.config.Rules;
 import zbs.plugin.item.GunItems;
 
-/** 혼자 하는 경기의 상대. 난이도를 고르면 싸우는 봇이고, 아니면 가만히 서 있는 표적이다. */
+/** 경기에 낀 봇들. 난이도가 없으면 가만히 서 있는 표적이다. */
 final class Drill {
 
     /** 시작하자마자 마주치지 않게 떨어뜨리는 거리. */
@@ -33,9 +32,9 @@ final class Drill {
     private static final double APART = 14;
     private static final int GAS_INTERVAL = 10;
 
-    /** 상대가 맞았을 때. 자기장에 다쳤으면 shooter가 null이다. */
+    /** 봇이 맞았을 때. 쏜 것이 사람이면 shooter, 봇이면 rival이고 자기장이면 둘 다 null이다. */
     interface Struck {
-        void accept(Fighter shooter, String name, Puppet.Hurt hurt, boolean dead);
+        void accept(Fighter shooter, Foe rival, Foe victim, Puppet.Hurt hurt);
     }
 
     private final Field field;
@@ -43,71 +42,78 @@ final class Drill {
     private final Marksman marksman;
     private final Postures postures;
     private final GunItems items;
-    private final int count;
+    private final Uniforms uniforms;
     /** 표적이면 null. */
     private final Rules.Skill skill;
     private final Struck struck;
-    /** 살아 있는 상대. */
-    private final Map<String, Puppet> standing = new LinkedHashMap<>();
-    private final Map<String, Bot> bots = new LinkedHashMap<>();
-    private final List<String> names = new ArrayList<>();
+    private final List<Foe> foes = new ArrayList<>();
 
-    Drill(Field field, Effects effects, Marksman marksman, Postures postures, GunItems items, int count,
+    Drill(Field field, Effects effects, Marksman marksman, Postures postures, GunItems items, Uniforms uniforms,
           Rules.Skill skill, Struck struck) {
         this.field = field;
         this.effects = effects;
         this.marksman = marksman;
         this.postures = postures;
         this.items = items;
-        this.count = count;
+        this.uniforms = uniforms;
         this.skill = skill;
         this.struck = struck;
     }
 
-    boolean over() {
-        return standing.isEmpty();
+    /** @param free 개인전이면 봇마다 한 편이고 side는 쓰지 않는다 */
+    void add(int count, Side side, boolean free) {
+        for (int i = 0; i < count; i++) {
+            String name = (skill == null ? "표적 " : "봇 ") + (foes.size() + 1);
+            foes.add(new Foe(name, free ? Squad.alone(name) : Squad.team(side)));
+        }
     }
 
-    /** 이번 라운드의 상대 모두. */
-    List<String> names() {
-        return List.copyOf(names);
+    List<Foe> foes() {
+        return foes;
     }
 
-    boolean alive(String name) {
-        return standing.containsKey(name);
+    List<Foe> team(Side side) {
+        return foes.stream().filter(foe -> !foe.squad.single() && foe.squad.side() == side).toList();
     }
 
-    /** 살아 있지 않으면 0. */
-    int entityId(String name) {
-        Puppet puppet = standing.get(name);
-        return puppet == null ? 0 : puppet.entityId();
+    void clear() {
+        foes.forEach(this::strip);
     }
 
-    /** @param player 사람의 시작 위치 */
-    void stand(Side side, Arena arena, Location player, double health) {
-        clear();
-        names.clear();
-        Ground ground = Ground.of(arena);
-        for (Location at : spots(ground, player)) {
-            String name = (skill == null ? "표적 " : "봇 ") + (names.size() + 1);
-            names.add(name);
-            at.setDirection(arena.middle().toVector().subtract(at.toVector()).setY(0));
-            Mannequin body = field.place(at.getWorld().spawn(at, Mannequin.class, dummy -> dress(dummy, side)));
-            double[] left = {health};
-            Puppet puppet = new Puppet(body, null, (shooter, hurt) -> hurt(name, body, left, shooter, hurt));
-            field.add(puppet);
-            standing.put(name, puppet);
-            if (skill != null) {
-                Bot bot = new Bot(name, side, skill, ground, arena.middle(), marksman, postures, puppet, health,
-                        (owner, damage) -> hurt(name, body, left, owner,
-                                new Puppet.Hurt(damage, false, owner.entityId())));
-                bots.put(name, bot);
-            }
+    /** 새 라운드의 몸을 세운다. */
+    void stand(Foe foe, Arena arena, Location at, double health) {
+        strip(foe);
+        Mannequin body = field.place(at.getWorld().spawn(at, Mannequin.class, dummy -> {
+            dress(dummy, foe.squad.side());
+            dummy.customName(Component.text(foe.name));
+            dummy.setCustomNameVisible(true);
+            uniforms.join(dummy, foe.squad);
+        }));
+        foe.health = health;
+        foe.puppet = new Puppet(body, foe.squad, false, (shooter, hurt) -> hurt(foe, shooter, hurt));
+        field.add(foe.puppet);
+        if (skill != null) {
+            foe.bot = new Bot(foe.name, foe.squad, skill, Ground.of(arena), arena.middle(), marksman, postures,
+                    foe.puppet, health, (owner, damage) -> hurt(foe, owner,
+                            new Puppet.Hurt(damage, false, owner.entityId())));
+        }
+    }
+
+    /** 몸과 엮인 것을 치운다. */
+    private void strip(Foe foe) {
+        foe.health = 0;
+        if (foe.puppet != null) {
+            uniforms.leave(foe.puppet.body());
+            field.remove(foe.puppet);
+        }
+        if (foe.bot != null) {
+            postures.leave(foe.bot);
+            foe.bot = null;
         }
     }
 
     private static void dress(Mannequin dummy, Side side) {
-        dummy.setProfile(ResolvableProfile.resolvableProfile().name("Target").build());
+        dummy.setProfile(GunItems.soldier(side));
         dummy.setDescription(null);
         dummy.setImmovable(true);
         dummy.setGravity(false);
@@ -117,42 +123,37 @@ final class Drill {
         dummy.getEquipment().setItem(EquipmentSlot.LEGS, GunItems.vest(Material.LEATHER_LEGGINGS, side));
     }
 
-    private void hurt(String name, Mannequin body, double[] left, Fighter shooter, Puppet.Hurt hurt) {
-        if (left[0] <= 0) {
+    private void hurt(Foe foe, Fighter shooter, Puppet.Hurt hurt) {
+        if (!foe.alive()) {
             return;
         }
-        double dealt = Math.min(left[0], hurt.damage());
-        left[0] -= dealt;
-        boolean dead = left[0] <= 0.001;
-        Bot bot = bots.get(name);
-        if (dead) {
-            left[0] = 0;
-            fall(name, body);
+        Foe rival = shooter != null ? null : foes.stream()
+                .filter(other -> other.puppet != null && other.puppet.entityId() == hurt.from()).findFirst().orElse(null);
+        double dealt = Math.min(foe.health, hurt.damage());
+        Mannequin body = foe.puppet.body();
+        if (foe.health - dealt <= 0.001) {
+            fall(foe, body);
         } else {
+            foe.health -= dealt;
             body.playHurtAnimation(0);
             effects.sound(body.getLocation(), "entity.player.hurt", 0.5f, 0.95f);
-            if (bot != null) {
-                bot.health = left[0];
-                bot.struck(shooter);
+            if (foe.bot != null) {
+                foe.bot.health = foe.health;
+                foe.bot.struck(shooter != null ? shooter.player().getLocation()
+                        : rival != null ? rival.puppet.body().getLocation() : null);
             }
         }
-        struck.accept(shooter, name, new Puppet.Hurt(dealt, hurt.head(), hurt.from()), dead);
+        struck.accept(shooter, rival, foe, new Puppet.Hurt(dealt, hurt.head(), hurt.from()));
     }
 
     /** 누운 몸을 남기고 치운다. */
-    private void fall(String name, Mannequin body) {
+    private void fall(Foe foe, Mannequin body) {
         Location at = body.getLocation();
         at.setPitch(0);
-        field.remove(standing.remove(name));
-        Bot bot = bots.remove(name);
-        if (bot != null) {
-            postures.leave(bot);
-        }
+        foe.deaths++;
+        strip(foe);
         field.place(at.getWorld().spawn(at, Mannequin.class, fallen -> {
-            dress(fallen, Side.RUST);
-            for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.CHEST, EquipmentSlot.LEGS}) {
-                fallen.getEquipment().setItem(slot, body.getEquipment().getItem(slot));
-            }
+            dress(fallen, foe.squad.side());
             fallen.setPose(Pose.SLEEPING, true);
             fallen.setInvulnerable(true);
         }));
@@ -163,38 +164,41 @@ final class Drill {
     /** 사람과 같은 총을 준다. 봇은 날아가는 탄을 다루지 못해, 그런 총이면 다른 것을 든다. */
     void arm(GunDef gun, List<GunDef> all) {
         List<GunDef> hitscan = all.stream().filter(g -> g.spec().projectile() == null).toList();
-        bots.forEach((name, bot) -> {
-            GunDef own = gun.spec().projectile() == null ? gun
-                    : hitscan.get(ThreadLocalRandom.current().nextInt(hitscan.size()));
-            standing.get(name).body().getEquipment().setItem(EquipmentSlot.HAND, items.gun(own));
-            bot.arm(own);
-        });
-    }
-
-    /** @param gas 아직 좁혀 오지 않으면 null */
-    void tick(long now, GasZone gas, long gasAge) {
-        for (Bot bot : List.copyOf(bots.values())) {
-            bot.tick(now, gas, gasAge);
-        }
-        if (gas == null || now % GAS_INTERVAL != 0) {
-            return;
-        }
-        for (Puppet puppet : List.copyOf(standing.values())) {
-            Location at = puppet.body().getLocation();
-            if (skill != null && gas.outside(at.getX(), at.getZ(), gasAge)) {
-                puppet.burn(gas.damage(gasAge) * GAS_INTERVAL / 20);
+        for (Foe foe : foes) {
+            if (foe.bot != null) {
+                GunDef own = gun.spec().projectile() == null ? gun
+                        : hitscan.get(ThreadLocalRandom.current().nextInt(hitscan.size()));
+                foe.puppet.body().getEquipment().setItem(EquipmentSlot.HAND, items.gun(own));
+                foe.bot.arm(own);
+                foe.gun = own.id();
             }
         }
     }
 
-    void clear() {
-        bots.values().forEach(postures::leave);
-        bots.clear();
-        standing.clear();
+    /** @param gas 아직 좁혀 오지 않으면 null */
+    void tick(long now, GasZone gas, long gasAge) {
+        for (Foe foe : foes) {
+            if (foe.bot != null) {
+                foe.bot.tick(now, gas, gasAge);
+            }
+        }
+        if (gas == null || now % GAS_INTERVAL != 0) {
+            return;
+        }
+        for (Foe foe : foes) {
+            if (foe.bot != null) {
+                Location at = foe.puppet.body().getLocation();
+                if (gas.outside(at.getX(), at.getZ(), gasAge)) {
+                    foe.puppet.burn(gas.damage(gasAge) * GAS_INTERVAL / 20);
+                }
+            }
+        }
     }
 
     /** 사람에게서 멀고 서로 떨어진 곳. */
-    private List<Location> spots(Ground ground, Location player) {
+    List<Location> spots(Arena arena, Location player) {
+        Ground ground = Ground.of(arena);
+        int count = foes.size();
         List<Location> spots = new ArrayList<>();
         int[] rooms = ground.rooms();
         // 자리가 좁으면 간격을 줄여 가며 다시 찾는다.
@@ -204,7 +208,7 @@ final class Drill {
                 double from = FROM_PLAYER * loose;
                 double apart = APART * loose;
                 if (at.distance(player) >= from && spots.stream().allMatch(other -> other.distance(at) >= apart)) {
-                    spots.add(at);
+                    spots.add(at.setDirection(arena.middle().toVector().subtract(at.toVector()).setY(0)));
                 }
             }
         }

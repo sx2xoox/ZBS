@@ -171,7 +171,8 @@ public final class GunControl {
 
     private boolean enemy(Entity entity) {
         if (entity instanceof Mannequin) {
-            return entity.isAlive();
+            return entity.isAlive() && state.roster().stream().noneMatch(member -> member.entity() == entity.getId()
+                    && member.side() == state.mySide());
         }
         // 은신한 사람은 조준선으로 들키지 않는다.
         return entity instanceof Player && entity != Minecraft.getInstance().player && !entity.isSpectator()

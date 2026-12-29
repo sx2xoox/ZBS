@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
@@ -273,7 +274,7 @@ public final class Abilities {
         step.normalize().multiply(0.27);
         Mannequin body = field.place(at.getWorld().spawn(at, Mannequin.class, copy -> dress(copy, fighter)));
         Puppet[] self = new Puppet[1];
-        self[0] = new Puppet(body, fighter, (shooter, hurt) -> {
+        self[0] = new Puppet(body, fighter.squad, true, (shooter, hurt) -> {
             effects.poof(body.getLocation());
             field.remove(self[0]);
             int millis = (int) (tuning().get(Augment.DECOY, "reveal") * 1000);
@@ -337,8 +338,8 @@ public final class Abilities {
         camouflage(fighter, now);
         if (fighter.has(Augment.RADAR) && now % tuning().ticks(Augment.RADAR, "every") == 0) {
             List<Integer> enemies = fighters.get().stream().filter(enemy -> enemy.hittableBy(fighter))
-                    .map(Fighter::entityId).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
-            field.puppets().stream().filter(p -> !p.decoy() && p.eye().getWorld() == fighter.player().getWorld())
+                    .map(Fighter::entityId).collect(Collectors.toCollection(ArrayList::new));
+            field.puppets().stream().filter(p -> !p.decoy() && p.hittableBy(fighter) && p.eye().getWorld() == fighter.player().getWorld())
                     .forEach(p -> enemies.add(p.entityId()));
             if (!enemies.isEmpty()) {
                 net.send(fighter.player(), new ModMessage.Outline(enemies,

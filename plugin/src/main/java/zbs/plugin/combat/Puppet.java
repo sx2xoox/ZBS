@@ -6,12 +6,14 @@ import java.util.function.BiConsumer;
 import org.bukkit.Location;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.util.BoundingBox;
+import zbs.core.match.Squad;
 
 /** 사람 모양의 표적. 가짜 분신, 봇, 대기실의 연습 표적에 쓴다. */
 public final class Puppet implements Target {
 
     private final Mannequin body;
-    private final Fighter owner;
+    private final Squad squad;
+    private final boolean decoy;
     private final BiConsumer<Fighter, Hurt> onHit;
     private final Deque<BoundingBox> history = new ArrayDeque<>();
     /** 섬광탄에 눈이 멀거나 감속탄에 느려진 동안(서버 틱). */
@@ -19,11 +21,13 @@ public final class Puppet implements Target {
     public long slowedUntil;
 
     /**
-     * @param owner 이 사람의 팀은 맞히지 못한다. 누구나 맞힐 수 있으면 null
+     * @param squad 이 편은 맞히지 못한다. 누구나 맞힐 수 있으면 null
+     * @param decoy 누군가를 흉내 낸 분신인지
      */
-    public Puppet(Mannequin body, Fighter owner, BiConsumer<Fighter, Hurt> onHit) {
+    public Puppet(Mannequin body, Squad squad, boolean decoy, BiConsumer<Fighter, Hurt> onHit) {
         this.body = body;
-        this.owner = owner;
+        this.squad = squad;
+        this.decoy = decoy;
         this.onHit = onHit;
     }
 
@@ -41,7 +45,11 @@ public final class Puppet implements Target {
 
     /** 누군가를 흉내 낸 분신인지. */
     public boolean decoy() {
-        return owner != null;
+        return decoy;
+    }
+
+    public Squad squad() {
+        return squad;
     }
 
     public Mannequin body() {
@@ -75,6 +83,6 @@ public final class Puppet implements Target {
 
     @Override
     public boolean hittableBy(Fighter shooter) {
-        return body.isValid() && (owner == null || !owner.squad.equals(shooter.squad));
+        return body.isValid() && (squad == null || !squad.equals(shooter.squad));
     }
 }

@@ -46,7 +46,7 @@ class ModMessageTest {
             new ModMessage.WatchPostures(), new ModMessage.Posture(7, true, 40, 1200, 1190, 1.5f, false),
             new ModMessage.Zone(400.5, -3.5, 72, 0, 24000, 500),
             new ModMessage.Format(true, List.of(new ModMessage.Score("a", 3), new ModMessage.Score("b", 1))),
-            new ModMessage.CycleFormat(), new ModMessage.Bots("보통", List.of("봇 1")), new ModMessage.CycleBots());
+            new ModMessage.CycleFormat(), new ModMessage.Bots("보통", List.of("봇 1")), new ModMessage.CycleBots(), new ModMessage.Fill(true), new ModMessage.CycleFill());
 
     @Test
     void everyMessageSurvivesTheTrip() throws IOException {

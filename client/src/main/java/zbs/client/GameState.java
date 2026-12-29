@@ -36,6 +36,8 @@ public final class GameState {
     private long stageEnd;
     private List<Member> roster = List.of();
     private List<Slot> kit = List.of();
+    /** 서버가 빈자리 채우기를 모르면 null. */
+    private ModMessage.Fill fill;
     /** 서버가 봇을 모르면 null. */
     private ModMessage.Bots bots;
     /** 서버가 개인전을 모르면 null. */
@@ -49,6 +51,7 @@ public final class GameState {
         kit = List.of();
         format = null;
         bots = null;
+        fill = null;
         stage(new Stage(Phase.LOBBY, 0, 0, 0, 0, "", ""));
     }
 
@@ -70,6 +73,19 @@ public final class GameState {
 
     void format(ModMessage.Format next) {
         format = next;
+    }
+
+    void fill(ModMessage.Fill next) {
+        fill = next;
+    }
+
+    /** 빈자리를 봇으로 채울 수 있는 서버인지. */
+    public boolean fills() {
+        return fill != null;
+    }
+
+    public boolean filled() {
+        return fill != null && fill.on();
     }
 
     void bots(ModMessage.Bots next) {

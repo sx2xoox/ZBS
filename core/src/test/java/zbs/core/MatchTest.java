@@ -83,15 +83,25 @@ class MatchTest {
         wishes.put("b", null);
         wishes.put("c", null);
         wishes.put("d", null);
-        Map<String, Side> teams = Teams.split(wishes, 4);
+        Map<String, Side> teams = Teams.split(wishes, 4, false);
         assertEquals(2, teams.values().stream().filter(s -> s == Side.RUST).count());
         assertEquals(Side.RUST, teams.get("a"));
     }
 
     @Test
     void oneSidedTeamsCannotStart() {
-        assertTrue(Teams.split(Map.of("a", Side.RUST, "b", Side.RUST), 4).isEmpty());
-        assertTrue(Teams.split(new LinkedHashMap<>(Map.of("a", Side.RUST)), 4).isEmpty());
+        assertTrue(Teams.split(Map.of("a", Side.RUST, "b", Side.RUST), 4, false).isEmpty());
+        assertTrue(Teams.split(new LinkedHashMap<>(Map.of("a", Side.RUST)), 4, false).isEmpty());
+    }
+
+    /** 봇이 채우면 모두 한 팀이어도 되고, 두 팀의 인원은 같아진다. */
+    @Test
+    void botsEvenOutTheTeams() {
+        assertEquals(2, Teams.split(Map.of("a", Side.RUST, "b", Side.RUST), 4, true).size());
+        assertEquals(3, Teams.bots(0, 2, 3));
+        assertEquals(1, Teams.bots(2, 0, 3));
+        assertEquals(4, Teams.bots(0, 4, 3));
+        assertEquals(0, Teams.bots(4, 4, 3));
     }
 
     @Test

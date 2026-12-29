@@ -200,12 +200,21 @@ public sealed interface ModMessage {
     record CycleBots() implements ModMessage {
     }
 
+    /** 여럿이 할 때 빈자리를 봇이 채우는지. */
+    record Fill(boolean on) implements ModMessage {
+    }
+
+    /** 대기실에서 빈자리 봇을 켜고 끈다. */
+    record CycleFill() implements ModMessage {
+    }
+
     /** 순서가 곧 종류 번호다. 새 종류는 끝에 붙인다. 모르는 종류를 받은 쪽은 버린다. */
     List<Class<? extends ModMessage>> TYPES = List.of(Hello.class, Catalog.class, Weapon.class, Ammo.class,
             Reloading.class, Hit.class, Kill.class, Stage.class, Roster.class, Offer.class, Kit.class, Outline.class, Screen.class,
             Summary.class, Aim.class, Shot.class, UseAbility.class, Pick.class, Join.class, Ready.class,
             CycleMap.class, TryGun.class, WatchPostures.class, Posture.class,
-            Zone.class, Format.class, CycleFormat.class, Bots.class, CycleBots.class);
+            Zone.class, Format.class, CycleFormat.class, Bots.class, CycleBots.class, Fill.class,
+            CycleFill.class);
 
     static byte[] encode(ModMessage message) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

@@ -53,7 +53,7 @@ public final class SummaryScreen extends Panel {
         if (scores.isEmpty()) {
             tally(page);
         } else {
-            page.write(PixelText.HEAVY, String.join("     ", scores.stream().map(s -> s.player() + " " + s.wins())
+            page.write(PixelText.HEAVY, String.join("     ", scores.stream().map(s -> s.player() + " " + s.wins() + "승")
                     .toList()), 0, 108, scores.size() > 5 ? 15 : 20, 0.5f, Theme.SILVER);
         }
         int count = summary.awards().size();

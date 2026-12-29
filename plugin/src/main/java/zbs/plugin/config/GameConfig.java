@@ -63,12 +63,13 @@ public record GameConfig(Rules rules, Map<String, GunDef> guns, Map<Augment, Aug
     /** 예전 config.yml에는 bots가 없다. */
     private static Rules.Bots bots(Node root) {
         if (!root.has("bots")) {
-            return new Rules.Bots(3, List.of(new Rules.Skill("easy", "쉬움", 16, 4.2, 0.35, 0.8, 12, 40),
+            return new Rules.Bots(3, 3, 5, List.of(new Rules.Skill("easy", "쉬움", 16, 4.2, 0.35, 0.8, 12, 40),
                     new Rules.Skill("normal", "보통", 10, 2.6, 0.5, 0.95, 8, 55),
                     new Rules.Skill("hard", "어려움", 5, 1.5, 0.8, 1.1, 5, 75)));
         }
         Node bots = root.child("bots");
-        return new Rules.Bots(bots.positive("count"), List.of(skill(bots, "easy", "쉬움"),
+        return new Rules.Bots(bots.positive("count"), bots.has("team") ? bots.positive("team") : 3,
+                bots.has("solo") ? bots.positive("solo") : 5, List.of(skill(bots, "easy", "쉬움"),
                 skill(bots, "normal", "보통"), skill(bots, "hard", "어려움")));
     }
 
