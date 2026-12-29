@@ -1,9 +1,12 @@
 package zbs.client.ui;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import zbs.client.Sounds;
 import zbs.core.net.ModMessage;
 import zbs.core.net.ModMessage.Effect;
@@ -15,6 +18,14 @@ public final class Overlays {
     private static final Identifier VIGNETTE = Identifier.parse("zbs:textures/gui/vignette.png");
     private static final int[] PAPERS = {0xFFD97A2B, 0xFFE6E2D3, 0xFFC9A24A, 0xFF7E9AA6, 0xFF8FA468};
     private static final long HIT_MILLIS = 260;
+    private static final long STRUCK_MILLIS = 1500;
+    /** 이만큼(도) 안에서 다시 맞으면 같은 표시를 새로 켠다. */
+    private static final float SAME_WAY = 14;
+
+    private record Struck(float bearing, float strength, long at) {
+    }
+
+    private final List<Struck> strikes = new ArrayList<>();
 
     private long flashEnd;
     private long flashLength = 1;
@@ -30,6 +41,7 @@ public final class Overlays {
         flashEnd = 0;
         confettiEnd = 0;
         gas = false;
+        strikes.clear();
     }
 
     private static long now() {
@@ -65,6 +77,24 @@ public final class Overlays {
         if (kind.ordinal() >= hitKind.ordinal() || now() - hitAt > 60) {
             hitKind = kind;
             hitAt = now();
+        }
+    }
+
+    public void struck(ModMessage.Struck struck) {
+        strikes.removeIf(old -> Math.abs(Mth.wrapDegrees(old.bearing - struck.bearing())) < SAME_WAY);
+        strikes.add(new Struck(struck.bearing(), struck.strength(), now()));
+    }
+
+    /** 조준점 둘레에서 맞은 쪽을 가리키는 붉은 호. 몸을 돌리면 함께 돈다. */
+    void strikes(GuiGraphicsExtractor g, float yaw) {
+        strikes.removeIf(old -> now() - old.at > STRUCK_MILLIS);
+        Sheet middle = Sheet.at(g, 0.5f, 0.5f);
+        for (Struck struck : strikes) {
+            float age = (now() - struck.at) / (float) STRUCK_MILLIS;
+            float shown = Math.min(1, (1 - age) * 2.2f);
+            float jolt = Math.max(0, 1 - age * 9);
+            middle.orbit("hud-struck", 176 + 10 * jolt, 240, 56, Mth.wrapDegrees(struck.bearing - yaw),
+                    0.8f + 0.3f * struck.strength, Theme.alpha(-1, shown));
         }
     }
 

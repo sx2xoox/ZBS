@@ -111,6 +111,8 @@ public final class ZbsClient implements ClientModInitializer {
                 overlays.hit(hit.kind());
             }
             case ModMessage.Kill kill -> state.kill(kill);
+            case ModMessage.Struck struck -> overlays.struck(struck);
+            case ModMessage.Death death -> state.death(death);
             case ModMessage.Stage stage -> stage(stage, minecraft);
             case ModMessage.Roster roster -> state.roster(roster.members());
             case ModMessage.Offer offer -> {

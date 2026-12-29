@@ -96,7 +96,35 @@ def person():
     return white(mask.resize((16 * DENSITY, 20 * DENSITY), Image.BOX))
 
 
+def struck():
+    """맞은 쪽을 가리키는 호. 가운데가 두껍고 끝으로 갈수록 가늘다. 밝은 곳에서도 보이게 어두운 테를 두른다."""
+    k = DENSITY * SMOOTH
+    w, h, radius = 240, 56, 176
+
+    def arc(grow):
+        mask = Image.new("L", (w * k, h * k))
+        turns = np.radians(np.linspace(-33, 33, 60))
+        # 그림의 한가운데가 반지름 자리다.
+        half = 7 * (1 - (turns / turns[-1]) ** 2) + grow
+        points = [((w / 2 + (radius + t) * np.sin(a)) * k, (h / 2 + radius - (radius + t) * np.cos(a)) * k)
+                  for a, t in zip(turns, half)]
+        points += [((w / 2 + (radius - t) * np.sin(a)) * k, (h / 2 + radius - (radius - t) * np.cos(a)) * k)
+                   for a, t in zip(turns[::-1], half[::-1])]
+        pen = ImageDraw.Draw(mask)
+        pen.polygon(points, fill=255)
+        pen.polygon([((w / 2 + x) * k, y * k) for x, y in
+                     [(-13 - grow, h / 2 - 4), (0, h / 2 - 21 - grow * 1.6), (13 + grow, h / 2 - 4)]], fill=255)
+        return np.asarray(mask.resize((w * DENSITY, h * DENSITY), Image.BOX), float) / 255
+    ink, red = arc(1.6) * 0.6, arc(0)
+    alpha = red + ink * (1 - red)
+    color = np.stack([(c * red + d * ink * (1 - red)) / np.maximum(alpha, 1e-6)
+                      for c, d in zip((228, 56, 40), (18, 20, 23))] + [alpha * 255], -1)
+    return Image.fromarray(color.round().clip(0, 255).astype(np.uint8), "RGBA")
+
+
 def main():
+    save(struck(), "hud-struck")
+    save(shape(520, 176, chamfer(520, 176, 18)), "hud-fallen")
     save(shape(320, 96, chamfer(320, 96, 18)), "hud-health")
     save(shape(352, 112, chamfer(352, 112, 18)), "hud-ammo")
     save(shape(48, 48, chamfer(48, 48, 10)), "hud-tile")

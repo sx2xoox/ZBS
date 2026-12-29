@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import org.bukkit.Location;
@@ -48,6 +49,8 @@ public final class Fighter implements Target {
     // 라운드
     public double health;
     public double maxHealth;
+    /** 이번 라운드에 나를 다치게 한 상대와 그 피해. */
+    public final Map<String, Double> wounds = new HashMap<>();
     public final Map<Augment, Integer> charges = new EnumMap<>(Augment.class);
     public final Map<Augment, Long> readyAt = new EnumMap<>(Augment.class);
     public long avengingUntil;
@@ -109,6 +112,7 @@ public final class Fighter implements Target {
     /** 라운드마다 새로 시작하는 값. */
     public void beginRound() {
         borrowed = null;
+        wounds.clear();
         charges.clear();
         readyAt.clear();
         avengingUntil = 0;

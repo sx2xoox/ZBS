@@ -116,7 +116,7 @@ public final class Marksman {
                 BoundingBox box = hit.box(0);
                 boolean top = Ballistics.isHeadshot(stop.getY(), box.getMinY(), box.getHeight(),
                         config.get().rules().headFraction());
-                effects.flesh(stop.toLocation(eye.getWorld()), top);
+                effects.flesh(stop.toLocation(eye.getWorld()), top, hit);
                 struck = hit;
                 damage += Ballistics.damage(spec, stop.distance(eye.toVector()), top) * power;
                 head |= top;

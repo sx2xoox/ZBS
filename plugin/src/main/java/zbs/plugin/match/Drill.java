@@ -90,6 +90,7 @@ final class Drill {
             uniforms.join(dummy, foe.squad);
         }));
         foe.health = health;
+        foe.wounds.clear();
         foe.puppet = new Puppet(body, foe.squad, false, (shooter, hurt) -> hurt(foe, shooter, hurt));
         field.add(foe.puppet);
         if (skill != null) {

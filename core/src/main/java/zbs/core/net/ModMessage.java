@@ -208,13 +208,35 @@ public sealed interface ModMessage {
     record CycleFill() implements ModMessage {
     }
 
+    /**
+     * 총에 맞았다.
+     *
+     * @param bearing  쏜 쪽을 바라보는 방향(도). 마인크래프트의 yaw와 같다
+     * @param strength 0~1
+     */
+    record Struck(float bearing, float strength) implements ModMessage {
+    }
+
+    /**
+     * 받는 사람이 쓰러졌다.
+     *
+     * @param killer   스스로 쓰러졌거나 자기장이면 빈 문자열이고, 뒤의 상대 이야기는 모두 비어 있다
+     * @param side     killer가 없으면 null
+     * @param health   상대에게 남은 체력
+     * @param received 이번 라운드에 그 상대에게 받은 피해
+     * @param given    이번 라운드에 그 상대에게 준 피해
+     */
+    record Death(String killer, Side side, String gun, String cause, boolean head, int distance, int health,
+                 int received, int given, List<String> augments) implements ModMessage {
+    }
+
     /** 순서가 곧 종류 번호다. 새 종류는 끝에 붙인다. 모르는 종류를 받은 쪽은 버린다. */
     List<Class<? extends ModMessage>> TYPES = List.of(Hello.class, Catalog.class, Weapon.class, Ammo.class,
             Reloading.class, Hit.class, Kill.class, Stage.class, Roster.class, Offer.class, Kit.class, Outline.class, Screen.class,
             Summary.class, Aim.class, Shot.class, UseAbility.class, Pick.class, Join.class, Ready.class,
             CycleMap.class, TryGun.class, WatchPostures.class, Posture.class,
             Zone.class, Format.class, CycleFormat.class, Bots.class, CycleBots.class, Fill.class,
-            CycleFill.class);
+            CycleFill.class, Struck.class, Death.class);
 
     static byte[] encode(ModMessage message) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

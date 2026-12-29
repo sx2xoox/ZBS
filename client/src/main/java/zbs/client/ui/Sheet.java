@@ -135,6 +135,17 @@ final class Sheet {
         pop();
     }
 
+    /** 원점을 둘러싼 원 위에, 위쪽을 바깥으로 두고 그린다. degrees는 시계 방향이고 0이 위다. */
+    void orbit(String name, float radius, int w, int h, float degrees, float size, int color) {
+        push(0, 0);
+        g.pose().rotate((float) Math.toRadians(degrees));
+        g.pose().translate(0, -radius);
+        g.pose().scale(size, size);
+        g.pose().translate(-w / 2f, -h / 2f);
+        g.blit(GuiPipeline.TEXTURED, texture(name), 0, 0, 0, 0, w, h, w, h, w, h, color);
+        pop();
+    }
+
     private static Identifier texture(String name) {
         return Identifier.fromNamespaceAndPath("zbs", "textures/gui/card/" + name + ".png");
     }

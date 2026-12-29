@@ -8,6 +8,7 @@ import zbs.client.GameState;
 import zbs.client.GunControl;
 import zbs.client.ZbsClient;
 import zbs.core.match.Side;
+import zbs.core.net.ModMessage;
 import zbs.core.net.ModMessage.Card;
 import zbs.core.net.ModMessage.Kill;
 import zbs.core.net.ModMessage.Member;
@@ -24,6 +25,8 @@ public final class HudView {
     /** 바닐라 체력 1이 이 게임의 체력 5다. */
     private static final int HEALTH_SCALE = 5;
     private static final int KIT_ROW = 6;
+    private static final int DOWNED_MILLIS = 1900;
+    private static final int FALLEN_MILLIS = 8000;
 
     private HudView() {
     }
@@ -54,10 +57,13 @@ public final class HudView {
             if (control.active()) {
                 ammo(g, control);
             }
+            ZbsClient.overlays().strikes(g, player.getYRot());
             kit(g, state);
         } else {
             watching(g, minecraft, state);
+            fallen(g, state);
         }
+        downed(g, state);
         feed(g, state);
         notice(g, state);
         if (minecraft.options.keyPlayerList.isDown()) {
@@ -230,6 +236,82 @@ public final class HudView {
         low.write(PixelText.HEAVY, line, 0, -90, 26, 0.5f, Theme.PAPER);
         low.write(PixelText.CARD, minecraft.options.keyShift.getTranslatedKeyMessage().getString() + "로 다음 사람", 0, -54,
                 16, 0.5f, Theme.STEEL);
+    }
+
+    /** 내가 방금 쓰러뜨린 상대. 조준경을 가리지 않게 그 아래에 잠깐 뜬다. */
+    private static void downed(GuiGraphicsExtractor g, GameState state) {
+        GameState.Shown last = state.lastKill();
+        long age = last == null ? DOWNED_MILLIS : System.nanoTime() / 1_000_000 - last.at();
+        if (age >= DOWNED_MILLIS) {
+            return;
+        }
+        float alpha = Math.min(1, (DOWNED_MILLIS - age) / 350f);
+        // 나타날 때 살짝 내려앉는다.
+        float drop = Math.max(0, 1 - age / 120f) * -10;
+        Sheet middle = Sheet.at(g, 0.5f, 0.5f);
+        String name = last.kill().victim();
+        String count = state.streak() > 1 ? state.streak() + "명째" : last.kill().head() ? "머리" : "";
+        float wide = middle.width(PixelText.HEAVY, name, 20) + 8;
+        float done = middle.width(PixelText.CARD, "처치", 17);
+        float tail = count.isEmpty() ? 0 : middle.width(PixelText.CARD, count, 17) + 14;
+        float all = wide + done + tail;
+        // 판은 20칸 간격으로 준비되어 있다.
+        int plate = Math.clamp((int) Math.ceil((all + 40) / 20) * 20, 80, 640);
+        float y = 236 + drop;
+        float x = -all / 2;
+        middle.image("hud-row-" + plate, -plate / 2f, y, plate, 30, Theme.alpha(Theme.CHARCOAL, alpha));
+        middle.fill(-plate / 2f, y + 9, 3, 21, Theme.alpha(Theme.VERMILION, alpha));
+        middle.write(PixelText.HEAVY, name, x, y + 8, 20, 0, Theme.alpha(Theme.color(last.kill().victimSide()), alpha));
+        middle.write(PixelText.CARD, "처치", x + wide, y + 9, 17, 0, Theme.alpha(Theme.PAPER, alpha));
+        if (!count.isEmpty()) {
+            middle.write(PixelText.CARD, count, x + wide + done + 14, y + 9, 17, 0, Theme.alpha(Theme.SIGNAL, alpha));
+        }
+    }
+
+    /** 나를 쓰러뜨린 상대. */
+    private static void fallen(GuiGraphicsExtractor g, GameState state) {
+        ModMessage.Death death = state.death(FALLEN_MILLIS);
+        if (death == null) {
+            return;
+        }
+        float alpha = Math.min(1, Math.min(state.deathAge() / 160f, (FALLEN_MILLIS - state.deathAge()) / 400f));
+        Sheet low = Sheet.at(g, 0.5f, 1);
+        int steel = Theme.alpha(Theme.STEEL, alpha);
+        int paper = Theme.alpha(Theme.PAPER, alpha);
+        if (death.killer().isEmpty()) {
+            low.image("hud-note", -260, -176, 520, 56, Theme.alpha(Theme.CHARCOAL, alpha));
+            low.fill(-260, -162, 4, 42, Theme.alpha(Theme.VERMILION, alpha));
+            low.write(PixelText.HEAVY, death.cause().equals("자기장") ? "자기장에 쓰러졌습니다" : "쓰러졌습니다", 0, -159, 28,
+                    0.5f, paper);
+            return;
+        }
+        int y = -296;
+        low.image("hud-fallen", -260, y, 520, 176, Theme.alpha(0xE4121417, alpha));
+        low.fill(-260, y + 18, 4, 158, Theme.alpha(Theme.VERMILION, alpha));
+        low.write(PixelText.CARD, "나를 쓰러뜨린 상대", -234, y + 20, 16, 0, steel);
+        low.write(PixelText.HEAVY, death.killer(), -234, y + 44, 32, 0, Theme.alpha(Theme.color(death.side()), alpha));
+        var gun = state.gun(death.gun());
+        String how = (gun == null ? death.cause() : gun.name()) + " · " + death.distance() + "m"
+                + (death.head() ? " · 머리" : "");
+        low.write(PixelText.CARD, how, -234, y + 82, 17, 0, paper);
+        if (gun != null) {
+            low.image("gun-" + death.gun(), 68, y + 18, 168, 56, paper);
+        }
+        int index = 0;
+        for (String id : death.augments()) {
+            if (state.card(id) != null && index < 6) {
+                low.image(id, 236 - 32 * ++index, y + 78, 28, 24, Theme.alpha(Theme.SILVER, alpha));
+            }
+        }
+        low.fill(-234, y + 112, 470, 1, Theme.alpha(0x30F4F4F0, alpha));
+        figure(low, "받은 피해", death.received(), -234, y, steel, paper);
+        figure(low, "준 피해", death.given(), -70, y, steel, paper);
+        figure(low, "상대에게 남은 체력", death.health(), 84, y, steel, Theme.alpha(Theme.VERMILION, alpha));
+    }
+
+    private static void figure(Sheet sheet, String label, int value, float x, int y, int dim, int color) {
+        sheet.write(PixelText.CARD, label, x, y + 122, 16, 0, dim);
+        sheet.write(PixelText.HEAVY, String.valueOf(value), x, y + 146, 26, 0, color);
     }
 
     /** 킬러 [총] 사망자. */

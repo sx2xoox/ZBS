@@ -118,10 +118,16 @@ public final class Effects {
         }
     }
 
-    void flesh(Location at, boolean head) {
-        at.getWorld().spawnParticle(Particle.DUST, at, head ? 12 : 6, 0.08, 0.08, 0.08, 0, BLOOD);
-        if (head) {
-            at.getWorld().spawnParticle(Particle.CRIT, at, 8, 0.1, 0.1, 0.1, 0.25);
+    /** 맞은 사람에게는 자기 피가 눈앞을 가리므로 보내지 않는다. */
+    void flesh(Location at, boolean head, Target victim) {
+        for (Fighter other : audience.get()) {
+            if (other == victim || other.player().getWorld() != at.getWorld()) {
+                continue;
+            }
+            other.player().spawnParticle(Particle.DUST, at, head ? 12 : 6, 0.08, 0.08, 0.08, 0, BLOOD);
+            if (head) {
+                other.player().spawnParticle(Particle.CRIT, at, 8, 0.1, 0.1, 0.1, 0.25);
+            }
         }
     }
 

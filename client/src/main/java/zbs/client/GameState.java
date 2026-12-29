@@ -32,6 +32,12 @@ public final class GameState {
     private final Map<String, Long> readyAt = new HashMap<>();
     private final Deque<Shown> feed = new ArrayDeque<>();
 
+    /** 이번 라운드에 내가 쓰러뜨린 수와 마지막으로 쓰러뜨린 상대. */
+    private int streak;
+    private Shown lastKill;
+    private ModMessage.Death death;
+    private long deathAt;
+
     private Stage stage = new Stage(Phase.LOBBY, 0, 0, 0, 0, "", "");
     private long stageEnd;
     private List<Member> roster = List.of();
@@ -47,6 +53,7 @@ public final class GameState {
         outlines.clear();
         readyAt.clear();
         feed.clear();
+        newRound();
         roster = List.of();
         kit = List.of();
         format = null;
@@ -62,7 +69,39 @@ public final class GameState {
         catalog.cards().forEach(card -> cards.put(card.id(), card));
     }
 
+    private void newRound() {
+        streak = 0;
+        lastKill = null;
+        death = null;
+    }
+
+    void death(ModMessage.Death next) {
+        death = next;
+        deathAt = now();
+    }
+
+    /** 나를 쓰러뜨린 상대. 보여 준 지 millis가 지났거나 없으면 null. */
+    public ModMessage.Death death(long millis) {
+        return now() - deathAt > millis ? null : death;
+    }
+
+    public long deathAge() {
+        return now() - deathAt;
+    }
+
+    public int streak() {
+        return streak;
+    }
+
+    /** 이번 라운드에 내가 마지막으로 쓰러뜨린 상대. 없으면 null. */
+    public Shown lastKill() {
+        return lastKill;
+    }
+
     void stage(Stage next) {
+        if (next.phase() != stage.phase() && (next.phase() == Phase.PICK || next.phase() == Phase.READY)) {
+            newRound();
+        }
         stage = next;
         stageEnd = next.millis() == 0 ? 0 : now() + next.millis();
     }
@@ -108,7 +147,13 @@ public final class GameState {
     }
 
     void kill(Kill kill) {
-        feed.addFirst(new Shown(kill, now()));
+        Shown shown = new Shown(kill, now());
+        feed.addFirst(shown);
+        var player = Minecraft.getInstance().player;
+        if (player != null && kill.killer().equals(player.getGameProfile().name())) {
+            streak++;
+            lastKill = shown;
+        }
         while (feed.size() > FEED_SIZE) {
             feed.removeLast();
         }

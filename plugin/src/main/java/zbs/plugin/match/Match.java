@@ -576,6 +576,7 @@ public final class Match {
             return;
         }
         shooter.damageDealt += hurt.damage();
+        victim.wounds.merge(shooter.player().getName(), hurt.damage(), Double::sum);
         if (shooter.alive && shooter.has(Augment.VAMPIRE)) {
             combat.heal(shooter, hurt.damage() * tuning().get(Augment.VAMPIRE, "heal"));
         }
@@ -659,6 +660,7 @@ public final class Match {
         String gun = rival != null ? rival.gun() : suicide || !blow.cause().isEmpty() ? "" : killer.gun.id();
         kill(by, rival != null ? rival.squad() : suicide ? null : killer.squad, gun, blow.cause(), blow.head(),
                 player.getName(), victim.squad);
+        tell(victim, suicide ? null : killer, gun, blow);
         Location at = player.getLocation();
         Mannequin fallen = Fall.show(field, effects, victim);
         grieve(victim.squad, victim);
@@ -674,6 +676,26 @@ public final class Match {
                     });
         }
         rosterChanged = true;
+    }
+
+    /** 쓰러진 사람에게 누구에게 어떻게 당했는지 알린다. */
+    private void tell(Fighter victim, Fighter killer, String gun, Combat.Blow blow) {
+        Foe foe = blow.rival() == null ? null : foes().stream()
+                .filter(other -> other.name.equals(blow.rival().name())).findFirst().orElse(null);
+        if (killer == null && foe == null) {
+            net.send(victim.player(), new ModMessage.Death("", null, "", blow.cause(), false, 0, 0, 0, 0, List.of()));
+            return;
+        }
+        String name = foe != null ? foe.name : killer.player().getName();
+        Location from = foe != null ? blow.rival().eye() : killer.eye();
+        double health = foe != null ? foe.health : killer.alive ? killer.health : 0;
+        Map<String, Double> wounds = foe != null ? foe.wounds : killer.wounds;
+        net.send(victim.player(), new ModMessage.Death(name, seen(victim, foe != null ? foe.squad : killer.squad), gun,
+                blow.cause(), blow.head(),
+                from.getWorld() == victim.eye().getWorld() ? (int) Math.round(from.distance(victim.eye())) : 0,
+                (int) Math.ceil(health), (int) Math.round(victim.wounds.getOrDefault(name, 0.0)),
+                (int) Math.round(wounds.getOrDefault(victim.player().getName(), 0.0)),
+                foe != null ? List.of() : killer.augments().stream().map(Augment::id).toList()));
     }
 
     private void reap(Fighter killer) {

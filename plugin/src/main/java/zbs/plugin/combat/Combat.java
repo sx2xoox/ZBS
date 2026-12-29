@@ -78,6 +78,10 @@ public final class Combat {
         }
         double dealt = Math.min(blow.damage(), victim.health);
         victim.health -= dealt;
+        if (shot) {
+            victim.wounds.merge(blow.rival() != null ? blow.rival().name() : attacker.player().getName(), dealt,
+                    Double::sum);
+        }
         boolean dead = victim.health <= 0.001;
         if (attacker != null && attacker != victim) {
             attacker.damageDealt += dealt;
@@ -100,6 +104,11 @@ public final class Combat {
         effects.sound(victim.player().getLocation(), blow.cause().equals(ZONE) ? "zbs:fx.shock" : "zbs:fx.hurt", 0.7f, 1);
         net.send(victim.player(), new ModMessage.Screen(Effect.HURT,
                 (float) Math.clamp(dealt / 40, 0.25, 1)));
+        if (shot) {
+            net.send(victim.player(), new ModMessage.Struck(
+                    (float) Math.toDegrees(Math.atan2(-toward.getX(), toward.getZ())),
+                    (float) Math.clamp(dealt / 40, 0.25, 1)));
+        }
         return true;
     }
 

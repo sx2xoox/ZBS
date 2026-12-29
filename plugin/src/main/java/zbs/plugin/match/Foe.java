@@ -1,5 +1,7 @@
 package zbs.plugin.match;
 
+import java.util.HashMap;
+import java.util.Map;
 import zbs.core.match.Squad;
 import zbs.plugin.combat.Puppet;
 
@@ -11,6 +13,8 @@ final class Foe {
     int kills;
     int deaths;
     double health;
+    /** 이번 라운드에 이 봇을 다치게 한 상대와 그 피해. */
+    final Map<String, Double> wounds = new HashMap<>();
     Puppet puppet;
     /** 표적이면 null. */
     Bot bot;

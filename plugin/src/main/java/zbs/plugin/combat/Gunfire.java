@@ -412,7 +412,7 @@ public final class Gunfire {
                 double travelled = shooter.spec.range() - left + stop.distance(from);
                 wounds.computeIfAbsent(contact.target(), t -> new Wound())
                         .add(Ballistics.damage(shooter.spec, travelled, head) * power, head, direction, travelled);
-                effects.flesh(stop.toLocation(world), head);
+                effects.flesh(stop.toLocation(world), head, contact.target());
                 return;
             }
             if (wall == null || wall.getHitBlock() == null) {

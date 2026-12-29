@@ -178,7 +178,7 @@ public final class Projectiles {
         private void land(Gunfire.Contact contact, Vector direction) {
             boolean head = contact.head(config.get().rules().headFraction());
             Location where = contact.at().toLocation(world);
-            effects.flesh(where, head);
+            effects.flesh(where, head, contact.target());
             guns.strike(shooter, contact.target(), Ballistics.damage(spec, 0, head) * power, head, direction,
                     travelled);
             finish(where, contact.target() instanceof Fighter fighter ? fighter : null);
