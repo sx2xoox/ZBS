@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
+import zbs.client.Sounds;
 import zbs.client.ZbsClient;
 import zbs.core.augment.Tier;
 import zbs.core.net.ModMessage;
@@ -122,6 +123,7 @@ public final class CardScreen extends Panel {
     private void pick(int index) {
         if (picked < 0 && index < cards.size()) {
             picked = index;
+            Sounds.play("zbs:fx.pick", 0.9f, 1);
             ZbsClient.send(new ModMessage.Pick(index));
         }
     }

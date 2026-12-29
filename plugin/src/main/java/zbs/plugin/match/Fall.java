@@ -37,7 +37,7 @@ final class Fall {
             }
         }));
         at.getWorld().spawnParticle(Particle.SMOKE, at.clone().add(0, 0.6, 0), 14, 0.3, 0.3, 0.3, 0.02);
-        effects.sound(at, "entity.player.death", 0.9f, 0.85f);
+        effects.sound(at, "zbs:fx.fall", 1, 1);
         return fallen;
     }
 
@@ -49,14 +49,14 @@ final class Fall {
         }));
         field.run(age -> {
             if (age % 20 == 0) {
-                effects.sound(at, "block.note_block.chime", 1.6f, 0.8f + age / 60f);
+                effects.sound(at, "zbs:fx.flag", 1.4f, 0.8f + age / 60f);
                 at.getWorld().spawnParticle(Particle.DUST, at.clone().add(0, 1, 0), 16, 0.4, 0.8, 0.4, 0,
                         new Particle.DustOptions(GunItems.color(side), 1.4f));
             }
             if (age < ticks) {
                 return true;
             }
-            effects.sound(at, "item.totem.use", 0.9f, 1.3f);
+            effects.sound(at, "zbs:fx.revive", 1.3f, 1);
             pole.remove();
             revive.run();
             return false;

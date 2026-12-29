@@ -99,7 +99,7 @@ public final class Effects {
     }
 
     public void sound(Location at, String sound, float volume, float pitch) {
-        at.getWorld().playSound(at, sound.contains(":") ? sound : "minecraft:" + sound, SoundCategory.PLAYERS, volume, pitch);
+        at.getWorld().playSound(at, sound, SoundCategory.PLAYERS, volume, pitch);
     }
 
     void tracer(Vector from, Vector to, World world, boolean first, Location eye, boolean aiming) {
@@ -172,7 +172,7 @@ public final class Effects {
             at.getWorld().spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, ARC, true);
         }
         from.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, to, 14, 0.25, 0.4, 0.25, 0.1);
-        sound(to, "entity.lightning_bolt.impact", 0.8f, 1.9f);
+        sound(to, "zbs:fx.arc", 1, 1);
     }
 
     private static double jitter() {

@@ -38,6 +38,6 @@ public final class Sounds {
     }
 
     public static void click() {
-        play("minecraft:ui.button.click", 0.25f, 1.3f);
+        play("zbs:fx.click", 0.6f, 1);
     }
 }

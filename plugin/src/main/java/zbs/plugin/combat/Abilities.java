@@ -120,7 +120,7 @@ public final class Abilities {
         fighter.readyAt.put(Augment.DASH, now + tuning().ticks(Augment.DASH, "cooldown"));
         Location at = fighter.player().getLocation();
         at.getWorld().spawnParticle(Particle.CLOUD, at.add(0, 0.3, 0), 10, 0.2, 0.2, 0.2, 0.02);
-        effects.sound(at, "entity.breeze.slide", 1.1f, 1.5f);
+        effects.sound(at, "zbs:fx.dash", 1, 1);
     }
 
     private boolean barricade(Fighter fighter) {
@@ -146,7 +146,7 @@ public final class Abilities {
         cells.forEach(cell -> field.change(cell, Material.IRON_BLOCK.createBlockData()));
         Location at = middle.getLocation().add(0.5, 0.5, 0.5);
         at.getWorld().spawnParticle(Particle.BLOCK, at, 30, 1, 0.8, 1, 0, Material.IRON_BLOCK.createBlockData());
-        effects.sound(at, "block.anvil.place", 0.9f, 1.3f);
+        effects.sound(at, "zbs:fx.barricade", 1.3f, 1);
         return true;
     }
 
@@ -183,7 +183,7 @@ public final class Abilities {
         Location at = floor.getHitPosition().toLocation(world);
         slab(at, Material.POLISHED_DEEPSLATE, 1.5f, 0.12f, 0);
         slab(at, Material.WAXED_COPPER_BLOCK, 1.1f, 0.06f, 0.12f);
-        effects.sound(at, "block.piston.extend", 1, 0.8f);
+        effects.sound(at, "zbs:fx.pad_set", 1, 1);
         double power = tuning().get(Augment.JUMP_PAD, "power");
         field.run(age -> {
             for (Fighter near : fighters.get()) {
@@ -198,7 +198,7 @@ public final class Abilities {
                     }
                     near.player().setVelocity(forward.setY(power));
                     world.spawnParticle(Particle.CLOUD, at, 10, 0.4, 0.1, 0.4, 0.05);
-                    effects.sound(at, "block.piston.extend", 1.4f, 1.5f);
+                    effects.sound(at, "zbs:fx.pad", 1.4f, 1);
                 }
             }
             return true;
@@ -220,7 +220,7 @@ public final class Abilities {
         int ticks = tuning().ticks(Augment.SMOKE, "seconds");
         double radius = tuning().get(Augment.SMOKE, "radius");
         projectiles.toss(fighter, Material.FIREWORK_STAR, 22, at -> {
-            effects.sound(at, "block.fire.extinguish", 1.6f, 0.8f);
+            effects.sound(at, "zbs:fx.smoke", 1.6f, 1);
             Location middle = at.clone().add(0, 1.2, 0);
             Runnable[] lift = {() -> { }};
             field.run(age -> {
@@ -243,7 +243,7 @@ public final class Abilities {
         projectiles.toss(fighter, Material.LIGHTNING_ROD, tuning().ticks(Augment.FLASHBANG, "fuse"), at -> {
             Location light = at.clone().add(0, 0.2, 0);
             light.getWorld().spawnParticle(Particle.FLASH, light, 2, 0, 0, 0, 0, Color.WHITE);
-            effects.sound(light, "entity.firework_rocket.large_blast", 3, 1.7f);
+            effects.sound(light, "zbs:fx.bang", 3, 1);
             for (Fighter near : fighters.get()) {
                 Location eye = near.eye();
                 if (!near.alive || eye.getWorld() != light.getWorld() || eye.distance(light) > range
@@ -279,7 +279,7 @@ public final class Abilities {
             field.remove(self[0]);
             int millis = (int) (tuning().get(Augment.DECOY, "reveal") * 1000);
             net.send(fighter.player(), new ModMessage.Outline(List.of(hurt.from()), millis));
-            fighter.player().playSound(fighter.player(), "minecraft:block.note_block.pling", 1, 1.6f);
+            fighter.player().playSound(fighter.player(), "zbs:fx.decoy", 0.8f, 1);
         });
         field.add(self[0]);
         int life = tuning().ticks(Augment.DECOY, "seconds");
@@ -344,7 +344,7 @@ public final class Abilities {
             if (!enemies.isEmpty()) {
                 net.send(fighter.player(), new ModMessage.Outline(enemies,
                         (int) (tuning().get(Augment.RADAR, "seconds") * 1000)));
-                fighter.player().playSound(fighter.player(), "minecraft:block.note_block.hat", 0.7f, 1.8f);
+                fighter.player().playSound(fighter.player(), "zbs:fx.radar", 0.7f, 1);
             }
         }
     }
@@ -359,7 +359,7 @@ public final class Abilities {
             Location at = fighter.player().getLocation().add(0, 1, 0);
             at.getWorld().spawnParticle(Particle.BLOCK, at, 20, 0.3, 0.5, 0.3, 0,
                     Material.STONE.createBlockData());
-            effects.sound(at, "entity.player.big_fall", 1.6f, 0.8f);
+            effects.sound(at, "zbs:fx.slam", 1.6f, 1);
             combat.hurt(fighter, fighter.flungBy, Blow.of(fighter.slam, "벽 충돌"));
         } else {
             fighter.flungSpeed = Math.max(speed, fighter.flungSpeed * 0.8);
@@ -393,7 +393,7 @@ public final class Abilities {
             }
         }
         if (hidden) {
-            fighter.player().playSound(fighter.player(), "minecraft:block.wool.place", 0.6f, 0.7f);
+            fighter.player().playSound(fighter.player(), "zbs:fx.cloak", 0.8f, 1);
         }
     }
 

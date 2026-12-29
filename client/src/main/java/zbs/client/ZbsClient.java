@@ -17,6 +17,7 @@ import zbs.client.ui.CardScreen;
 import zbs.client.ui.LobbyScreen;
 import zbs.client.ui.Overlays;
 import zbs.client.ui.SummaryScreen;
+import zbs.core.match.Side;
 import zbs.core.net.ModMessage;
 import zbs.core.net.ModMessage.Phase;
 
@@ -30,6 +31,8 @@ public final class ZbsClient implements ClientModInitializer {
     private static final Overlays overlays = new Overlays();
     private static final Bearers bearers = new Bearers(state);
     private static final Barrier barrier = new Barrier();
+    /** 마지막으로 센 초. */
+    private static int counted;
     private static Moves moves;
     private static boolean connected;
 
@@ -113,7 +116,7 @@ public final class ZbsClient implements ClientModInitializer {
             case ModMessage.Offer offer -> {
                 if (!offer.cards().isEmpty()) {
                     minecraft.gui.setScreen(new CardScreen(offer.cards(), offer.millis()));
-                    Sounds.play("minecraft:item.book.page_turn", 1, 0.8f);
+                    Sounds.play("zbs:fx.cards", 0.9f, 1);
                 }
                 // 고른 뒤에도 모두 고를 때까지 카드를 띄워 둔다. 단계가 바뀌면 닫힌다.
             }
@@ -149,7 +152,8 @@ public final class ZbsClient implements ClientModInitializer {
     }
 
     private static void stage(ModMessage.Stage stage, Minecraft minecraft) {
-        Phase before = state.stage().phase();
+        ModMessage.Stage last = state.stage();
+        Phase before = last.phase();
         state.stage(stage);
         if (stage.phase() != Phase.GAS) {
             barrier.clear();
@@ -166,11 +170,29 @@ public final class ZbsClient implements ClientModInitializer {
                     minecraft.gui.setScreen(null);
                 }
             }
-            case FIGHT -> Sounds.play("minecraft:item.goat_horn.sound.0", 0.35f, 1.5f);
-            case GAS -> Sounds.play("minecraft:block.bell.use", 1, 0.6f);
+            case FIGHT -> Sounds.play("zbs:fx.start", 0.7f, 1);
+            case GAS -> Sounds.play("zbs:fx.alarm", 0.8f, 1);
+            case ROUND_END -> ended(last, stage);
             default -> {
             }
         }
+    }
+
+    private static void ended(ModMessage.Stage last, ModMessage.Stage now) {
+        boolean olive = now.olive() > last.olive();
+        if (olive || now.rust() > last.rust()) {
+            boolean lost = state.mySide() == (olive ? Side.RUST : Side.OLIVE);
+            Sounds.play(lost ? "zbs:fx.lose" : "zbs:fx.win", 0.7f, 1);
+        }
+    }
+
+    /** 싸움이 열리기 전 3, 2, 1. */
+    private static void countDown() {
+        int left = state.stage().phase() == Phase.READY ? (int) (state.stageLeft() + 999) / 1000 : 0;
+        if (left != counted && left > 0 && left <= 3) {
+            Sounds.play("zbs:fx.tick", 0.8f, 1);
+        }
+        counted = left;
     }
 
     /** 바닐라 단축키 가운데 이 게임에 없는 것을 막는다. */
@@ -196,6 +218,8 @@ public final class ZbsClient implements ClientModInitializer {
         }
         bearers.tick(minecraft.level);
         control.tick(minecraft);
+        barrier.tick(minecraft);
+        countDown();
         moves.tick(minecraft.player);
         if (moves.lobbyPressed() && (state.stage().phase() == Phase.LOBBY || state.alone())) {
             minecraft.gui.setScreen(new LobbyScreen());

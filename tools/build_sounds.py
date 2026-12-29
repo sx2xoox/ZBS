@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""총소리를 합성해 모드에 넣는다. 녹음이나 바닐라 소리는 쓰지 않는다.
+"""게임의 소리를 합성해 모드에 넣는다. 녹음이나 바닐라 소리는 쓰지 않는다.
 
 한 발은 다섯 겹이다. 파열음(아주 짧고 날카로운 앞머리), 폭압(대역마다 다르게 스러지는 잡음),
 저음(빠르게 내려가는 울림), 기계음(노리쇠와 탄피), 메아리(맵에 부딪혀 돌아오는 소리).
 총마다 SHOTS의 수치가 다르고, 연사가 기계처럼 들리지 않게 세 가지씩 만든다.
+
+증강과 알림은 FX, 발소리와 탄이 박히는 소리는 재질마다 GROUND와 IMPACTS에 있다. 블록의 바닐라 발소리와
+타격음은 assets/minecraft/sounds.json으로 갈아 끼운다.
 
 실행: python3 tools/build_sounds.py [파형 그림.png]   (numpy, ffmpeg 필요)
 """
@@ -75,6 +78,42 @@ class Synth:
             f = self.about(pitch * ratio, 0.04)
             self.tone(start, f * 1.1, f, 0.004, fall / ratio, gain * 0.4 / ratio, 0.0005)
         return self.hiss(start, pitch * 2, pitch * 9, 0.006, gain * 0.5, 0.0004)
+
+    def rush(self, start, seconds, f0, f1, gain, steps=9):
+        """대역이 옮겨 가는 바람 소리."""
+        for i in range(steps):
+            share = i / (steps - 1)
+            f = f0 * (f1 / f0) ** share
+            bell = np.exp(-(((self.t - start) / seconds - 0.1 - 0.8 * share) * steps * 0.55) ** 2)
+            self.add(gain * 0.3 * self.noise(f * 0.75, f * 1.35) * bell)
+        return self
+
+    def brass(self, start, f, seconds, gain, rise=0.02, bright=9):
+        """톱니파를 겹친 굵은 소리. 처음에 밝고 점점 어두워진다."""
+        t = self.t - start
+        shape = np.clip(t / rise, 0, 1) * np.exp(-np.maximum(t - seconds * 0.5, 0) / (seconds * 0.22)) * (t >= 0)
+        for detune in (0.994, 1, 1.007):
+            for k in range(1, 14):
+                if f * k < 9000:
+                    fade = np.exp(-k / (bright * (0.35 + 0.65 * np.exp(-np.maximum(t, 0) / (seconds * 0.4)))))
+                    self.add(gain * 0.3 / k ** 0.7 * fade * shape
+                             * np.sin(2 * np.pi * f * detune * k * self.t + k * detune * 40))
+        return self
+
+    def buzz(self, start, seconds, gain, rate=120, low=900, high=9000):
+        """전류가 튀는 소리."""
+        gate = np.maximum(0, np.sin(2 * np.pi * rate * self.t + 3 * self.noise(5, 40))) ** 6
+        arcs = np.clip(self.noise(8, 60), 0, 2.5)
+        t = self.t - start
+        shape = (t >= 0) * np.clip(t / 0.003, 0, 1) * np.exp(-np.maximum(t, 0) / (seconds * 0.4))
+        return self.add(gain * self.noise(low, high) * gate * (0.3 + arcs) * shape * 0.6)
+
+    def crumbs(self, start, count, spread, pitch, gain, fall=0.006):
+        """잔 조각이 흩어지는 소리."""
+        for _ in range(count):
+            f = self.about(pitch, 0.4)
+            self.hiss(start + self.rng.exponential(spread), f, f * 2.2, fall, gain * self.rng.uniform(0.2, 1), 0.0004)
+        return self
 
     def squash(self, drive):
         peak = np.abs(self.out).max() + 1e-9
@@ -277,10 +316,12 @@ SHOTS = {
 }
 
 
-def part(seconds, build, level=0.7):
+def part(seconds, build, level=0.7, loop=False):
     def make(seed):
         s = Synth(seed, seconds)
         build(s)
+        if loop:
+            return s.out / np.abs(s.out).max() * level
         return s.finish(level)
     return make
 
@@ -346,6 +387,224 @@ PARTS = {
 }
 
 
+def heart(s):
+    for at, gain in ((0.0, 1.0), (0.19, 0.75), (0.62, 0.9), (0.8, 0.65)):
+        s.tone(at, 95, 44, 0.03, 0.075, gain * 1.6, 0.004).hiss(at, 60, 260, 0.03, gain * 0.9, 0.003)
+    s.squash(1.8).rush(0.02, 0.55, 500, 2600, 0.22)
+
+
+def ringing(s):
+    for f, gain in ((3150, 0.5), (3168, 0.35), (6290, 0.12)):
+        s.add(gain * np.sin(2 * np.pi * f * s.t) * np.clip(s.t / 0.02, 0, 1) * np.exp(-s.t / 0.9))
+    s.hiss(0, 90, 420, 0.5, 0.5, 0.05)
+
+
+def bang(s):
+    s.out[:] = shot(f"bang{s.rng.integers(9)}", s.n / RATE, crack=2.0, body=1.0, length=1.1, bright=0.4, thump=1.2, bolt=0,
+                    drive=5, tail=0.35, slap=0.4)
+    s.metal(0.002, 2900, 0.12, 0.35)
+
+
+def confetti(s):
+    s.tone(0.0005, 520, 130, 0.012, 0.05, 1.0).hiss(0.0005, 700, 6000, 0.02, 1.4, 0.0004)
+    s.crumbs(0.05, 40, 0.2, 5200, 0.35, 0.004)
+
+
+def barricade(s):
+    s.rush(0.0, 0.09, 700, 300, 0.7).metal(0.085, 310, 0.17, 1.2, 8).metal(0.088, 830, 0.1, 0.8, 8)
+    s.tone(0.085, 120, 48, 0.02, 0.1, 1.7).squash(2.4)
+    s.metal(0.17, 1500, 0.03, 0.35).metal(0.23, 1750, 0.025, 0.25).echo([(0.07, 0.2), (0.13, 0.12)], 150, 2500)
+
+
+def pad(s):
+    for f, gain in ((70, 1.3), (143, 0.8), (229, 0.45)):
+        wobble = 1 + 0.12 * np.sin(2 * np.pi * 21 * s.t) * np.exp(-s.t / 0.15)
+        s.add(gain * np.sin(2 * np.pi * np.cumsum(f * wobble * (1 + 0.9 * s.t / 0.3)) / RATE) * s.decay(0, 0.11, 0.002))
+    s.metal(0.001, 620, 0.06, 0.8).rush(0.02, 0.3, 500, 3800, 1.0).squash(1.8)
+
+
+def smoke(s):
+    s.metal(0.0, 2400, 0.02, 0.5).tone(0.0, 210, 80, 0.02, 0.05, 0.8)
+    swell = np.clip(s.t / 0.05, 0, 1) * np.exp(-np.maximum(s.t - 0.35, 0) / 0.4)
+    s.add(0.30 * s.noise(1300, 7500) * swell * (1 + 0.25 * s.noise(4, 18))).add(0.2 * s.noise(200, 900) * swell)
+
+
+def beep(s, f, at=0.0, long=0.05, gain=0.6):
+    edge = np.clip((s.t - at) / 0.003, 0, 1) * np.clip((at + long - s.t) / 0.012, 0, 1)
+    return s.add(gain * (np.sin(2 * np.pi * f * s.t) + 0.3 * np.sin(2 * np.pi * 3 * f * s.t)) * edge)
+
+
+def radar(s):
+    s.tone(0.0, 1180, 1120, 0.05, 0.11, 0.8, 0.002).tone(0.0, 2350, 2240, 0.05, 0.05, 0.25, 0.002)
+    s.echo([(0.13, 0.45), (0.26, 0.2)], 400, 2500)
+
+
+def revive(s):
+    s.rush(0.0, 0.3, 250, 2400, 0.7).tone(0.27, 130, 55, 0.02, 0.12, 1.6).metal(0.27, 1100, 0.05, 0.5)
+    s.brass(0.27, 146.8, 0.5, 0.35).brass(0.27, 220, 0.5, 0.3).squash(1.6)
+
+
+def avenge(s):
+    s.tone(0.0, 110, 36, 0.04, 0.3, 1.7).metal(0.002, 480, 0.2, 0.7, 8).brass(0.0, 55, 0.8, 0.6, 0.01, 12)
+    s.brass(0.0, 82.4, 0.8, 0.35, 0.01).squash(2.6)
+
+
+def lift(s):
+    sweep = 90 + 330 * np.clip(s.t / 0.45, 0, 1) ** 1.6
+    phase = 2 * np.pi * np.cumsum(sweep * (1 + 0.04 * np.sin(2 * np.pi * 17 * s.t))) / RATE
+    s.add((np.sin(phase) + 0.5 * np.sin(2.01 * phase)) * np.clip(s.t / 0.03, 0, 1) * np.exp(-np.maximum(s.t - 0.3, 0) / 0.08) * 0.8)
+    s.tone(0.0, 160, 60, 0.02, 0.06, 1.2).rush(0.05, 0.4, 400, 2200, 0.4)
+
+
+def horn(s, notes, long=0.42):
+    for at, f in notes:
+        s.brass(at, f, long, 0.55).brass(at, f / 2, long, 0.45).tone(at, 120, 50, 0.02, 0.07, 0.9)
+    s.squash(1.7).echo([(0.08, 0.22), (0.17, 0.12)], 120, 2500)
+
+
+def alarm(s):
+    for k, f in enumerate((185, 147, 185, 147)):
+        s.brass(k * 0.27, f, 0.3, 0.6, 0.03).brass(k * 0.27, f * 1.5, 0.3, 0.2, 0.03)
+    s.buzz(0.0, 1.3, 0.35).tone(0.0, 80, 38, 0.05, 0.4, 1.0).squash(1.8)
+
+
+def hum(s):
+    """이음매 없이 되풀이되는 자기장 소리. 음은 모두 1초에 딱 떨어지는 진동수만 쓴다."""
+    for f, gain in ((50, 0.9), (100, 0.7), (150, 0.3), (200, 0.35), (301, 0.12), (400, 0.12)):
+        s.add(gain * np.sin(2 * np.pi * f * s.t) * (1 + 0.3 * np.sin(2 * np.pi * 3 * s.t + f)))
+    for _ in range(9):
+        at = s.rng.uniform(0.1, s.n / RATE - 0.4)
+        s.buzz(at, s.rng.uniform(0.05, 0.25), s.rng.uniform(0.25, 0.7), 100)
+
+
+def flick(s, at, gain=1.0):
+    return s.hiss(at, 1800, 9000, 0.012, gain, 0.006).wood(at + 0.018, 900, 0.01, gain * 0.5)
+
+
+# 증강, 몸, 알림.
+FX = {
+    "dash": part(0.36, lambda s: s.rush(0.0, 0.26, 420, 3200, 1.3).tone(0.0, 150, 70, 0.02, 0.05, 0.7), 0.7),
+    "jump": part(0.3, lambda s: s.rush(0.0, 0.2, 700, 2600, 1.0).tone(0.0, 110, 230, 0.05, 0.05, 0.8, 0.004), 0.6),
+    "kick": part(0.24, lambda s: s.wood(0.0005, 240, 0.03, 1.2).hiss(0.0005, 300, 3500, 0.02, 1.3).crumbs(0.02, 8, 0.03, 2600, 0.3), 0.65),
+    "deny": part(0.12, lambda s: s.wood(0.0005, 330, 0.014, 0.9).wood(0.055, 270, 0.014, 0.8), 0.45),
+    "barricade": part(0.6, barricade, 0.9),
+    "pad_set": part(0.32, lambda s: s.metal(0.001, 720, 0.05, 1.0).tone(0.001, 140, 65, 0.02, 0.05, 1.1).metal(0.11, 1600, 0.025, 0.5), 0.7),
+    "pad": part(0.5, pad, 0.85),
+    "smoke": part(1.4, smoke, 0.75),
+    "bang": part(1.2, bang, 0.95),
+    "ringing": part(2.6, ringing, 0.6),
+    "confetti": part(0.9, confetti, 0.75),
+    "decoy": part(0.3, lambda s: beep(beep(s, 880, 0.0), 1320, 0.09, 0.08), 0.5),
+    "radar": part(0.6, radar, 0.5),
+    "cloak": part(0.4, lambda s: s.rush(0.0, 0.34, 2600, 380, 1.0), 0.4),
+    "slam": part(0.45, lambda s: s.tone(0.0005, 130, 38, 0.03, 0.12, 2.0).hiss(0.0005, 150, 1800, 0.05, 1.6).squash(2.5)
+                 .crumbs(0.03, 22, 0.08, 1500, 0.6), 0.9),
+    "mirror": part(0.6, lambda s: s.metal(0.0005, 1650, 0.11, 1.2, 8).hiss(0.0005, 2500, 12000, 0.008, 1.3, 0.0002)
+                   .tone(0.004, 1900, 4300, 0.08, 0.1, 0.45).crumbs(0.03, 16, 0.09, 6200, 0.35, 0.005), 0.85),
+    "arc": part(0.45, lambda s: s.hiss(0.0005, 1500, 14000, 0.005, 1.6, 0.0002).buzz(0.002, 0.4, 1.6).tone(0.0005, 240, 90, 0.02, 0.04, 0.6), 0.75),
+    "shock": part(0.3, lambda s: s.buzz(0.0, 0.26, 1.5, 100).tone(0.0, 100, 100, 1, 0.06, 0.5), 0.6),
+    "lift": part(0.6, lift, 0.6),
+    "flag": part(0.3, lambda s: beep(beep(s, 660, 0.0, 0.07), 990, 0.0, 0.07, 0.25), 0.5),
+    "revive": part(1.0, revive, 0.85),
+    "avenge": part(1.3, avenge, 0.9),
+    "heart": part(1.1, heart, 0.8),
+    # 몸
+    "hurt": part(0.2, lambda s: s.tone(0.0005, 170, 72, 0.012, 0.035, 1.5).hiss(0.0005, 250, 2200, 0.018, 1.4)
+                 .hiss(0.02, 900, 4500, 0.03, 0.35, 0.01), 0.75),
+    "fall": part(0.85, lambda s: s.rush(0.0, 0.16, 1500, 500, 0.5).tone(0.17, 120, 46, 0.02, 0.09, 1.7).hiss(0.17, 120, 1300, 0.05, 1.4)
+                 .metal(0.2, 1300, 0.04, 0.5).tone(0.33, 95, 48, 0.02, 0.05, 0.8).metal(0.37, 1750, 0.03, 0.4)
+                 .metal(0.46, 2050, 0.025, 0.25), 0.85),
+    "land": part(0.25, lambda s: s.tone(0.0005, 120, 52, 0.015, 0.05, 1.5).hiss(0.0005, 200, 2000, 0.025, 1.2)
+                 .hiss(0.05, 700, 4000, 0.03, 0.4, 0.015), 0.7),
+    # 알림
+    "click": part(0.07, lambda s: s.metal(0.0005, 2600, 0.007, 0.8, 4).wood(0.0005, 700, 0.01, 0.6), 0.35),
+    "cards": part(0.42, lambda s: flick(flick(flick(s, 0.0), 0.09), 0.18, 1.2).tone(0.2, 150, 70, 0.02, 0.04, 0.6), 0.6),
+    "pick": part(0.35, lambda s: s.wood(0.0005, 260, 0.035, 1.2).tone(0.0005, 140, 58, 0.02, 0.06, 1.3).metal(0.012, 1900, 0.05, 0.4), 0.7),
+    "tick": part(0.12, lambda s: s.metal(0.0005, 1900, 0.016, 0.8, 5).wood(0.0005, 620, 0.018, 0.8), 0.5),
+    "start": part(1.0, lambda s: horn(s, [(0.0, 146.8), (0.13, 220)], 0.55), 0.75),
+    "alarm": part(1.5, alarm, 0.75),
+    "win": part(1.2, lambda s: horn(s, [(0.0, 146.8), (0.14, 185), (0.28, 220)], 0.6), 0.7),
+    "lose": part(1.2, lambda s: horn(s, [(0.0, 146.8), (0.2, 116.5)], 0.65), 0.65),
+    "hum": part(4.0, hum, 0.6, True),
+}
+
+
+def step(seconds=0.24, thump=0.8, low=62, grit=0.5, band=(500, 3500), scuff=0.4, extra=None, level=0.7):
+    """군화 한 걸음. 뒤꿈치가 닿고 앞코가 끌린다."""
+    def build(s):
+        toe = s.about(0.055, 0.2)
+        s.tone(0.0005, s.about(low * 2.1), low, 0.012, 0.028, thump * 1.4).hiss(0.0005, *band, 0.011, grit * 1.6, 0.0008)
+        s.tone(toe, s.about(low * 1.7), low, 0.01, 0.02, thump * 0.5).hiss(toe, *band, 0.024, scuff, 0.008)
+        if extra:
+            extra(s, toe)
+    return part(seconds, build, level)
+
+
+GROUND = {
+    "stone": step(extra=lambda s, toe: s.wood(0.0005, 430, 0.012, 0.35)),
+    "metal": step(0.4, 0.7, 70, 0.4, (900, 5000), 0.25, lambda s, toe: s.metal(0.001, 380, 0.09, 0.6, 7).metal(toe, 610, 0.05, 0.25)),
+    "wood": step(0.26, 0.9, 78, 0.35, (400, 2600), 0.25, lambda s, toe: s.wood(0.0005, 175, 0.045, 1.1).wood(toe, 235, 0.03, 0.5)),
+    "glass": step(0.28, 0.5, 70, 0.5, (1200, 7000), 0.4, lambda s, toe: s.crumbs(0.002, 9, 0.03, 5200, 0.35)),
+    "grit": step(0.28, 0.6, 58, 0.6, (900, 6000), 0.8, lambda s, toe: s.crumbs(0.0, 26, 0.045, 2600, 0.5, 0.004)),
+    "cloth": step(0.24, 0.9, 55, 0.25, (200, 1400), 0.35, level=0.55),
+}
+
+IMPACTS = {
+    "stone": part(0.3, lambda s: s.hiss(0.0003, 1500, 12000, 0.006, 1.7, 0.0002).wood(0.0005, 620, 0.018, 0.8).tone(0.0005, 260, 110, 0.01, 0.02, 0.8)
+                  .crumbs(0.012, 16, 0.045, 3200, 0.4)),
+    "metal": part(0.5, lambda s: s.hiss(0.0003, 2500, 13000, 0.004, 1.4, 0.0002).metal(0.0005, s.about(1500, 0.15), 0.1, 1.2, 8)
+                  .tone(0.003, 3300, 1900, 0.1, 0.05, 0.25)),
+    "wood": part(0.28, lambda s: s.wood(0.0004, 340, 0.035, 1.5).hiss(0.0003, 900, 6000, 0.008, 1.3, 0.0003).crumbs(0.008, 9, 0.03, 1900, 0.4)),
+    "glass": part(0.6, lambda s: [s.hiss(0.0003, 3000, 14000, 0.01, 1.5, 0.0002).crumbs(0.004, 22, 0.08, 6500, 0.35, 0.004)]
+                  + [s.metal(0.003 + s.rng.exponential(0.09), s.about(4600, 0.3), 0.03, s.rng.uniform(0.1, 0.45), 4) for _ in range(9)]),
+    "grit": part(0.32, lambda s: s.tone(0.0005, 190, 70, 0.012, 0.03, 1.2).hiss(0.0004, 400, 3800, 0.018, 1.4, 0.0006)
+                 .crumbs(0.01, 30, 0.06, 2300, 0.45)),
+    "cloth": part(0.2, lambda s: s.tone(0.0005, 170, 75, 0.012, 0.03, 1.2).hiss(0.0004, 250, 1700, 0.02, 1.3, 0.001), 0.6),
+}
+
+# 바닐라 블록 소리 이름에 든 말로 재질을 가른다. 위에서부터 먼저 맞는 것을 쓴다.
+FAMILIES = (
+    ("cloth", "wool moss carpet snow sponge slime honey cobweb straw sculk soul wart shroomlight resin mud petals litter ghast frogspawn"),
+    ("wood", "wood bamboo ladder scaffolding shelf bookshelf sign stem heart"),
+    ("metal", "anvil chain copper iron metal lantern heavy_core netherite_block spawner vault lodestone"),
+    ("glass", "glass amethyst ice icicle froglight crystal candle pot"),
+    ("grit", "grass gravel sand dirt roots vine vines leaves azalea dripleaf nylium sprouts sapling blossom fungus coral_block"),
+)
+BLOCKS = """amethyst_block amethyst_cluster ancient_debris anvil azalea azalea_leaves bamboo bamboo_wood
+bamboo_wood_hanging_sign basalt big_dripleaf bone_block calcite candle cave_vines chain cherry_leaves cherry_sapling
+cherry_wood cherry_wood_hanging_sign chiseled_bookshelf cobweb copper copper_bulb copper_grate coral_block
+creaking_heart decorated_pot deepslate deepslate_bricks deepslate_tiles dripstone_block flowering_azalea froglight
+fungus gilded_blackstone glass grass gravel hanging_roots hanging_sign heavy_core honey_block iron ladder lantern
+leaf_litter lodestone mangrove_roots metal moss moss_carpet mud mud_bricks muddy_mangrove_roots nether_bricks
+nether_gold_ore nether_ore nether_sprouts nether_wood nether_wood_hanging_sign netherite_block netherrack nylium
+packed_mud pink_petals pointed_dripstone polished_deepslate polished_tuff powder_snow resin resin_bricks rooted_dirt
+roots sand scaffolding sculk shelf shroomlight slime_block small_dripleaf snow soul_sand soul_soil spawner sponge
+spore_blossom stem stone suspicious_gravel suspicious_sand trial_spawner tuff tuff_bricks vault vine wart_block
+weeping_vines wet_grass wood wool""".split()
+
+
+def family(block):
+    if block.endswith("bricks"):
+        return "stone"
+    words = block.split("_")
+    return next((name for name, keys in FAMILIES if any(k == block or k in words for k in keys.split())), "stone")
+
+
+def vanilla():
+    """바닐라 소리 이름을 우리 소리로 돌린다."""
+    def ours(name, **more):
+        return {"replace": True, "sounds": [{"name": f"zbs:{name}_{i}", **more} for i in range(TAKES)]}
+    events = {}
+    for block in BLOCKS:
+        kind = family(block)
+        events[f"block.{block}.step"] = ours(f"step/{kind}")
+        events[f"block.{block}.fall"] = ours(f"step/{kind}")
+        events[f"block.{block}.hit"] = ours(f"impact/{kind}")
+    for name in ("small_fall", "big_fall"):
+        events[f"entity.player.{name}"] = ours("fx/land")
+    return events
+
+
 def encode(job):
     name, samples = job
     path = ASSETS / f"sounds/{name}.ogg"
@@ -363,7 +622,7 @@ def encode(job):
 
 def main() -> None:
     jobs, events = [], {}
-    for group, table in (("gun", SHOTS), ("part", PARTS)):
+    for group, table in (("gun", SHOTS), ("part", PARTS), ("fx", FX), ("step", GROUND), ("impact", IMPACTS)):
         for name, make in table.items():
             takes = [f"{group}/{name}_{i}" for i in range(TAKES)]
             jobs += [(take, make(take)) for take in takes]
@@ -371,6 +630,9 @@ def main() -> None:
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(encode, jobs))
     (ASSETS / "sounds.json").write_text(json.dumps(events, indent=1) + "\n")
+    swapped = ASSETS.parent / "minecraft/sounds.json"
+    swapped.parent.mkdir(exist_ok=True)
+    swapped.write_text(json.dumps(vanilla(), indent=1) + "\n")
     print(f"소리 {len(jobs)}개 → {ASSETS / 'sounds'}")
     if len(sys.argv) > 1:
         report(dict(jobs), sys.argv[1])

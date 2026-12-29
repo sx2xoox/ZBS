@@ -42,12 +42,12 @@ public final class Overlays {
             case FLASH -> {
                 flashLength = (long) (600 + 2600 * strength);
                 flashEnd = Math.max(flashEnd, now() + flashLength);
-                Sounds.play("minecraft:block.bell.resonate", strength, 2.0f);
+                Sounds.play("zbs:fx.ringing", strength, 1);
             }
             case CONFETTI -> {
                 confettiStart = now();
                 confettiEnd = confettiStart + (long) (1200 + 1600 * strength);
-                Sounds.play("minecraft:entity.firework_rocket.twinkle", 0.8f, 1.2f);
+                Sounds.play("zbs:fx.confetti", 0.8f, 1);
             }
             case GAS -> gas = strength > 0;
             case HURT -> {

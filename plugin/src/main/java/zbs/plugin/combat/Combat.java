@@ -27,6 +27,9 @@ public final class Combat {
      * @param cause  총이 아닌 이유. 총이면 빈 문자열
      * @param rival  봇이 쏜 것이면 그 봇. 아니면 null
      */
+    /** 자기장에 탔을 때 적는 말. */
+    public static final String ZONE = "자기장";
+
     public record Blow(double damage, boolean head, boolean bullet, String cause, Rival rival) {
         public Blow(double damage, boolean head, boolean bullet, String cause) {
             this(damage, head, bullet, cause, null);
@@ -64,8 +67,7 @@ public final class Combat {
         boolean shot = blow.rival() != null || attacker != null && attacker != victim;
         if (blow.bullet() && shot && victim.has(Augment.MIRROR)
                 && victim.charges.merge(Augment.MIRROR, -1, (a, b) -> a + b) >= 0) {
-            effects.sound(victim.eye(), "item.shield.block", 1.4f, 1.6f);
-            effects.sound(victim.eye(), "block.amethyst_block.break", 1.6f, 1.3f);
+            effects.sound(victim.eye(), "zbs:fx.mirror", 1.5f, 1);
             effects.arc(victim.eye(), blow.rival() != null ? blow.rival().eye() : attacker.eye());
             if (blow.rival() != null) {
                 blow.rival().reflect(victim, blow.damage());
@@ -95,7 +97,7 @@ public final class Combat {
         Vector toward = from.toVector().subtract(victim.player().getLocation().toVector());
         float yaw = (float) Math.toDegrees(Math.atan2(toward.getZ(), toward.getX())) - victim.player().getYaw();
         victim.player().playHurtAnimation(yaw);
-        effects.sound(victim.player().getLocation(), "entity.player.hurt", 0.5f, 0.95f);
+        effects.sound(victim.player().getLocation(), blow.cause().equals(ZONE) ? "zbs:fx.shock" : "zbs:fx.hurt", 0.7f, 1);
         net.send(victim.player(), new ModMessage.Screen(Effect.HURT,
                 (float) Math.clamp(dealt / 40, 0.25, 1)));
         return true;

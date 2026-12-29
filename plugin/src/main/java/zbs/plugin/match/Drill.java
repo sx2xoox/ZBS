@@ -136,7 +136,7 @@ final class Drill {
         } else {
             foe.health -= dealt;
             body.playHurtAnimation(0);
-            effects.sound(body.getLocation(), "entity.player.hurt", 0.5f, 0.95f);
+            effects.sound(body.getLocation(), shooter == null && rival == null ? "zbs:fx.shock" : "zbs:fx.hurt", 0.7f, 1);
             if (foe.bot != null) {
                 foe.bot.health = foe.health;
                 foe.bot.struck(shooter != null ? shooter.player().getLocation()
@@ -158,7 +158,7 @@ final class Drill {
             fallen.setInvulnerable(true);
         }));
         at.getWorld().spawnParticle(Particle.SMOKE, at.clone().add(0, 0.6, 0), 14, 0.3, 0.3, 0.3, 0.02);
-        effects.sound(at, "entity.player.death", 0.9f, 0.85f);
+        effects.sound(at, "zbs:fx.fall", 1, 1);
     }
 
     /** 사람과 같은 총을 준다. 봇은 날아가는 탄을 다루지 못해, 그런 총이면 다른 것을 든다. */

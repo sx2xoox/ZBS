@@ -571,7 +571,7 @@ public final class Match {
                 rival.kills++;
                 kill(rival.name, rival.squad, rival.gun, "", hurt.head(), victim.name, victim.squad);
             } else if (dead) {
-                kill("", null, "", "자기장", false, victim.name, victim.squad);
+                kill("", null, "", Combat.ZONE, false, victim.name, victim.squad);
             }
             return;
         }
@@ -601,7 +601,7 @@ public final class Match {
                 mate.avengingUntil = Bukkit.getCurrentTick() + tuning().ticks(Augment.AVENGER, "seconds");
                 guns.retune(mate, true);
                 guns.fill(mate);
-                mate.player().playSound(mate.player(), "minecraft:item.trident.thunder", 0.5f, 1.6f);
+                mate.player().playSound(mate.player(), "zbs:fx.avenge", 0.7f, 1);
             }
         }
     }
@@ -620,7 +620,7 @@ public final class Match {
                 net.send(fighter.player(), new ModMessage.Screen(Effect.GAS, outside ? 1 : 0));
             }
             if (outside && now % GAS_INTERVAL == 0) {
-                combat.hurt(fighter, null, new Combat.Blow(gas.damage(age) * GAS_INTERVAL / 20, false, false, "자기장"));
+                combat.hurt(fighter, null, new Combat.Blow(gas.damage(age) * GAS_INTERVAL / 20, false, false, Combat.ZONE));
             }
         }
     }
@@ -683,7 +683,7 @@ public final class Match {
         guns.fill(killer);
         combat.heal(killer, killer.maxHealth * tuning().get(Augment.REAPER, "heal"));
         killer.rushingUntil = Bukkit.getCurrentTick() + tuning().ticks(Augment.REAPER, "seconds");
-        killer.player().playSound(killer.player(), "minecraft:entity.warden.heartbeat", 1.6f, 1.4f);
+        killer.player().playSound(killer.player(), "zbs:fx.heart", 1, 1);
     }
 
     private void revive(Fighter fighter, Location at) {

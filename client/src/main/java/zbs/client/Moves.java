@@ -120,7 +120,7 @@ public final class Moves {
 
     private void use(LocalPlayer player, String augment) {
         if (state.cooldownLeft(augment) > 0) {
-            Sounds.play("minecraft:block.tripwire.click_off", 0.5f, 1.2f);
+            Sounds.play("zbs:fx.deny", 0.7f, 1);
             return;
         }
         if (augment.equals("dash")) {
@@ -128,7 +128,7 @@ public final class Moves {
             Vec3 look = Vec3.directionFromRotation(0, player.getYRot());
             player.setDeltaMovement(look.x * card.power(), 0.22, look.z * card.power());
             state.coolDown(augment, card.cooldownMillis());
-            Sounds.play("minecraft:entity.breeze.slide", 0.8f, 1.5f);
+            Sounds.play("zbs:fx.dash", 0.8f, 1);
         }
         server.accept(new ModMessage.UseAbility(augment));
     }
@@ -137,16 +137,16 @@ public final class Moves {
         Vec3 wall = state.has("wall-kick") && wallKicks < WALL_KICKS ? awayFromWall(player) : null;
         if (wall != null) {
             wallKicks++;
-            jump(player, "wall-kick", wall.scale(0.32), "minecraft:block.stone.step");
+            jump(player, "wall-kick", wall.scale(0.32), "zbs:fx.kick");
         } else if (state.has("double-jump") && !doubleJumped) {
             doubleJumped = true;
-            jump(player, "double-jump", player.getDeltaMovement(), "minecraft:entity.breeze.jump");
+            jump(player, "double-jump", player.getDeltaMovement(), "zbs:fx.jump");
         }
     }
 
     private void jump(LocalPlayer player, String augment, Vec3 sideways, String sound) {
         player.setDeltaMovement(sideways.x, state.card(augment).power(), sideways.z);
-        Sounds.play(sound, 0.8f, 1.4f);
+        Sounds.play(sound, 0.8f, 1);
         for (int i = 0; i < 8; i++) {
             double angle = i * Math.PI / 4;
             player.level().addParticle(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.1, player.getZ(),

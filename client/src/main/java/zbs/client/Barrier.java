@@ -3,9 +3,14 @@ package zbs.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import zbs.core.net.ModMessage.Zone;
 
@@ -21,8 +26,12 @@ public final class Barrier {
     private static final float[] LEVELS = {44, 72, 96, 128};
     private static final float[] SOLID = {1, 1, 0.55f, 0};
 
+    /** 벽의 소리가 들리기 시작하는 거리. */
+    private static final double HEARD_FROM = 24;
+
     private Zone zone;
     private long startedAt;
+    private Hum hum;
 
     void start(Zone next) {
         zone = next;
@@ -31,6 +40,58 @@ public final class Barrier {
 
     void clear() {
         zone = null;
+    }
+
+    /** 벽에 다가가면 웅웅거린다. */
+    void tick(Minecraft minecraft) {
+        if (zone != null && (hum == null || hum.isStopped())) {
+            hum = new Hum();
+            minecraft.getSoundManager().play(hum);
+        }
+    }
+
+    /** 나에게서 가장 가까운 벽에서 나는 소리. 벽이 사라지면 그친다. */
+    private final class Hum extends AbstractTickableSoundInstance {
+
+        private Hum() {
+            super(SoundEvent.createVariableRangeEvent(Identifier.parse("zbs:fx.hum")), SoundSource.PLAYERS,
+                    RandomSource.create());
+            looping = true;
+            attenuation = Attenuation.NONE;
+            place();
+        }
+
+        @Override
+        public boolean canStartSilent() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            if (zone == null || hum != this) {
+                stop();
+                return;
+            }
+            place();
+        }
+
+        private void place() {
+            var player = Minecraft.getInstance().player;
+            if (player == null) {
+                stop();
+                return;
+            }
+            double dx = player.getX() - zone.x();
+            double dz = player.getZ() - zone.z();
+            double from = Math.max(0.01, Math.hypot(dx, dz));
+            double radius = radius();
+            // 밖에서는 온몸을 감싼다.
+            double out = Math.max(from, radius);
+            x = zone.x() + dx / from * out;
+            y = player.getEyeY();
+            z = zone.z() + dz / from * out;
+            volume = (float) (0.8 * Math.pow(Math.clamp(1 - (radius - from) / HEARD_FROM, 0, 1), 2));
+        }
     }
 
     private static long now() {

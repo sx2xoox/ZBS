@@ -277,7 +277,7 @@ public final class Gunfire {
             int ticks = tuning().ticks(Augment.GRAVITY_ROUND, "seconds");
             victim.liftedUntil = now + ticks + tuning().ticks(Augment.GRAVITY_ROUND, "cooldown");
             victim.player().addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, ticks, 2, false, false));
-            effects.sound(victim.eye(), "block.beacon.activate", 1.2f, 1.8f);
+            effects.sound(victim.eye(), "zbs:fx.lift", 1, 1);
         }
         if (spec.confetti() && distance < 9) {
             net.send(victim.player(), new ModMessage.Screen(Effect.CONFETTI, (float) (1.1 - distance / 10)));
