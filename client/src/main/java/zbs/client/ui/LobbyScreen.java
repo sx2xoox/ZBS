@@ -86,6 +86,14 @@ public final class LobbyScreen extends Panel {
 
     private static void seat(Sheet page, GameState state, Member member, int x, int y) {
         page.write(PixelText.CARD, member.name(), x, y, 22, 0, member == state.me() ? Theme.YELLOW : Theme.WHITE);
+        List<ModMessage.Rank> ranks = state.ranks();
+        for (int i = 0; i < ranks.size(); i++) {
+            ModMessage.Rank rank = ranks.get(i);
+            if (rank.name().equals(member.name())) {
+                page.write(PixelText.CARD, "%d위   %d승 %d패".formatted(i + 1, rank.wins(), rank.matches() - rank.wins()),
+                        x, y + 24, 15, 0, Theme.STEEL);
+            }
+        }
         if (state.stage().phase() == Phase.LOBBY) {
             page.write(PixelText.CARD, member.ready() ? "준비 완료" : "대기", x + 316, y + 3, 17, 1,
                     member.ready() ? Theme.YELLOW : Theme.STEEL);
@@ -149,6 +157,9 @@ public final class LobbyScreen extends Panel {
                 button(page, state.botLevel(), -340, y + 66, 196, 50, 19, false,
                         () -> ZbsClient.send(new ModMessage.CycleBots()));
             }
+        }
+        if (state.ranked()) {
+            button(page, "전적", 350, y + 66, 162, 50, 19, false, () -> minecraft.gui.setScreen(new RankScreen()));
         }
         page.write(PixelText.CARD, "ESC 사격장     " + ZbsClient.moves().lobbyKey() + " 대기실     " + VERSION, 0, y + 134, 16, 0.5f,
                 Theme.STEEL);

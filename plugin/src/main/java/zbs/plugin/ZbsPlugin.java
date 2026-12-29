@@ -21,6 +21,7 @@ import zbs.plugin.command.ZbsCommand;
 import zbs.plugin.config.ConfigException;
 import zbs.plugin.config.GameConfig;
 import zbs.plugin.match.Match;
+import zbs.plugin.match.Records;
 import zbs.plugin.net.ModLink;
 
 /** 증강 라운드 총격전. */
@@ -65,7 +66,8 @@ public final class ZbsPlugin extends JavaPlugin implements Listener {
         }
         arenas = new Arenas();
         link = new ModLink(this, this::config);
-        match = new Match(this, this::config, arenas, link::send);
+        match = new Match(this, this::config, arenas, link::send,
+                new Records(getDataFolder().toPath().resolve("records.yml"), getLogger()));
         link.listen(match::join, match::receive);
         listen(this, link, new Guard(this::match));
         registerCommand("zbs", "경기 관리", new ZbsCommand(this));

@@ -230,13 +230,24 @@ public sealed interface ModMessage {
                  int received, int given, List<String> augments) implements ModMessage {
     }
 
+    /** 앞선 사람부터. 사람끼리 끝까지 겨룬 경기만 센다. */
+    record Ranking(List<Rank> ranks) implements ModMessage {
+    }
+
+    /**
+     * @param heads 머리를 맞혀 잡은 수
+     * @param gun   가장 많이 잡은 총. 없으면 빈 문자열
+     */
+    record Rank(String name, int matches, int wins, int kills, int deaths, int heads, String gun) {
+    }
+
     /** 순서가 곧 종류 번호다. 새 종류는 끝에 붙인다. 모르는 종류를 받은 쪽은 버린다. */
     List<Class<? extends ModMessage>> TYPES = List.of(Hello.class, Catalog.class, Weapon.class, Ammo.class,
             Reloading.class, Hit.class, Kill.class, Stage.class, Roster.class, Offer.class, Kit.class, Outline.class, Screen.class,
             Summary.class, Aim.class, Shot.class, UseAbility.class, Pick.class, Join.class, Ready.class,
             CycleMap.class, TryGun.class, WatchPostures.class, Posture.class,
             Zone.class, Format.class, CycleFormat.class, Bots.class, CycleBots.class, Fill.class,
-            CycleFill.class, Struck.class, Death.class);
+            CycleFill.class, Struck.class, Death.class, Ranking.class);
 
     static byte[] encode(ModMessage message) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

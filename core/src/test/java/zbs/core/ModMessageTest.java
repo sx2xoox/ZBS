@@ -48,7 +48,8 @@ class ModMessageTest {
             new ModMessage.Format(true, List.of(new ModMessage.Score("a", 3), new ModMessage.Score("b", 1))),
             new ModMessage.CycleFormat(), new ModMessage.Bots("보통", List.of("봇 1")), new ModMessage.CycleBots(), new ModMessage.Fill(true), new ModMessage.CycleFill(),
             new ModMessage.Struck(-170.5f, 0.4f),
-            new ModMessage.Death("a", Side.RUST, "g", "", true, 23, 58, 100, 42, List.of("dash")));
+            new ModMessage.Death("a", Side.RUST, "g", "", true, 23, 58, 100, 42, List.of("dash")),
+            new ModMessage.Ranking(List.of(new ModMessage.Rank("a", 5, 3, 20, 11, 6, "g"))));
 
     @Test
     void everyMessageSurvivesTheTrip() throws IOException {

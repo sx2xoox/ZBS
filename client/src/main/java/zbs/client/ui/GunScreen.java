@@ -8,7 +8,7 @@ import zbs.core.net.ModMessage;
 import zbs.core.net.ModMessage.Gun;
 
 /** 사격장에서 쏴 볼 총을 고른다. 경기의 총은 라운드마다 무작위로 나온다. */
-final class GunScreen extends Panel {
+public final class GunScreen extends Panel {
 
     private static final int COLUMNS = 5;
     private static final int STEP_X = 198;

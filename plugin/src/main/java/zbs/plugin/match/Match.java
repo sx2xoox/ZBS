@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,6 +28,7 @@ import zbs.core.augment.Augment;
 import zbs.core.augment.CardDraw;
 import zbs.core.augment.Tier;
 import zbs.core.augment.Tuning;
+import zbs.core.match.Career;
 import zbs.core.match.GasZone;
 import zbs.core.match.GunDraw;
 import zbs.core.match.Series;
@@ -64,6 +66,7 @@ public final class Match {
     private final Supplier<GameConfig> config;
     private final Arenas arenas;
     private final Effects.Net net;
+    private final Records records;
     private final GunItems items;
     private final Map<UUID, Fighter> fighters = new LinkedHashMap<>();
 
@@ -107,10 +110,12 @@ public final class Match {
     private final Set<Fighter> inGas = new HashSet<>();
     private final Map<Fighter, Squad> rematch = new LinkedHashMap<>();
 
-    public Match(Plugin plugin, Supplier<GameConfig> config, Arenas arenas, Effects.Net net) {
+    public Match(Plugin plugin, Supplier<GameConfig> config, Arenas arenas, Effects.Net net,
+                 Records records) {
         this.config = config;
         this.arenas = arenas;
         this.net = net;
+        this.records = records;
         this.items = new GunItems(plugin);
         effects = new Effects(this::all, field, net);
         combat = new Combat(config, this::all, this::fighting, field, effects, net, this::down);
@@ -153,6 +158,7 @@ public final class Match {
         rosterChanged = true;
         net.send(player, format(null));
         net.send(player, new ModMessage.Fill(fill));
+        net.send(player, records.ranking());
         broadcast(bots());
         net.send(player, stage(fighter));
         if (gas != null) {
@@ -402,6 +408,7 @@ public final class Match {
     private void nextRound() {
         Squad champion = series.champion();
         if (champion != null) {
+            keep(champion);
             finish(champion, "");
             return;
         }
@@ -650,6 +657,9 @@ public final class Match {
         boolean suicide = killer == null || killer == victim;
         if (!suicide) {
             killer.kills++;
+            killer.duelKills.merge(killer.gun == null ? "" : killer.gun.id(), 1, Integer::sum);
+            killer.duelHeads += blow.head() ? 1 : 0;
+            victim.duelDeaths++;
             reap(killer);
         }
         Rival rival = blow.rival();
@@ -735,6 +745,23 @@ public final class Match {
     }
 
     // ── 끝
+
+    /** 전적을 남긴다. 사람끼리 맞붙은 경기만 센다. */
+    private void keep(Squad champion) {
+        List<Fighter> played = team(null);
+        if (squads(played).size() < 2) {
+            return;
+        }
+        Map<UUID, Career> match = new HashMap<>();
+        for (Fighter fighter : played) {
+            int kills = fighter.duelKills.values().stream().mapToInt(Integer::intValue).sum();
+            match.put(fighter.player().getUniqueId(), new Career(fighter.player().getName(), 1,
+                    fighter.squad.equals(champion) ? 1 : 0, kills, fighter.duelDeaths, fighter.duelHeads,
+                    fighter.duelKills));
+        }
+        records.add(match);
+        broadcast(records.ranking());
+    }
 
     private void finish(Squad winner, String reason) {
         List<Fighter> played = team(null);

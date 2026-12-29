@@ -42,6 +42,10 @@ public final class Fighter implements Target {
     public int kills;
     public int deaths;
     public double damageDealt;
+    /** 이번 경기에서 사람을 상대로 한 것만. 전적에 남는다. */
+    public final Map<String, Integer> duelKills = new HashMap<>();
+    public int duelHeads;
+    public int duelDeaths;
     public final Set<Augment> owned = EnumSet.noneOf(Augment.class);
     /** 도박사의 주사위로 이번 라운드만 가진 증강. */
     public Augment borrowed;
@@ -134,6 +138,9 @@ public final class Fighter implements Target {
         kills = 0;
         deaths = 0;
         damageDealt = 0;
+        duelKills.clear();
+        duelHeads = 0;
+        duelDeaths = 0;
         owned.clear();
         borrowed = null;
     }

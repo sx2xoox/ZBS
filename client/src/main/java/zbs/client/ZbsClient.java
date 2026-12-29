@@ -14,8 +14,10 @@ import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import zbs.client.ui.CardScreen;
+import zbs.client.ui.GunScreen;
 import zbs.client.ui.LobbyScreen;
 import zbs.client.ui.Overlays;
+import zbs.client.ui.RankScreen;
 import zbs.client.ui.SummaryScreen;
 import zbs.core.match.Side;
 import zbs.core.net.ModMessage;
@@ -111,6 +113,7 @@ public final class ZbsClient implements ClientModInitializer {
                 overlays.hit(hit.kind());
             }
             case ModMessage.Kill kill -> state.kill(kill);
+            case ModMessage.Ranking ranking -> state.ranking(ranking.ranks());
             case ModMessage.Struck struck -> overlays.struck(struck);
             case ModMessage.Death death -> state.death(death);
             case ModMessage.Stage stage -> stage(stage, minecraft);
@@ -168,7 +171,8 @@ public final class ZbsClient implements ClientModInitializer {
         }
         switch (stage.phase()) {
             case PICK -> {
-                if (minecraft.gui.screen() instanceof LobbyScreen || minecraft.gui.screen() instanceof SummaryScreen) {
+                if (minecraft.gui.screen() instanceof LobbyScreen || minecraft.gui.screen() instanceof SummaryScreen
+                        || minecraft.gui.screen() instanceof RankScreen || minecraft.gui.screen() instanceof GunScreen) {
                     minecraft.gui.setScreen(null);
                 }
             }
