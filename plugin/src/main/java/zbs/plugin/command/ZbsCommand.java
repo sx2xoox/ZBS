@@ -60,10 +60,15 @@ public final class ZbsCommand implements BasicCommand {
             }
             case "augment" -> {
                 Augment augment = Augment.byId(value);
+                if (augment != null && args.length > 2 && args[2].equals("bots")) {
+                    sender.sendMessage(match.toggleBots(augment) ? "봇 증강을 바꿈: " + value
+                            : "이번 경기에 봇이 없거나, 봇이 쓰지 못하는 증강");
+                    return;
+                }
                 Player player = player(sender, args);
                 Fighter fighter = player == null ? null : match.fighter(player);
                 if (augment == null || fighter == null) {
-                    sender.sendMessage("사용법: /zbs augment <증강> [플레이어]. 한 번 더 치면 뺀다");
+                    sender.sendMessage("사용법: /zbs augment <증강> [플레이어|bots]. 한 번 더 치면 뺀다");
                 } else {
                     match.toggle(fighter, augment);
                 }

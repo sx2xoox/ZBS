@@ -49,6 +49,7 @@ bots:
   # react  보고 나서 쏘기까지(틱)     error  손의 오차(도)
   # damage 총 피해에 곱하는 값        speed  이동 속도 배율
   # pause  점사 사이에 쉬는 시간(틱)  hunt   사람 있는 쪽을 찾아올 확률(%)
-  easy:   { react: 16, error: 4.2, damage: 0.35, speed: 0.8, pause: 12, hunt: 40 }
-  normal: { react: 10, error: 2.6, damage: 0.5, speed: 0.95, pause: 8, hunt: 55 }
-  hard:   { react: 5, error: 1.5, damage: 0.8, speed: 1.1, pause: 5, hunt: 75 }
+  # augments  사람처럼 증강을 골라 쌓을지
+  easy:   { react: 16, error: 4.2, damage: 0.35, speed: 0.8, pause: 12, hunt: 40, augments: false }
+  normal: { react: 10, error: 2.6, damage: 0.5, speed: 0.95, pause: 8, hunt: 55, augments: true }
+  hard:   { react: 5, error: 1.5, damage: 0.8, speed: 1.1, pause: 5, hunt: 75, augments: true }

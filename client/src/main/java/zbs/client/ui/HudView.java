@@ -65,9 +65,11 @@ public final class HudView {
         }
         downed(g, state);
         feed(g, state);
-        notice(g, state);
+        // 명단이 같은 자리에 뜬다.
         if (minecraft.options.keyPlayerList.isDown()) {
             roster(g, state);
+        } else {
+            notice(g, state);
         }
     }
 

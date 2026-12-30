@@ -280,6 +280,7 @@ public final class Abilities {
             int millis = (int) (tuning().get(Augment.DECOY, "reveal") * 1000);
             net.send(fighter.player(), new ModMessage.Outline(List.of(hurt.from()), millis));
             fighter.player().playSound(fighter.player(), "zbs:fx.decoy", 0.8f, 1);
+            return true;
         });
         field.add(self[0]);
         int life = tuning().ticks(Augment.DECOY, "seconds");

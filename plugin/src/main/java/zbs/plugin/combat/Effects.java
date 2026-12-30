@@ -118,6 +118,20 @@ public final class Effects {
         }
     }
 
+    /** 바로 눈앞의 입자는 화면을 다 가리므로 그 사람에게는 보내지 않는다. */
+    private static boolean away(Fighter viewer, Location at) {
+        return viewer.player().getWorld() == at.getWorld()
+                && viewer.player().getEyeLocation().distanceSquared(at) > 2.5;
+    }
+
+    void frost(Location at) {
+        for (Fighter other : audience.get()) {
+            if (away(other, at)) {
+                other.player().spawnParticle(Particle.SNOWFLAKE, at, 10, 0.3, 0.6, 0.3, 0);
+            }
+        }
+    }
+
     /** 맞은 사람에게는 자기 피가 눈앞을 가리므로 보내지 않는다. */
     void flesh(Location at, boolean head, Target victim) {
         for (Fighter other : audience.get()) {
@@ -169,13 +183,17 @@ public final class Effects {
         }
     }
 
-    void arc(Location from, Location to) {
+    public void arc(Location from, Location to) {
         Vector path = to.toVector().subtract(from.toVector());
         int points = (int) (path.length() * 5) + 2;
         for (int i = 0; i <= points; i++) {
             Location at = from.clone().add(path.clone().multiply(i / (double) points))
                     .add(jitter(), jitter(), jitter());
-            at.getWorld().spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, ARC, true);
+            for (Fighter other : audience.get()) {
+                if (away(other, at)) {
+                    other.player().spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, ARC, true);
+                }
+            }
         }
         from.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, to, 14, 0.25, 0.4, 0.25, 0.1);
         sound(to, "zbs:fx.arc", 1, 1);

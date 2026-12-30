@@ -14,8 +14,6 @@ import org.bukkit.Location;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
@@ -251,8 +249,11 @@ public final class Gunfire {
     /** 맞은 사람 한 명에게 한 번에 들어간 피해를 처리한다. 날아가는 탄도 이것을 부른다. */
     void strike(Fighter shooter, Target target, double damage, boolean head, Vector direction, double distance) {
         if (target instanceof Puppet puppet) {
+            if (!puppet.hit(shooter, new Puppet.Hurt(damage + crush(shooter, puppet, direction), head, true,
+                    shooter.entityId()))) {
+                return;
+            }
             net.send(shooter.player(), new ModMessage.Hit(head ? ModMessage.HitKind.HEAD : ModMessage.HitKind.BODY));
-            puppet.hit(shooter, new Puppet.Hurt(damage + crush(shooter, puppet, direction), head, shooter.entityId()));
             chain(shooter, puppet, damage);
             if (shooter.has(Augment.SLOW_ROUND)) {
                 puppet.slowedUntil = Bukkit.getCurrentTick() + tuning().ticks(Augment.SLOW_ROUND, "seconds");
@@ -268,16 +269,11 @@ public final class Gunfire {
         if (!victim.alive) {
             return;
         }
-        long now = org.bukkit.Bukkit.getCurrentTick();
         if (shooter.has(Augment.SLOW_ROUND)) {
-            victim.slowedUntil = now + tuning().ticks(Augment.SLOW_ROUND, "seconds");
-            victim.eye().getWorld().spawnParticle(org.bukkit.Particle.SNOWFLAKE, victim.eye(), 10, 0.3, 0.6, 0.3, 0);
+            combat.slow(victim);
         }
-        if (shooter.has(Augment.GRAVITY_ROUND) && now >= victim.liftedUntil) {
-            int ticks = tuning().ticks(Augment.GRAVITY_ROUND, "seconds");
-            victim.liftedUntil = now + ticks + tuning().ticks(Augment.GRAVITY_ROUND, "cooldown");
-            victim.player().addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, ticks, 2, false, false));
-            effects.sound(victim.eye(), "zbs:fx.lift", 1, 1);
+        if (shooter.has(Augment.GRAVITY_ROUND)) {
+            combat.lift(victim);
         }
         if (spec.confetti() && distance < 9) {
             net.send(victim.player(), new ModMessage.Screen(Effect.CONFETTI, (float) (1.1 - distance / 10)));
@@ -323,7 +319,7 @@ public final class Gunfire {
             if (other != from && other.hittableBy(shooter) && other.eye().getWorld() == from.eye().getWorld()
                     && other.eye().distance(from.eye()) <= range) {
                 effects.arc(from.eye().subtract(0, 0.5, 0), other.eye().subtract(0, 0.5, 0));
-                other.hit(shooter, new Puppet.Hurt(damage * tuning().get(Augment.CHAIN, "damage"), false,
+                other.hit(shooter, new Puppet.Hurt(damage * tuning().get(Augment.CHAIN, "damage"), false, false,
                         shooter.entityId()));
             }
         }

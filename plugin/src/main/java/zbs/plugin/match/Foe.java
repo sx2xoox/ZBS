@@ -1,7 +1,10 @@
 package zbs.plugin.match;
 
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import zbs.core.augment.Augment;
 import zbs.core.match.Squad;
 import zbs.plugin.combat.Puppet;
 
@@ -18,6 +21,11 @@ final class Foe {
     Puppet puppet;
     /** 표적이면 null. */
     Bot bot;
+    /** 경기 내내 쌓이는 증강. */
+    final Set<Augment> augments = EnumSet.noneOf(Augment.class);
+    double maxHealth;
+    /** 거울 방패가 아직 남았는지. */
+    boolean guarded;
     /** 이번 라운드에 든 총. */
     String gun = "";
 

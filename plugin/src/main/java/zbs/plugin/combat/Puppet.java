@@ -2,7 +2,7 @@ package zbs.plugin.combat;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import org.bukkit.Location;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.util.BoundingBox;
@@ -14,7 +14,7 @@ public final class Puppet implements Target {
     private final Mannequin body;
     private final Squad squad;
     private final boolean decoy;
-    private final BiConsumer<Fighter, Hurt> onHit;
+    private final BiPredicate<Fighter, Hurt> onHit;
     private final Deque<BoundingBox> history = new ArrayDeque<>();
     /** 섬광탄에 눈이 멀거나 감속탄에 느려진 동안(서버 틱). */
     public long blindUntil;
@@ -23,16 +23,20 @@ public final class Puppet implements Target {
     /**
      * @param squad 이 편은 맞히지 못한다. 누구나 맞힐 수 있으면 null
      * @param decoy 누군가를 흉내 낸 분신인지
+     * @param onHit 총알을 돌려보냈으면 false
      */
-    public Puppet(Mannequin body, Squad squad, boolean decoy, BiConsumer<Fighter, Hurt> onHit) {
+    public Puppet(Mannequin body, Squad squad, boolean decoy, BiPredicate<Fighter, Hurt> onHit) {
         this.body = body;
         this.squad = squad;
         this.decoy = decoy;
         this.onHit = onHit;
     }
 
-    /** @param from 때린 쪽의 엔티티 번호 */
-    public record Hurt(double damage, boolean head, int from) {
+    /**
+     * @param bullet 거울 방패가 막을 수 있는 총알인지
+     * @param from   때린 쪽의 엔티티 번호
+     */
+    public record Hurt(double damage, boolean head, boolean bullet, int from) {
     }
 
     /** 움직이는 것은 매 틱 자리를 남겨, 쏜 사람이 보던 때로 되감을 수 있게 한다. */
@@ -58,11 +62,12 @@ public final class Puppet implements Target {
 
     /** 쏜 사람 없이 다친다. */
     public void burn(double damage) {
-        onHit.accept(null, new Hurt(damage, false, 0));
+        onHit.test(null, new Hurt(damage, false, false, 0));
     }
 
-    void hit(Fighter shooter, Hurt hurt) {
-        onHit.accept(shooter, hurt);
+    /** @return 실제로 맞았으면 true */
+    boolean hit(Fighter shooter, Hurt hurt) {
+        return onHit.test(shooter, hurt);
     }
 
     @Override

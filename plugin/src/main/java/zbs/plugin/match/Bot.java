@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
 import java.util.stream.IntStream;
@@ -15,6 +16,9 @@ import org.bukkit.SoundCategory;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.util.Vector;
+import zbs.core.augment.Augment;
+import zbs.core.augment.Tuned;
+import zbs.core.augment.Tuning;
 import zbs.core.match.GasZone;
 import zbs.core.match.Squad;
 import zbs.core.net.ModMessage.Posture;
@@ -33,6 +37,11 @@ import zbs.plugin.config.Rules;
 /** 봇. 상대편을 찾아다니고, 보이거나 들리는 쪽으로 돌아 쏘고, 다치거나 탄이 떨어지면 숨는다. */
 final class Bot implements Rival {
 
+    /** 봇이 쓸 줄 아는 증강. 던지거나 누르는 것과 벽 너머로 맞히는 것은 뺐다. */
+    static final Set<Augment> USABLE = Set.of(Augment.LAST_ROUND, Augment.SLOW_ROUND, Augment.VAMPIRE,
+            Augment.FAST_RELOAD, Augment.AVENGER, Augment.TWIN_SHOT, Augment.GLASS_CANNON, Augment.MIRROR,
+            Augment.GRAVITY_ROUND, Augment.SMALL, Augment.REAPER);
+
     private static final double RUN = 0.235;
     /** 쏘면서 움직이는 속도. */
     private static final double STEP = 0.13;
@@ -47,8 +56,7 @@ final class Bot implements Rival {
     /** 자기장이 닿기 이만큼(틱) 전에 피한다. */
     private static final int AHEAD = 100;
 
-    private final String name;
-    private final Squad squad;
+    private final Foe foe;
     private final Rules.Skill skill;
     private final Ground ground;
     private final Location middle;
@@ -57,10 +65,12 @@ final class Bot implements Rival {
     private final Mannequin body;
     private final Puppet puppet;
     private final BiConsumer<Fighter, Double> reflected;
-    private final double maxHealth;
-    double health;
 
     private GunDef gun;
+    /** 증강을 반영한 총 수치. */
+    private WeaponSpec spec;
+    private long avengingUntil;
+    private long rushingUntil;
     private int rounds;
     private int reloadAt;
     private boolean reloading;
@@ -87,20 +97,17 @@ final class Bot implements Rival {
     private Location clue;
     private long heard;
 
-    Bot(String name, Squad squad, Rules.Skill skill, Ground ground, Location middle,
-        Marksman marksman, Postures postures, Puppet puppet, double health, BiConsumer<Fighter, Double> reflected) {
-        this.name = name;
-        this.squad = squad;
+    Bot(Foe foe, Rules.Skill skill, Ground ground, Location middle, Marksman marksman, Postures postures,
+        BiConsumer<Fighter, Double> reflected) {
+        this.foe = foe;
         this.skill = skill;
         this.ground = ground;
         this.middle = middle;
         this.marksman = marksman;
         this.postures = postures;
-        this.puppet = puppet;
+        this.puppet = foe.puppet;
         this.body = puppet.body();
         this.reflected = reflected;
-        this.maxHealth = health;
-        this.health = health;
         at = body.getLocation();
         yaw = at.getYaw();
         cell = Math.max(0, ground.nearest(at));
@@ -109,12 +116,12 @@ final class Bot implements Rival {
 
     @Override
     public String name() {
-        return name;
+        return foe.name;
     }
 
     @Override
     public Squad squad() {
-        return squad;
+        return foe.squad;
     }
 
     @Override
@@ -141,8 +148,56 @@ final class Bot implements Rival {
 
     void arm(GunDef gun) {
         this.gun = gun;
-        rounds = gun.spec().magazine();
+        retune(false);
+        rounds = spec.magazine();
         reloading = false;
+    }
+
+    private void retune(boolean avenged) {
+        spec = Tuned.apply(gun.spec(), null, foe.augments, avenged, marksman.tuning());
+    }
+
+    /** 증강이 바뀌었다. */
+    void retune() {
+        if (gun != null) {
+            retune(avengingUntil != 0);
+        }
+    }
+
+    /** 바로 장전하고 한동안 빠르게 쏜다. */
+    void avenge() {
+        if (gun != null) {
+            avengingUntil = Bukkit.getCurrentTick() + marksman.tuning().ticks(Augment.AVENGER, "seconds");
+            retune(true);
+            rounds = spec.magazine();
+            reloading = false;
+        }
+    }
+
+    @Override
+    public Set<Augment> augments() {
+        return foe.augments;
+    }
+
+    @Override
+    public void landed(double dealt, boolean killed) {
+        if (!foe.alive()) {
+            return;
+        }
+        Tuning tuning = marksman.tuning();
+        if (foe.augments.contains(Augment.VAMPIRE)) {
+            heal(dealt * tuning.get(Augment.VAMPIRE, "heal"));
+        }
+        if (killed && foe.augments.contains(Augment.REAPER)) {
+            heal(foe.maxHealth * tuning.get(Augment.REAPER, "heal"));
+            rounds = spec.magazine();
+            reloading = false;
+            rushingUntil = Bukkit.getCurrentTick() + tuning.ticks(Augment.REAPER, "seconds");
+        }
+    }
+
+    private void heal(double amount) {
+        foe.health = Math.min(foe.maxHealth, foe.health + amount);
     }
 
     /** 맞으면 쏜 쪽을 알아챈다. */
@@ -160,6 +215,10 @@ final class Bot implements Rival {
     void tick(long now, GasZone gas, long gasAge) {
         if (gun == null) {
             return;
+        }
+        if (avengingUntil != 0 && now >= avengingUntil) {
+            avengingUntil = 0;
+            retune(false);
         }
         boolean blind = now < puppet.blindUntil;
         if (now % 2 == body.getEntityId() % 2) {
@@ -186,8 +245,8 @@ final class Bot implements Rival {
         }
         body.teleport(facing());
         puppet.remember();
-        postures.show(this, new Posture(entityId(), aims(), reloading ? gun.spec().reloadTicks() : 0,
-                reloading ? reloadAt : 0, shotAt, (float) gun.spec().recoil().pitchDegrees(), gun.spec().quiet()));
+        postures.show(this, new Posture(entityId(), aims(), reloading ? spec.reloadTicks() : 0,
+                reloading ? reloadAt : 0, shotAt, (float) spec.recoil().pitchDegrees(), spec.quiet()));
     }
 
     private Location facing() {
@@ -239,7 +298,7 @@ final class Bot implements Rival {
             }
         }
         for (Marksman.Noise noise : marksman.noises()) {
-            if (!noise.squad().equals(squad)) {
+            if (!noise.squad().equals(foe.squad)) {
                 hear(now, noise.at(), noise.tick(), noise.quiet());
             }
         }
@@ -267,7 +326,7 @@ final class Bot implements Rival {
             thinkAt = now + 40;
             return;
         }
-        boolean weak = health < maxHealth * 0.35 && !retreated;
+        boolean weak = foe.health < foe.maxHealth * 0.35 && !retreated;
         if (enemy != null && (weak || reloading)) {
             retreated |= weak;
             hide(enemy.eye());
@@ -306,7 +365,7 @@ final class Bot implements Rival {
 
     /** 총에 맞는 거리를 지키며 옆으로 움직인다. */
     private void skirmish(ThreadLocalRandom random) {
-        double wanted = switch (gun.spec().type()) {
+        double wanted = switch (spec.type()) {
             case SHOTGUN -> 6;
             case PISTOL, SMG -> 12;
             case FUN -> 11;
@@ -385,8 +444,14 @@ final class Bot implements Rival {
         }
         Location to = ground.spot(next);
         double speed = (enemy != null && !reloading && !fleeing ? STEP : RUN) * skill.speed() * gun.speed();
+        if (foe.augments.contains(Augment.SMALL)) {
+            speed *= marksman.tuning().get(Augment.SMALL, "speed");
+        }
+        if (now < rushingUntil) {
+            speed *= marksman.tuning().get(Augment.REAPER, "speed");
+        }
         if (now < puppet.slowedUntil) {
-            speed *= 0.6;
+            speed *= marksman.tuning().get(Augment.SLOW_ROUND, "slow");
         }
         double x = to.getX() - at.getX();
         double z = to.getZ() - at.getZ();
@@ -454,7 +519,6 @@ final class Bot implements Rival {
     // ── 총
 
     private void reload(long now) {
-        WeaponSpec spec = gun.spec();
         if (!reloading) {
             // 싸우지 않을 때는 미리 채운다.
             if (rounds == 0 || enemy == null && now - lostAt > 30 && rounds < spec.magazine() * 0.6) {
@@ -483,7 +547,6 @@ final class Bot implements Rival {
     }
 
     private void shoot(long now) {
-        WeaponSpec spec = gun.spec();
         if (reloading || now - seenSince < skill.react() || Math.abs(offset()) > 8
                 || enemy.eye().distance(at) > spec.range()) {
             return;
@@ -498,13 +561,19 @@ final class Bot implements Rival {
                     case AUTO -> random.nextInt(3, 8);
                 };
             }
+            boolean last = rounds == 1 && spec.magazine() > 1 && foe.augments.contains(Augment.LAST_ROUND);
             rounds--;
             burst--;
             shotAt = (int) now;
             // 처음 본 순간과 상대가 뛸 때는 더 빗나간다.
             double settle = 1 + Math.max(0, 1 - (now - seenSince - skill.react()) / 25.0);
             double dodge = enemy instanceof Fighter fighter && fighter.moving ? 1.35 : 1;
-            marksman.fire(this, eye(), gun, aims(), skill.error() * settle * dodge, skill.damage());
+            marksman.fire(this, eye(), gun, spec, aims(), skill.error() * settle * dodge, skill.damage(),
+                    last);
+            if (!foe.alive()) {
+                // 거울 방패에 자기 총알을 맞고 쓰러졌다.
+                return;
+            }
             nextShot += burst > 0 ? spec.mode() == FireMode.BURST ? spec.burstGap() : spec.interval()
                     : Math.max(spec.interval(), 4) + random.nextInt(skill.pause(), skill.pause() * 2 + 1);
         }

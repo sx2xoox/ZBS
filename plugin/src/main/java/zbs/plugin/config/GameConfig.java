@@ -63,9 +63,9 @@ public record GameConfig(Rules rules, Map<String, GunDef> guns, Map<Augment, Aug
     /** 예전 config.yml에는 bots가 없다. */
     private static Rules.Bots bots(Node root) {
         if (!root.has("bots")) {
-            return new Rules.Bots(3, 3, 5, List.of(new Rules.Skill("easy", "쉬움", 16, 4.2, 0.35, 0.8, 12, 40),
-                    new Rules.Skill("normal", "보통", 10, 2.6, 0.5, 0.95, 8, 55),
-                    new Rules.Skill("hard", "어려움", 5, 1.5, 0.8, 1.1, 5, 75)));
+            return new Rules.Bots(3, 3, 5, List.of(new Rules.Skill("easy", "쉬움", 16, 4.2, 0.35, 0.8, 12, 40, false),
+                    new Rules.Skill("normal", "보통", 10, 2.6, 0.5, 0.95, 8, 55, true),
+                    new Rules.Skill("hard", "어려움", 5, 1.5, 0.8, 1.1, 5, 75, true)));
         }
         Node bots = root.child("bots");
         return new Rules.Bots(bots.positive("count"), bots.has("team") ? bots.positive("team") : 3,
@@ -76,7 +76,8 @@ public record GameConfig(Rules rules, Map<String, GunDef> guns, Map<Augment, Aug
     private static Rules.Skill skill(Node bots, String id, String name) {
         Node skill = bots.child(id);
         return new Rules.Skill(id, name, skill.integer("react"), skill.number("error"), skill.number("damage"),
-                skill.number("speed"), skill.positive("pause"), skill.integer("hunt"));
+                skill.number("speed"), skill.positive("pause"), skill.integer("hunt"),
+                skill.has("augments") ? skill.flag("augments") : !id.equals("easy"));
     }
 
     private static Map<Tier, Integer> odds(Node node) {

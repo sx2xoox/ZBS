@@ -14,6 +14,8 @@ import org.bukkit.SoundCategory;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
+import zbs.core.augment.Augment;
+import zbs.core.augment.Tuning;
 import zbs.core.match.Squad;
 import zbs.core.weapon.Ballistics;
 import zbs.core.weapon.WeaponSpec;
@@ -76,11 +78,17 @@ public final class Marksman {
     /**
      * 방아쇠 한 번.
      *
+     * @param spec  증강을 반영한 총 수치
      * @param error 총의 탄 퍼짐에 더할 손의 오차(도)
      * @param power 피해 배율
+     * @param last  막탄 폭주로 나가는 마지막 한 발인지
      */
-    public void fire(Rival who, Location eye, GunDef gun, boolean aiming, double error, double power) {
-        WeaponSpec spec = gun.spec();
+    public void fire(Rival who, Location eye, GunDef gun, WeaponSpec spec, boolean aiming, double error, double power,
+                     boolean last) {
+        if (last) {
+            power *= tuning().get(Augment.LAST_ROUND, "damage");
+            effects.sound(eye, "zbs:part.explosion", 3, 1.2f);
+        }
         effects.fire(null, eye, aiming, gun, spec);
         long now = Bukkit.getCurrentTick();
         noises.add(new Noise(who.squad(), eye, now, spec.quiet()));
@@ -125,12 +133,41 @@ public final class Marksman {
             }
         }
         if (struck instanceof Fighter victim) {
-            if (combat.hurt(victim, null, new Combat.Blow(damage, head, true, "", who)) && spec.knockback() > 0) {
-                combat.push(victim, look, spec.knockback());
+            double before = victim.health;
+            if (!combat.hurt(victim, null, new Combat.Blow(damage, head, true, "", who))) {
+                return;
             }
+            if (victim.alive) {
+                if (spec.knockback() > 0) {
+                    combat.push(victim, look, spec.knockback());
+                }
+                if (who.augments().contains(Augment.SLOW_ROUND)) {
+                    combat.slow(victim);
+                }
+                if (who.augments().contains(Augment.GRAVITY_ROUND)) {
+                    combat.lift(victim);
+                }
+            }
+            who.landed(Math.min(before, damage), !victim.alive);
         } else if (struck instanceof Puppet puppet) {
-            puppet.hit(null, new Puppet.Hurt(damage, head, who.entityId()));
+            if (!puppet.hit(null, new Puppet.Hurt(damage, head, true, who.entityId()))) {
+                return;
+            }
+            boolean killed = !puppet.body().isValid();
+            if (!killed && who.augments().contains(Augment.SLOW_ROUND)) {
+                puppet.slowedUntil = now + tuning().ticks(Augment.SLOW_ROUND, "seconds");
+            }
+            who.landed(puppet.decoy() ? 0 : damage, killed && !puppet.decoy());
         }
+    }
+
+    /** 봇의 거울 방패가 쏜 사람에게 총알을 돌려보낸다. */
+    public void reflect(Rival owner, Fighter shooter, double damage) {
+        combat.hurt(shooter, null, new Combat.Blow(damage, false, false, "거울 방패", owner));
+    }
+
+    public Tuning tuning() {
+        return config.get().tuning();
     }
 
     public void cue(Location at, SoundCue cue) {

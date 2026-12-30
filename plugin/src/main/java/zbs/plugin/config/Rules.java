@@ -28,9 +28,10 @@ public record Rules(int wins, int teamLimit, int startCountdown, int pickTicks, 
      * @param speed  이동 속도 배율
      * @param pause  점사 사이에 쉬는 최소 시간(틱)
      * @param hunt   단서가 없을 때 사람 있는 쪽을 뒤질 확률(%)
+     * @param augments 증강을 골라 쌓을지
      */
     public record Skill(String id, String name, int react, double error, double damage, double speed, int pause,
-                        int hunt) {
+                        int hunt, boolean augments) {
     }
 
     public record Gas(int shrinkTicks, double endRadius, double damagePerSecond, double damageGrowth) {

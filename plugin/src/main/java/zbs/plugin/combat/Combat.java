@@ -3,6 +3,10 @@ package zbs.plugin.combat;
 import java.util.Collection;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import org.bukkit.Bukkit;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import zbs.core.augment.Tuning;
 import org.bukkit.Location;
 import org.bukkit.util.Vector;
 import zbs.core.augment.Augment;
@@ -112,6 +116,25 @@ public final class Combat {
         return true;
     }
 
+    /** 감속탄에 맞았다. */
+    void slow(Fighter victim) {
+        victim.slowedUntil = Bukkit.getCurrentTick() + config.get().tuning().ticks(Augment.SLOW_ROUND, "seconds");
+        effects.frost(victim.eye());
+    }
+
+    /** 중력 탄두에 맞았다. 잇따라 맞아도 한동안은 다시 뜨지 않는다. */
+    void lift(Fighter victim) {
+        long now = Bukkit.getCurrentTick();
+        if (now < victim.liftedUntil) {
+            return;
+        }
+        Tuning tuning = config.get().tuning();
+        int ticks = tuning.ticks(Augment.GRAVITY_ROUND, "seconds");
+        victim.liftedUntil = now + ticks + tuning.ticks(Augment.GRAVITY_ROUND, "cooldown");
+        victim.player().addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, ticks, 2, false, false));
+        effects.sound(victim.eye(), "zbs:fx.lift", 1, 1);
+    }
+
     public void heal(Fighter fighter, double amount) {
         fighter.health = Math.min(fighter.maxHealth, fighter.health + amount);
         showHealth(fighter);
@@ -158,7 +181,7 @@ public final class Combat {
             double distance = Math.max(0, puppet.box(0).getCenter().distance(at.toVector()) - 0.5);
             if (distance <= radius && Effects.sees(at.clone().add(0, 0.1, 0), eye)) {
                 net.send(owner.player(), new ModMessage.Hit(HitKind.BODY));
-                puppet.hit(owner, new Puppet.Hurt(damage * (1 - 0.6 * distance / radius), false,
+                puppet.hit(owner, new Puppet.Hurt(damage * (1 - 0.6 * distance / radius), false, false,
                         owner.entityId()));
             }
         }

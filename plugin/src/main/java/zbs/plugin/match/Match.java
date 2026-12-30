@@ -414,6 +414,11 @@ public final class Match {
         }
         clearField();
         int round = series.startRound();
+        if (cardsDue(round)) {
+            // 몸을 세울 때 체력과 크기가 정해지므로 먼저 고른다.
+            foes().forEach(foe -> drill.pick(foe, series.lostLast(foe.squad) ? rules().lostOdds() : rules().odds(),
+                    rules().cardCount()));
+        }
         if (contest()) {
             List<Fighter> players = team(null);
             List<Location> starts = spread.pick(arena, players.size() + foes().size());
@@ -604,6 +609,9 @@ public final class Match {
 
     /** 같은 편이 쓰러져 복수에 나서는 사람들. @param fallen 쓰러진 사람. 봇이면 null */
     private void grieve(Squad squad, Fighter fallen) {
+        if (drill != null) {
+            drill.grieve(squad);
+        }
         for (Fighter mate : team(null)) {
             if (mate != fallen && mate.squad.equals(squad) && mate.alive && mate.has(Augment.AVENGER)) {
                 mate.avengingUntil = Bukkit.getCurrentTick() + tuning().ticks(Augment.AVENGER, "seconds");
@@ -667,7 +675,8 @@ public final class Match {
             foes().stream().filter(foe -> foe.name.equals(rival.name())).forEach(foe -> foe.kills++);
         }
         String by = rival != null ? rival.name() : suicide ? "" : killer.player().getName();
-        String gun = rival != null ? rival.gun() : suicide || !blow.cause().isEmpty() ? "" : killer.gun.id();
+        String gun = !blow.cause().isEmpty() || rival == null && suicide ? "" : rival != null ? rival.gun()
+                : killer.gun.id();
         kill(by, rival != null ? rival.squad() : suicide ? null : killer.squad, gun, blow.cause(), blow.head(),
                 player.getName(), victim.squad);
         tell(victim, suicide ? null : killer, gun, blow);
@@ -705,7 +714,7 @@ public final class Match {
                 from.getWorld() == victim.eye().getWorld() ? (int) Math.round(from.distance(victim.eye())) : 0,
                 (int) Math.ceil(health), (int) Math.round(victim.wounds.getOrDefault(name, 0.0)),
                 (int) Math.round(wounds.getOrDefault(victim.player().getName(), 0.0)),
-                foe != null ? List.of() : killer.augments().stream().map(Augment::id).toList()));
+                (foe != null ? foe.augments : killer.augments()).stream().map(Augment::id).toList()));
     }
 
     private void reap(Fighter killer) {
@@ -888,6 +897,13 @@ public final class Match {
         }
     }
 
+    /** 경기에 낀 봇 모두에게 증강을 주거나 뺀다. 몸이 바뀌는 증강은 다음 라운드부터다. */
+    public boolean toggleBots(Augment augment) {
+        boolean done = drill != null && drill.toggle(augment);
+        rosterChanged |= done;
+        return done;
+    }
+
     public void toggle(Fighter fighter, Augment augment) {
         if (!fighter.owned.remove(augment)) {
             fighter.owned.add(augment);
@@ -995,7 +1011,8 @@ public final class Match {
                         : f.wish == Wish.RUST ? Side.RUST : null, f.wish == Wish.SPECTATE, f.ready, f.alive, f.kills,
                 f.deaths, f.augments().stream().map(Augment::id).toList())),
                 foes().stream().map(foe -> new ModMessage.Member(foe.name, foe.alive() ? foe.puppet.entityId() : 0,
-                        seen(viewer, foe.squad), false, true, foe.alive(), foe.kills, foe.deaths, List.of()))).toList());
+                        seen(viewer, foe.squad), false, true, foe.alive(), foe.kills, foe.deaths,
+                        foe.augments.stream().map(Augment::id).toList()))).toList());
     }
 
     private ModMessage.Bots bots() {

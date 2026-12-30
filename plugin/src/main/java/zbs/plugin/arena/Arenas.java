@@ -148,6 +148,7 @@ public final class Arenas {
                 player.sendActionBar(net.kyori.adventure.text.Component.text(Math.round(hurt.damage())
                         + (hurt.head() ? " 머리" : "")));
                 body.playHurtAnimation(0);
+                return true;
             }));
         }
     }

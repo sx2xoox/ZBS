@@ -1,15 +1,23 @@
 package zbs.plugin.match;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Pose;
 import org.bukkit.inventory.EquipmentSlot;
+import zbs.core.augment.Augment;
+import zbs.core.augment.CardDraw;
+import zbs.core.augment.Tier;
+import zbs.core.augment.Tuning;
 import zbs.core.match.GasZone;
 import zbs.core.match.Side;
 import zbs.core.match.Squad;
@@ -76,6 +84,48 @@ final class Drill {
         return foes.stream().filter(foe -> !foe.squad.single() && foe.squad.side() == side).toList();
     }
 
+    /** 사람처럼 카드 석 장에서 하나를 고른다. 봇이 쓸 줄 아는 것만 나온다. */
+    void pick(Foe foe, Map<Tier, Integer> odds, int count) {
+        if (skill == null || !skill.augments()) {
+            return;
+        }
+        Set<Augment> skipped = EnumSet.complementOf(EnumSet.copyOf(Bot.USABLE));
+        skipped.addAll(foe.augments);
+        if (foes.stream().noneMatch(other -> other != foe && other.squad.equals(foe.squad))) {
+            skipped.add(Augment.AVENGER);
+        }
+        // 뽑을 때 이미 섞여 나온다.
+        CardDraw.draw(odds, skipped, count, ThreadLocalRandom.current()).stream().findFirst()
+                .ifPresent(foe.augments::add);
+    }
+
+    /** @return 봇이 아니거나 쓸 줄 모르는 증강이면 false */
+    boolean toggle(Augment augment) {
+        if (skill == null || !Bot.USABLE.contains(augment)) {
+            return false;
+        }
+        for (Foe foe : foes) {
+            if (!foe.augments.remove(augment)) {
+                foe.augments.add(augment);
+            }
+            foe.guarded = foe.augments.contains(Augment.MIRROR);
+            if (foe.bot != null) {
+                foe.bot.retune();
+            }
+        }
+        return true;
+    }
+
+    /** 같은 편이 쓰러져 복수에 나선다. */
+    void grieve(Squad squad) {
+        for (Foe mate : foes) {
+            if (mate.alive() && mate.bot != null && mate.squad.equals(squad)
+                    && mate.augments.contains(Augment.AVENGER)) {
+                mate.bot.avenge();
+            }
+        }
+    }
+
     void clear() {
         foes.forEach(this::strip);
     }
@@ -89,14 +139,23 @@ final class Drill {
             dummy.setCustomNameVisible(true);
             uniforms.join(dummy, foe.squad);
         }));
+        Tuning tuning = marksman.tuning();
+        if (foe.augments.contains(Augment.SMALL)) {
+            health *= tuning.get(Augment.SMALL, "health");
+            body.getAttribute(Attribute.SCALE).setBaseValue(tuning.get(Augment.SMALL, "scale"));
+        }
+        if (foe.augments.contains(Augment.GLASS_CANNON)) {
+            health *= tuning.get(Augment.GLASS_CANNON, "health");
+        }
+        foe.maxHealth = health;
+        foe.guarded = foe.augments.contains(Augment.MIRROR);
         foe.health = health;
         foe.wounds.clear();
         foe.puppet = new Puppet(body, foe.squad, false, (shooter, hurt) -> hurt(foe, shooter, hurt));
         field.add(foe.puppet);
         if (skill != null) {
-            foe.bot = new Bot(foe.name, foe.squad, skill, Ground.of(arena), arena.middle(), marksman, postures,
-                    foe.puppet, health, (owner, damage) -> hurt(foe, owner,
-                            new Puppet.Hurt(damage, false, owner.entityId())));
+            foe.bot = new Bot(foe, skill, Ground.of(arena), arena.middle(), marksman, postures,
+                    (owner, damage) -> hurt(foe, owner, new Puppet.Hurt(damage, false, false, owner.entityId())));
         }
     }
 
@@ -124,12 +183,26 @@ final class Drill {
         dummy.getEquipment().setItem(EquipmentSlot.LEGS, GunItems.vest(Material.LEATHER_LEGGINGS, side));
     }
 
-    private void hurt(Foe foe, Fighter shooter, Puppet.Hurt hurt) {
+    /** @return 실제로 맞았으면 true. 거울 방패가 돌려보냈으면 false */
+    private boolean hurt(Foe foe, Fighter shooter, Puppet.Hurt hurt) {
         if (!foe.alive()) {
-            return;
+            return false;
         }
         Foe rival = shooter != null ? null : foes.stream()
                 .filter(other -> other.puppet != null && other.puppet.entityId() == hurt.from()).findFirst().orElse(null);
+        if (hurt.bullet() && foe.guarded && foe.bot != null) {
+            foe.guarded = false;
+            Location eye = foe.puppet.eye();
+            effects.sound(eye, "zbs:fx.mirror", 1.5f, 1);
+            if (shooter != null) {
+                effects.arc(eye, shooter.eye());
+                marksman.reflect(foe.bot, shooter, hurt.damage());
+            } else if (rival != null) {
+                effects.arc(eye, rival.puppet.eye());
+                hurt(rival, null, new Puppet.Hurt(hurt.damage(), false, false, foe.puppet.entityId()));
+            }
+            return false;
+        }
         double dealt = Math.min(foe.health, hurt.damage());
         Mannequin body = foe.puppet.body();
         if (foe.health - dealt <= 0.001) {
@@ -139,12 +212,12 @@ final class Drill {
             body.playHurtAnimation(0);
             effects.sound(body.getLocation(), shooter == null && rival == null ? "zbs:fx.shock" : "zbs:fx.hurt", 0.7f, 1);
             if (foe.bot != null) {
-                foe.bot.health = foe.health;
                 foe.bot.struck(shooter != null ? shooter.player().getLocation()
                         : rival != null ? rival.puppet.body().getLocation() : null);
             }
         }
-        struck.accept(shooter, rival, foe, new Puppet.Hurt(dealt, hurt.head(), hurt.from()));
+        struck.accept(shooter, rival, foe, new Puppet.Hurt(dealt, hurt.head(), hurt.bullet(), hurt.from()));
+        return true;
     }
 
     /** 누운 몸을 남기고 치운다. */
