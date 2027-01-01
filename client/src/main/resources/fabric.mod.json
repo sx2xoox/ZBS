@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "zbs",
+  "version": "${version}",
+  "name": "ZBS",
+  "description": "증강 라운드 총격전 ZBS의 사격 조작과 화면.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["zbs.client.ZbsClient"]
+  },
+  "mixins": ["zbs.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

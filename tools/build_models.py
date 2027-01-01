@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""총기·아이템 모델과 텍스처를 resourcepack/ 아래에 생성한다.
+"""총 35정의 모델과 텍스처를 resourcepack/ 아래에 생성한다.
 
-모델 좌표: 총구는 -Z, 위는 +Y, 1단위는 1/16블록. 부품은 좌우 대칭이라 두께만 적는다.
-실행: python3 tools/build_models.py  (numpy, pillow 필요)
+모델 좌표: 총구는 -Z, 위는 +Y, 1단위는 1/16블록. 총의 생김새는 gun_sheets.py에 있다.
+실행: python3 tools/build_models.py  (numpy, pillow, shapely 필요)
 """
 import json
 from pathlib import Path
@@ -10,319 +10,216 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from gun_shapes import corners, evenly, faces, palette
+from gun_sheets import GUNS
+
 ROOT = Path(__file__).resolve().parent.parent / "resourcepack"
 ASSETS = ROOT / "assets" / "zbs"
+SKIN = {"parts": "zbs:item/parts", "particle": "zbs:item/parts"}
 
-# 재질별 16x16 칸을 4x4로 붙인 한 장짜리 텍스처. 이름 순서가 칸 순서다.
-MATERIALS = {
-    #            바탕색      얼룩  긁힘(밝은 줄)  녹
-    "steel":    ("4a4b4a", 5, 5, 0.008),
-    "worn":     ("626260", 6, 7, 0.025),
-    "dark":     ("2b2c2b", 4, 3, 0.00),
-    "polymer":  ("353632", 3, 2, 0.00),
-    "olive":    ("4b5343", 5, 3, 0.00),
-    "wood":     ("6b4a30", 7, 2, 0.00),
-    "walnut":   ("4c3422", 6, 2, 0.00),
-    "brass":    ("a07c3c", 9, 5, 0.00),
-    "copper":   ("8a5434", 8, 4, 0.00),
-    "shell":    ("7e2f26", 6, 2, 0.00),
-    "card":     ("8c7a5a", 7, 0, 0.00),
-    "tin":      ("8d8f8c", 6, 6, 0.02),
-    "label":    ("5f6e74", 6, 2, 0.00),
-    "rust":     ("6e4a36", 12, 3, 0.25),
-    "lens":     ("3c4a4a", 3, 0, 0.00),
-    "blade":    ("9a9c98", 5, 9, 0.015),
+# 종류별 자세. 화면에서 오른손이 있을 자리 (x, y, z), 크기, 3인칭에서 오른손이 있을 자리와 크기
+HOLD = {
+    "p9": ((-3.4, 2.2, -2.7), 0.72, (0, -1.6, -1.0), 0.6),
+    "s12": ((-3.0, 2.2, 3.4), 0.62, (0, -3.6, -1.2), 0.6),
+    "m9": ((-3.0, 2.2, 0.6), 0.62, (0, -2.0, -1.0), 0.55),
+    "r5": ((-3.0, 2.0, 2.6), 0.62, (0, -3.6, -1.2), 0.6),
+    "d7": ((-3.0, 2.1, 2.8), 0.62, (0, -3.6, -1.2), 0.6),
+    "ml": ((-3.0, 2.2, 2.6), 0.60, (0, -3.6, -1.2), 0.6),
+    "fun": ((-3.0, 2.0, 0.6), 0.60, (0, -2.0, -1.0), 0.55),
 }
-CELL = 16
-GRID = 4
+# 덩치 큰 총은 조금 작게, 낮게 들어 오른쪽 시야를 비운다. (화면 속 오른손 자리, 크기)
+SMALLER = {
+    "fun_potato": ((-2.9, 1.5, 0.6), 0.47), "fun_slime": ((-3.0, 1.8, 0.6), 0.51), "fun_dart": ((-3.0, 1.8, 0.6), 0.52),
+    "d7_heavy": ((-3.0, 1.9, 2.4), 0.56),
+}
+# 노리쇠 움직임 (방식, 거리). 적지 않으면 쏠 때마다 저절로 왕복한다.
+BOLTS = {
+    "p9_revolver": ("hammer", 0.7), "s12_pump": ("pump", 4.2), "s12_slug": ("pump", 4.0), "s12_wide": ("pump", 3.4),
+    "s12_double": ("break", 0), "d7_bolt": ("turn", 4.6), "d7_heavy": ("turn", 5.0),
+}
+# 쏜 뒤 손으로 약실을 채우기 시작하는 때(초). build_sounds.py의 rack과 같다.
+RACKS = {"s12_pump": 0.36, "s12_slug": 0.38, "s12_wide": 0.42, "d7_bolt": 0.5, "d7_heavy": 0.62}
+# 탄창이 빠져나가는 쪽 (x, y, z). 적지 않으면 아래로 뺀다.
+MAGS = {
+    "p9_revolver": ("cylinder", (-2.2, -0.6, 0)), "ml_standard": ("ram", (0, 3.0, -13)), "ml_long": ("ram", (0, 2.8, -13)),
+    "fun_potato": ("free", (0, -7, -13)), "fun_slime": ("free", (-3, 12, 0)), "fun_dart": ("free", (4, -12, 2)),
+}
+# 조준기가 슬라이드와 함께 움직이는 권총
+SLIDE_SIGHTS = {"p9_standard", "p9_silent", "p9_burst"}
+# 조준할 때 총 윗면이 닿는 높이. 화면 조준기의 아랫변이 총 위에 얹힌다 (화면 높이의 절반이 1).
+SEAT = {"d7": 0.64, "ml": 0.29, "fun": 0.20}
+# 조준할 때 눈에서 창까지의 거리(블록). 권총은 팔을 뻗는다.
+EYE = {"p9": 0.56}
+YAW = 2  # 손에 든 총이 화면 가운데를 향하도록 트는 각도
 
 
-def texture():
-    rng = np.random.default_rng(4)
-    atlas = np.zeros((CELL * GRID, CELL * GRID, 3))
-    for index, (name, (base, blotch, scratches, rust)) in enumerate(MATERIALS.items()):
-        color = np.array([int(base[i:i + 2], 16) for i in (0, 2, 4)], float)
-        cell = np.tile(color, (CELL, CELL, 1))
-        cell += rng.normal(0, blotch * 0.45, (CELL, CELL, 1))
-        coarse = rng.normal(0, blotch * 0.6, (4, 4))
-        cell += np.kron(coarse, np.ones((4, 4)))[..., None]
-        if name in ("wood", "walnut"):
-            for row in range(CELL):
-                cell[row] *= 1 + 0.13 * np.sin(row * 1.9 + rng.normal(0, 0.4))
-        for _ in range(scratches):
-            y, x, length = rng.integers(CELL), rng.integers(CELL - 4), rng.integers(2, 5)
-            cell[y, x:x + length] += rng.uniform(10, 24)
-        spots = rng.random((CELL, CELL)) < rust
-        cell[spots] = np.array([0x6e, 0x4a, 0x36]) + rng.normal(0, 8, (spots.sum(), 1))
-        r, c = divmod(index, GRID)
-        atlas[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL] = cell
-    return Image.fromarray(atlas.clip(0, 255).astype("uint8"), "RGB")
+def turn(axis, degrees):
+    c, s = np.cos(np.radians(degrees)), np.sin(np.radians(degrees))
+    return np.array([[1, 0, 0], [0, c, -s], [0, s, c]] if axis == "x" else [[c, 0, s], [0, 1, 0], [-s, 0, c]])
 
 
-class Model:
-    def __init__(self):
-        self.elements = []
-
-    def box(self, z0, z1, y0, y1, half, material, tilt=0.0, pivot=None, x=0.0):
-        """tilt는 X축 회전(도). 0이 아니면 pivot=(y, z)를 중심으로 돌린다."""
-        frm = [8 + x - half, y0, z0]
-        to = [8 + x + half, y1, z1]
-        index = list(MATERIALS).index(material)
-        cell_v, cell_u = divmod(index, GRID)
-        size = 16 / GRID
-        dx, dy, dz = 2 * half, y1 - y0, z1 - z0
-        faces = {}
-        for face, (w, h) in {"north": (dx, dy), "south": (dx, dy), "east": (dz, dy), "west": (dz, dy),
-                             "up": (dx, dz), "down": (dx, dz)}.items():
-            # 텍셀 밀도를 면 크기에 맞춘다. 칸을 넘으면 잘라 늘인다.
-            u = min(w * 0.45, size)
-            v = min(h * 0.45, size)
-            offset = (len(self.elements) * 0.37) % 1
-            u0 = cell_u * size + (size - u) * offset
-            v0 = cell_v * size + (size - v) * offset
-            faces[face] = {"uv": [round(t, 3) for t in (u0, v0, u0 + u, v0 + v)], "texture": "#parts"}
-        element = {"from": [round(t, 3) for t in frm], "to": [round(t, 3) for t in to], "faces": faces}
-        if tilt:
-            y, z = pivot
-            element["rotation"] = {"origin": [8, y, z], "axis": "x", "angle": tilt}
-        self.elements.append(element)
-        return self
+def bring(point, to, matrix, scale):
+    """모델의 한 점이 화면의 to에 오게 하는 이동."""
+    return [round(float(t), 3) for t in np.array(to) - matrix @ (np.array(point) - 8) * scale]
 
 
-def pistol():
-    m = Model()
-    m.box(-3.0, 8.6, 9.4, 11.6, 1.05, "steel")            # 슬라이드
-    m.box(-3.0, 1.0, 11.6, 11.8, 0.6, "steel")
-    for i in range(4):                                     # 슬라이드 홈
-        m.box(6.0 + i * 0.6, 6.25 + i * 0.6, 9.8, 11.3, 1.12, "dark")
-    m.box(0.8, 3.6, 10.5, 11.65, 0.75, "worn", x=0.36)     # 배출구
-    m.box(-3.5, -3.0, 10.1, 11.1, 0.5, "dark")             # 총구
-    m.box(-2.4, 8.2, 8.1, 9.4, 0.95, "polymer")            # 프레임
-    m.box(-2.2, 1.2, 7.8, 8.1, 0.7, "polymer")
-    m.box(4.9, 8.2, 2.0, 8.6, 1.0, "polymer", -14, (8.4, 6.5))
-    m.box(5.2, 7.9, 3.0, 7.2, 1.08, "dark", -14, (8.4, 6.5))
-    m.box(4.8, 8.4, 1.4, 2.0, 1.06, "dark", -14, (8.4, 6.5))
-    m.box(1.0, 1.5, 6.0, 8.1, 0.4, "polymer")              # 방아쇠울
-    m.box(1.0, 5.4, 5.6, 6.1, 0.4, "polymer")
-    m.box(3.3, 3.8, 6.5, 8.1, 0.25, "dark", 12, (8.1, 3.5))
-    m.box(-2.5, -2.0, 11.6, 12.2, 0.2, "dark")             # 가늠쇠
-    m.box(7.7, 8.3, 11.6, 12.2, 0.3, "dark", x=-0.5)
-    m.box(7.7, 8.3, 11.6, 12.2, 0.3, "dark", x=0.5)
-    m.box(8.5, 9.1, 10.0, 11.0, 0.3, "worn")               # 공이치기
-    return m
-
-
-def shotgun():
-    m = Model()
-    m.box(-16.0, 6.0, 10.2, 11.7, 0.75, "worn")            # 총열
-    m.box(-16.2, -15.8, 10.4, 11.5, 0.55, "dark")
-    m.box(-15.4, -15.0, 11.7, 12.2, 0.18, "brass")         # 구슬 가늠쇠
-    m.box(-12.6, 6.0, 8.4, 9.9, 0.72, "steel")             # 탄창관
-    m.box(-13.2, -12.6, 8.3, 10.0, 0.8, "dark")
-    m.box(-12.4, -11.8, 8.3, 11.8, 0.85, "steel")          # 고정 고리
-    m.box(-8.6, 0.6, 7.7, 10.3, 1.25, "wood")              # 펌프 손잡이
-    for i in range(6):
-        m.box(-7.8 + i * 1.35, -7.35 + i * 1.35, 7.6, 10.0, 1.32, "walnut")
-    m.box(5.6, 14.0, 8.2, 11.9, 1.1, "steel")              # 기관부
-    m.box(7.6, 11.0, 9.6, 11.2, 1.16, "dark")
-    m.box(7.0, 11.4, 8.0, 8.3, 0.6, "dark")
-    m.box(10.9, 11.4, 6.3, 8.2, 0.35, "steel")
-    m.box(10.9, 14.6, 5.9, 6.4, 0.35, "steel")
-    m.box(12.6, 13.0, 6.7, 8.2, 0.22, "worn", 12, (8.2, 12.8))
-    m.box(13.6, 18.6, 7.4, 10.6, 0.95, "wood", 20, (10.0, 14.0))  # 손목
-    m.box(17.4, 28.2, 5.0, 9.0, 1.05, "wood", 5, (8.4, 17.4))      # 개머리판
-    m.box(19.0, 28.2, 3.8, 5.2, 1.05, "wood", 5, (8.4, 17.4))
-    m.box(28.2, 28.9, 3.6, 9.0, 1.1, "dark", 5, (8.4, 17.4))
-    return m
-
-
-def smg():
-    m = Model()
-    m.box(-2.0, 12.0, 8.6, 11.8, 1.15, "steel")            # 각진 기관부
-    m.box(-2.4, -2.0, 8.8, 11.6, 1.0, "dark")
-    m.box(-6.2, -2.4, 9.7, 10.9, 0.55, "dark")             # 짧은 총열
-    m.box(-7.0, -6.0, 9.5, 11.1, 0.7, "steel")
-    m.box(-1.4, 11.2, 11.8, 12.2, 0.5, "dark")             # 상부 레일
-    for i in range(7):
-        m.box(-1.0 + i * 1.7, -0.3 + i * 1.7, 12.2, 12.5, 0.6, "dark")
-    m.box(-0.8, 0.0, 12.4, 13.9, 0.22, "dark")
-    m.box(9.8, 10.6, 12.4, 13.6, 0.6, "dark")
-    m.box(3.2, 6.4, 9.6, 11.0, 1.2, "dark")                # 배출구
-    m.box(-1.6, 0.8, 4.4, 8.6, 0.75, "polymer", 6, (8.6, -0.4))  # 앞 손잡이
-    m.box(3.0, 5.6, 7.2, 8.8, 0.95, "steel")               # 탄창 삽입구
-    m.box(3.3, 5.3, -2.6, 7.4, 0.7, "worn")                # 길고 곧은 탄창
-    m.box(3.1, 5.5, -3.1, -2.5, 0.8, "dark")
-    m.box(8.6, 11.4, 2.8, 8.8, 0.9, "polymer", -16, (8.6, 10.0))
-    m.box(5.6, 6.0, 6.4, 8.6, 0.35, "steel")
-    m.box(5.6, 9.2, 6.0, 6.4, 0.35, "steel")
-    m.box(7.2, 7.6, 6.9, 8.6, 0.22, "worn", 12, (8.6, 7.4))
-    m.box(12.0, 21.0, 10.6, 11.2, 0.28, "worn", x=-0.75)   # 철사 개머리판
-    m.box(12.0, 21.0, 10.6, 11.2, 0.28, "worn", x=0.75)
-    m.box(12.0, 21.2, 7.4, 7.9, 0.28, "worn", -9, (8.6, 12.0))
-    m.box(20.6, 21.4, 5.2, 11.4, 1.0, "dark")
-    return m
-
-
-def rifle():
-    m = Model()
-    m.box(-15.0, -4.0, 10.0, 10.9, 0.45, "dark")           # 총열
-    m.box(-17.4, -15.0, 9.7, 11.2, 0.72, "steel")          # 소염기
-    m.box(-16.8, -16.4, 9.6, 11.3, 0.78, "dark")
-    m.box(-15.9, -15.5, 9.6, 11.3, 0.78, "dark")
-    m.box(-11.0, -10.0, 9.4, 14.0, 0.35, "steel")          # 삼각 가늠쇠
-    m.box(-10.0, -8.6, 9.4, 12.4, 0.35, "steel")
-    m.box(-9.0, 3.0, 8.7, 12.0, 1.2, "olive")              # 총열덮개
-    for i in range(5):
-        m.box(-7.8 + i * 2.1, -6.8 + i * 2.1, 9.4, 11.3, 1.26, "dark")
-    m.box(3.0, 13.6, 8.6, 11.9, 1.05, "steel")             # 기관부
-    m.box(6.8, 10.0, 9.9, 11.2, 1.12, "worn")
-    m.box(3.4, 13.0, 11.9, 12.3, 0.5, "dark")
-    m.box(4.6, 5.4, 12.3, 13.8, 0.4, "steel")              # 운반 손잡이
-    m.box(11.2, 12.0, 12.3, 13.8, 0.4, "steel")
-    m.box(4.0, 12.6, 13.6, 14.4, 0.45, "steel")
-    m.box(4.8, 7.8, 7.4, 8.8, 0.9, "steel")                # 탄창 삽입구
-    m.box(5.0, 7.6, 5.0, 7.6, 0.7, "worn")                 # 휜 탄창 세 토막
-    m.box(4.95, 7.55, 2.2, 5.4, 0.69, "worn", 11, (5.2, 6.3))
-    m.box(4.4, 7.0, -0.6, 2.7, 0.68, "worn", 22, (2.6, 5.7))
-    m.box(11.0, 13.6, 2.6, 8.8, 0.85, "polymer", -20, (8.6, 12.0))
-    m.box(8.4, 8.8, 6.3, 8.6, 0.32, "steel")
-    m.box(8.4, 11.8, 5.9, 6.3, 0.32, "steel")
-    m.box(9.8, 10.2, 6.8, 8.6, 0.22, "dark", 12, (8.6, 10.0))
-    m.box(13.6, 18.0, 9.7, 11.1, 0.65, "dark")             # 완충관
-    m.box(17.0, 25.4, 9.0, 11.6, 0.95, "olive")            # 개머리판
-    m.box(20.4, 25.4, 5.6, 9.2, 0.85, "olive", 0)
-    m.box(17.6, 21.4, 7.6, 9.2, 0.7, "olive", -18, (9.0, 21.0))
-    m.box(25.4, 26.1, 5.2, 11.7, 0.95, "dark")
-    return m
-
-
-def marksman():
-    m = Model()
-    m.box(-16.0, 3.0, 9.8, 10.8, 0.5, "dark")              # 긴 총열
-    m.box(-16.0, -13.2, 9.4, 11.2, 0.8, "steel")           # 제퇴기
-    m.box(-15.4, -14.9, 9.9, 10.7, 0.86, "dark")
-    m.box(-14.4, -13.9, 9.9, 10.7, 0.86, "dark")
-    m.box(-5.4, 9.0, 8.0, 10.2, 1.05, "walnut")            # 목제 총몸
-    m.box(-6.2, -5.4, 8.2, 10.0, 0.9, "dark")
-    m.box(-4.6, 6.0, 6.9, 7.4, 0.28, "worn", x=-0.7)       # 접힌 양각대
-    m.box(-4.6, 6.0, 6.9, 7.4, 0.28, "worn", x=0.7)
-    m.box(-5.0, -4.2, 6.8, 8.2, 0.95, "dark")
-    m.box(3.0, 13.4, 9.4, 11.6, 0.95, "steel")             # 기관부
-    m.box(8.2, 11.6, 10.0, 11.2, 1.02, "worn")
-    m.box(11.0, 11.7, 10.0, 10.6, 0.9, "worn", x=1.6)      # 노리쇠 손잡이
-    m.box(10.8, 11.9, 9.7, 10.8, 0.45, "dark", x=2.6)
-    m.box(4.6, 5.8, 11.6, 13.0, 0.7, "dark")               # 조준경 받침
-    m.box(10.4, 11.6, 11.6, 13.0, 0.7, "dark")
-    m.box(2.6, 13.4, 13.0, 14.6, 0.8, "dark")              # 조준경
-    m.box(-1.6, 2.8, 12.5, 15.1, 1.3, "steel")
-    m.box(-1.75, -1.6, 12.9, 14.7, 0.9, "lens")
-    m.box(13.2, 16.4, 12.6, 15.0, 1.2, "steel")
-    m.box(16.4, 16.55, 13.0, 14.6, 0.8, "lens")
-    m.box(7.2, 8.8, 14.6, 15.6, 0.7, "worn")
-    m.box(5.0, 8.6, 5.4, 8.2, 0.75, "steel")               # 짧은 상자 탄창
-    m.box(9.4, 9.8, 6.2, 8.4, 0.32, "steel")
-    m.box(9.4, 12.6, 5.8, 6.2, 0.32, "steel")
-    m.box(9.0, 14.0, 7.8, 9.6, 1.0, "walnut")
-    m.box(12.6, 15.4, 3.4, 9.0, 0.9, "walnut", -24, (8.8, 13.8))
-    m.box(14.0, 27.0, 8.6, 10.4, 0.95, "walnut")           # 구멍 뚫린 개머리판
-    m.box(16.4, 23.4, 10.4, 11.6, 0.8, "olive")
-    m.box(23.6, 27.0, 4.4, 8.8, 0.9, "walnut")
-    m.box(16.6, 24.4, 5.0, 6.4, 0.7, "walnut", -8, (5.6, 24.0))
-    m.box(27.0, 27.8, 4.0, 10.8, 1.0, "dark")
-    return m
-
-
-def cartridges(case, tip, radius, height, tip_height, count):
-    """종이 상자 위로 탄이 몇 발 드러난 모양."""
-    m = Model()
-    m.box(4.0, 12.0, 1.0, 6.0, 5.0, "card")
-    m.box(3.9, 12.1, 2.2, 4.4, 5.05, "label" if tip != "shell" else "shell")
-    step = 9.0 / count
-    for row in range(2):
-        for i in range(count):
-            if (row, i) in ((0, count - 1), (1, 0)):
-                continue                                    # 빠진 자리
-            x = -4.5 + step * (i + 0.5)
-            z = 5.9 + row * 3.8
-            m.box(z - radius, z + radius, 6.0, 6.0 + height, radius, case, x=x)
-            m.box(z - radius * 0.7, z + radius * 0.7, 6.0 + height, 6.0 + height + tip_height, radius * 0.7, tip,
-                  x=x)
-    return m
-
-
-def canned_tuna():
-    m = Model()
-    m.box(3.4, 12.6, 1.0, 5.0, 3.0, "tin")
-    m.box(5.0, 11.0, 1.0, 5.0, 4.6, "tin")
-    m.box(3.3, 12.7, 1.8, 4.2, 3.05, "label")
-    m.box(4.9, 11.1, 1.8, 4.2, 4.65, "label")
-    m.box(5.0, 11.0, 5.0, 5.3, 3.0, "worn")
-    m.box(8.0, 11.4, 5.3, 5.6, 0.7, "tin")
-    return m
-
-
-def crackers():
-    m = Model()
-    m.box(5.6, 10.4, 1.0, 11.0, 3.8, "olive")
-    m.box(5.5, 10.5, 4.0, 7.6, 3.85, "card")
-    m.box(7.2, 8.8, 11.0, 12.4, 3.6, "olive")
-    m.box(7.0, 9.0, 12.2, 12.6, 3.7, "dark")
-    return m
-
-
-def pipe():
-    m = Model()
-    m.box(-9.0, 13.0, 7.3, 8.7, 0.7, "rust")
-    m.box(-10.6, -8.0, 6.9, 9.1, 1.1, "worn")
-    m.box(-10.6, -8.4, 4.6, 7.0, 1.0, "worn")
-    m.box(7.0, 13.2, 7.1, 8.9, 0.9, "card")
-    return m
-
-
-def kitchen_knife():
-    m = Model()
-    m.box(-7.0, 5.0, 7.0, 9.6, 0.18, "blade")
-    m.box(-9.0, -7.0, 8.0, 9.6, 0.18, "blade")
-    m.box(-10.2, -9.0, 8.9, 9.6, 0.18, "blade")
-    m.box(5.0, 5.8, 7.0, 9.6, 0.5, "steel")
-    m.box(5.8, 13.0, 7.4, 9.5, 0.6, "walnut")
-    for z in (7.2, 9.4, 11.6):
-        m.box(z, z + 0.5, 8.2, 8.7, 0.65, "brass")
-    return m
-
-
-def display(first, third, gui_scale, gui_shift=(0, 0), scale_third=0.55, gui_rotation=(25, 125, 0),
-            ground=0.4):
-    """first·third는 (이동 x, y, z, 크기). 회전은 총구가 앞을 향하도록 고정한다."""
-    fx, fy, fz, fs = first
-    tx, ty, tz = third
+def display(gun, hold):
+    """손잡이를 기준으로 자세를 맞춘다. 총마다 길이가 달라도 손은 같은 자리에 있다."""
+    at, size, worn_at, worn = hold
+    grip = (8, gun.right[1], gun.right[0])
+    first = {"rotation": [0, YAW, 0], "translation": bring(grip, at, turn("y", YAW), size), "scale": [size] * 3}
+    other = {"rotation": [75, 0, 0], "translation": bring(grip, worn_at, turn("x", 75), worn), "scale": [worn] * 3}
+    points = np.concatenate([corners(e) for e in gun.elements])
+    low, high = points.min(0), points.max(0)
+    icon = round(min(1, 15 / (high - low).max()), 3)
+    flat = {"rotation": [0, 90, 0], "translation": bring((low + high) / 2, (0, 0, 0), turn("y", 90), icon), "scale": [icon] * 3}
     return {
-        "firstperson_righthand": {"rotation": [0, 2, 0], "translation": [fx, fy, fz], "scale": [fs] * 3},
-        "firstperson_lefthand": {"rotation": [0, 2, 0], "translation": [fx, fy, fz], "scale": [fs] * 3},
-        "thirdperson_righthand": {"rotation": [75, 0, 0], "translation": [tx, ty, tz], "scale": [scale_third] * 3},
-        "thirdperson_lefthand": {"rotation": [75, 0, 0], "translation": [tx, ty, tz], "scale": [scale_third] * 3},
-        "gui": {"rotation": list(gui_rotation), "translation": [*gui_shift, 0], "scale": [gui_scale] * 3},
-        "ground": {"rotation": [0, 0, 90], "translation": [0, 1, 0], "scale": [ground] * 3},
-        "fixed": {"rotation": [0, 90, 0], "translation": [0, 0, 0], "scale": [gui_scale] * 3},
+        "firstperson_righthand": first, "firstperson_lefthand": first,
+        "thirdperson_righthand": other, "thirdperson_lefthand": other, "gui": flat, "fixed": flat,
+        "ground": {"rotation": [0, 0, 90], "translation": [0, 1, 0], "scale": [0.4] * 3},
     }
 
 
-SMALL = display((0, 3, 0, 0.45), (0, 3, 1), 0.95, (0, 2), 0.35, (30, 225, 0))
-ITEMS = {
-    "pistol": (pistol, display((-3.4, 4.0, -1.0, 0.72), (0, 1.5, 1.0), 1.0, (2.0, 0.5), 0.5)),
-    "shotgun": (shotgun, display((-3.0, 3.4, -1.0, 0.62), (0, 0.5, 1.5), 0.40, (-0.1, 0), 0.6)),
-    "smg": (smg, display((-3.0, 3.6, -1.5, 0.62), (0, 1.0, 1.0), 0.56, (0.2, 1.0), 0.55)),
-    "rifle": (rifle, display((-3.0, 3.2, -1.0, 0.62), (0, 0.5, 1.5), 0.42, (0.4, 0), 0.6)),
-    "marksman": (marksman, display((-3.0, 3.0, -1.0, 0.62), (0, 0.5, 1.5), 0.40, (0.2, -0.5), 0.6)),
-    "ammo_9mm": (lambda: cartridges("brass", "copper", 0.6, 1.6, 1.0, 5), SMALL),
-    "ammo_12g": (lambda: cartridges("brass", "shell", 1.15, 1.0, 3.2, 3), SMALL),
-    "ammo_556": (lambda: cartridges("brass", "copper", 0.5, 3.2, 1.6, 6), SMALL),
-    "ammo_762": (lambda: cartridges("brass", "copper", 0.75, 3.8, 2.2, 4), SMALL),
-    "canned_tuna": (canned_tuna, SMALL),
-    "crackers": (crackers, SMALL),
-    "pipe": (pipe, display((0, 3, 0, 0.7), (0, 2, 1), 0.6, (0, 0), 0.75, (25, 125, 0))),
-    "kitchen_knife": (kitchen_knife, display((0, 3.5, 0, 0.55), (0, 2, 1), 0.68, (0, 0), 0.6, (25, 125, 0))),
-}
+def aim_display(gun, scale):
+    # 클라이언트의 손 위치 (0.56, -0.52, -0.72)를 상쇄하고 조준기를 눈앞에 둔다.
+    eye = EYE.get(gun.kind, 0.42)
+    away = 16 * (0.72 - eye) - (gun.lens - 8) * scale
+    drop = SEAT.get(gun.kind, 0.30) * np.tan(np.radians(35)) * eye * 16
+    move = {"rotation": [0, 0, 0], "scale": [scale] * 3,
+            "translation": [round(-0.56 * 16, 3), round(0.52 * 16 - (gun.rail - 8) * scale - drop, 3), round(away, 3)]}
+    left = {**move, "translation": [-move["translation"][0], *move["translation"][1:]]}
+    return {"firstperson_righthand": move, "firstperson_lefthand": left}
+
+
+def flash_model(gun, shown, size):
+    """총구 화염. 모델은 한가운데에 만들고 표시 위치를 총구만큼 옮긴다."""
+    whole = {"uv": [0, 0, 16, 16], "texture": "#flash"}
+    r = size / 2
+    elements = [{"from": [8 - r, 8 - r, 8], "to": [8 + r, 8 + r, 8], "faces": {"north": whole, "south": whole}}]
+    for side, faces in (([0, r], ("east", "west")), ([r, 0], ("up", "down"))):
+        elements.append({"from": [8 - side[0], 8 - side[1], 8 - size * 0.9],
+                         "to": [8 + side[0], 8 + side[1], 8 + size * 0.1], "faces": {f: whole for f in faces}})
+    for element in elements:
+        element["light_emission"] = 15
+        element["shade"] = False
+    held = shown["firstperson_righthand"]
+    move = np.array([0, gun.muzzle[1] - 8, gun.muzzle[0] - 8]) * held["scale"]
+    first = {**held, "translation": [round(float(t), 3) for t in np.array(held["translation"]) + turn("y", YAW) @ move]}
+    return {"textures": {"flash": "zbs:item/flash", "particle": "zbs:item/flash"}, "elements": elements,
+            "display": {"firstperson_righthand": first, "firstperson_lefthand": first}}
+
+
+def flash_texture():
+    size = 32
+    grid = (np.arange(size) + 0.5) / size * 2 - 1
+    x, y = np.meshgrid(grid, grid)
+    radius, angle = np.hypot(x, y), np.arctan2(y, x)
+    reach = 0.42 + 0.34 * np.abs(np.cos(angle * 2.5 + 0.4)) ** 3 + 0.16 * np.abs(np.sin(angle * 4 + 1)) ** 2
+    heat = np.clip(1 - radius / reach, 0, 1)
+    image = np.zeros((size, size, 4))
+    image[..., 0] = 255
+    image[..., 1] = 150 + 105 * np.clip(heat * 2.2, 0, 1)
+    image[..., 2] = 50 + 190 * np.clip(heat * 2.4 - 0.5, 0, 1)
+    image[..., 3] = np.where(heat > 0.06, 255 * np.clip(0.35 + heat * 1.6, 0, 1), 0)
+    return Image.fromarray(image.astype("uint8"), "RGBA")
+
+
+def hole_texture():
+    size = 16
+    rng = np.random.default_rng(9)
+    grid = np.arange(size) + 0.5 - size / 2
+    x, y = np.meshgrid(grid, grid)
+    radius = np.hypot(x, y) + rng.normal(0, 0.5, (size, size))
+    image = np.zeros((size, size, 4))
+    image[radius < 6.4] = [92, 88, 82, 150]
+    image[radius < 4.4] = [48, 45, 42, 235]
+    image[radius < 2.6] = [14, 13, 12, 255]
+    return Image.fromarray(image.astype("uint8"), "RGBA")
+
+
+def rig(name, gun):
+    """모드가 손과 부품을 놓을 자리. 좌표는 모델과 같다."""
+    def of(part):
+        found = [corners(e) for e, p in zip(gun.elements, gun.parts) if p == part]
+        return np.concatenate(found) if found else None
+
+    bolt, mag = of("bolt"), of("mag")
+    data = {"right": [8, gun.right[1], gun.right[0]], "left": [8, gun.left[1], gun.left[0]],
+            "half": gun.half, "grip": gun.hold, "muzzle": [8, gun.muzzle[1], gun.muzzle[0]]}
+    if name in SLIDE_SIGHTS:
+        data["slides"] = True
+    if "sight" in gun.parts:
+        data["sights"] = True
+    if bolt is not None:
+        style, travel = BOLTS.get(name, ("slide", 2.4 if name[:2] == "p9" else 2.8))
+        low, high = bolt.min(0), bolt.max(0)
+        middle = (low + high) / 2
+        data |= {"bolt": style, "travel": travel, "rack": RACKS.get(name, 0), "handle": [high[0], middle[1], middle[2]]}
+        # 부품이 도는 축. 따로 적지 않은 총은 부품의 가운데를 돈다.
+        data["hinge"] = [8, *gun.hinge[::-1]] if gun.hinge else [8, middle[1], middle[2]]
+    if mag is not None:
+        style, out = MAGS.get(name, ("box", (0, -15, 4)))
+        low = mag[mag[:, 1] < mag[:, 1].min() + 2.5]
+        data |= {"mag": style, "out": out, "hold": [8, mag[:, 1].min() + 0.8, low[:, 2].mean()],
+                 "axis": [8, (mag[:, 1].min() + mag[:, 1].max()) / 2, 8]}
+    return json.loads(json.dumps(data, default=float), parse_float=lambda x: round(float(x), 3))
+
+
+def solid(boxes):
+    """손이나 탄피처럼 가운데(8, 8, 8)를 기준으로 만든 작은 모델."""
+    elements = [evenly({"from": [round(8 + t, 3) for t in (x0, y0, z0)], "to": [round(8 + t, 3) for t in (x1, y1, z1)],
+                        "faces": faces(material)}) for x0, x1, y0, y1, z0, z1, material in boxes]
+    return {"textures": SKIN, "elements": elements,
+            "display": {"firstperson_righthand": {"scale": [1, 1, 1]}, "firstperson_lefthand": {"scale": [1, 1, 1]}}}
+
+
+def hands():
+    """각진 전술 장갑. 손등은 차콜, 손가락은 검정."""
+    # 세운 손잡이를 쥔 주먹. 방아쇠는 -Z 쪽이다.
+    fist = [(-1.15, 1.4, -1.9, 1.7, -0.9, 1.7, "charcoal"), (1.4, 1.65, -1.2, 1.2, -0.5, 1.3, "jet"),
+            (-1.6, -1.05, 1.0, 1.8, -0.9, 1.4, "jet"), (-1.05, 1.2, -1.6, 1.3, 1.7, 2.6, "charcoal")]
+    for i in range(4):
+        y = -1.85 + i * 0.9
+        fist += [(-1.55, 1.5, y, y + 0.78, -1.75, -0.85, "jet"), (-1.6, -1.1, y, y + 0.78, -1.2, 0.3, "jet")]
+    # 아래에서 받친 손. 위쪽 y=0이 총 밑면이다.
+    cup = [(-1.35, 1.35, -1.25, 0.0, -1.9, 1.8, "charcoal"), (-0.9, 0.9, -1.5, -1.2, -1.2, 1.1, "jet"),
+           (-1.75, -1.15, -1.0, 1.5, -0.9, 0.1, "jet"), (-1.1, 1.1, -1.4, -0.1, 1.7, 2.8, "charcoal")]
+    for i in range(4):
+        z = -1.9 + i * 0.95
+        cup.append((1.15, 1.75, -1.0, 1.4 - 0.12 * abs(i - 1.5), z, z + 0.82, "jet"))
+    return fist, cup
+
+
+# 손목 띠, 밝은 줄 하나, 무늬 없는 소매
+ARM = [(-1.25, 1.25, -1.15, 1.15, -0.6, 1.4, "charcoal"), (-1.5, 1.5, -1.4, 1.4, 1.2, 2.4, "jet"),
+       (-1.65, 1.65, -1.55, 1.55, 2.4, 6.4, "charcoal"), (-1.75, 1.75, -1.65, 1.65, 6.4, 7.1, "white"),
+       (-1.85, 1.85, -1.75, 1.75, 7.1, 15.0, "charcoal")]
+
+
+def smoke_texture(step):
+    size = 32
+    rng = np.random.default_rng(20 + step)
+    grid = (np.arange(size) + 0.5) / size * 2 - 1
+    x, y = np.meshgrid(grid, grid)
+    puff = np.zeros((size, size))
+    for _ in range(9):
+        a, r = rng.uniform(0, 2 * np.pi), rng.uniform(0.0, 0.45)
+        puff += np.exp(-((x - r * np.cos(a)) ** 2 + (y - r * np.sin(a)) ** 2) / 0.05)
+    puff *= np.clip(1.15 - np.hypot(x, y), 0, 1)
+    puff = np.floor(np.clip(puff / puff.max(), 0, 1) * 5) / 5
+    image = np.zeros((size, size, 4))
+    image[..., :3] = (188, 184, 176)
+    image[..., 3] = puff * (120, 84, 50, 24)[step]
+    return Image.fromarray(image.astype("uint8"), "RGBA")
+
+
+def card(texture, glow=15):
+    """가운데를 기준으로 눈을 마주 보는 판 하나."""
+    face = {"uv": [0, 0, 16, 16], "texture": "#card"}
+    return {"textures": {"card": f"zbs:item/{texture}", "particle": f"zbs:item/{texture}"},
+            "elements": [{"from": [0, 0, 8], "to": [16, 16, 8], "faces": {"south": face},
+                          "light_emission": glow, "shade": False}],
+            "display": {"firstperson_righthand": {"scale": [1, 1, 1]}, "firstperson_lefthand": {"scale": [1, 1, 1]}}}
 
 
 def write(path, data):
@@ -330,18 +227,53 @@ def write(path, data):
     path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
 
 
+def item(name, model):
+    write(ASSETS / "models" / "item" / f"{name}.json", model)
+    # 꺼내는 동작은 모드가 직접 그린다.
+    write(ASSETS / "items" / f"{name}.json",
+          {"model": {"type": "minecraft:model", "model": f"zbs:item/{name}"}, "hand_animation_on_swap": False})
+
+
 def main():
-    path = ASSETS / "textures" / "item" / "parts.png"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    texture().save(path)
-    for name, (build, transforms) in ITEMS.items():
-        write(ASSETS / "models" / "item" / f"{name}.json",
-              {"textures": {"parts": "zbs:item/parts", "particle": "zbs:item/parts"},
-               "elements": build().elements, "display": transforms})
-        # 장전 수가 바뀔 때마다 총을 다시 꺼내는 동작이 나오지 않게 한다.
-        write(ASSETS / "items" / f"{name}.json",
-              {"model": {"type": "minecraft:model", "model": f"zbs:item/{name}"},
-               "hand_animation_on_swap": False})
+    for old in [*(ASSETS / "models" / "item").glob("*.json"), *(ASSETS / "items").glob("*.json")]:
+        old.unlink()
+    pictures = ASSETS / "textures" / "item"
+    pictures.mkdir(parents=True, exist_ok=True)
+    for old in pictures.glob("*.png"):
+        old.unlink()
+    flash_texture().save(pictures / "flash.png")
+    hole_texture().save(pictures / "hole.png")
+    palette().save(pictures / "parts.png")
+    for step in range(4):
+        smoke_texture(step).save(pictures / f"smoke_{step}.png")
+        item(f"smoke_{step}", card(f"smoke_{step}", 0))
+    rigs = {}
+    fist, cup = hands()
+    item("hand_fist", solid(fist))
+    item("hand_cup", solid(cup))
+    item("arm", solid(ARM))
+    item("casing_brass", solid([(-0.3, 0.3, -0.3, 0.3, -0.9, 0.7, "brass"), (-0.36, 0.36, -0.36, 0.36, 0.7, 0.9, "brass")]))
+    item("casing_shell", solid([(-0.5, 0.5, -0.5, 0.5, -1.4, 0.7, "red"), (-0.55, 0.55, -0.55, 0.55, 0.6, 1.2, "brass")]))
+    for name, build in GUNS.items():
+        gun = build()
+        gun.kind = name.split("_")[0]
+        hold = HOLD[gun.kind]
+        hold = (*SMALLER.get(name, hold[:2]), *hold[2:])
+        shown = display(gun, hold)
+        rigs[name] = rig(name, gun)
+        for part in ("body", "bolt", "mag", "sight"):
+            elements = [evenly(e) for e, p in zip(gun.elements, gun.parts) if p == part]
+            if elements:
+                item(f"{name}_{part}", {"textures": SKIN, "elements": elements, "display": shown})
+        item(name, {"textures": SKIN, "elements": [evenly(e) for e in gun.elements], "display": shown})
+        # 모드는 조준 자세를 이 모델의 display에서 읽는다.
+        write(ASSETS / "models" / "item" / f"{name}_aim.json",
+              {"parent": f"zbs:item/{name}", "display": aim_display(gun, hold[1])})
+        item(f"{name}_flash", flash_model(gun, shown, 14 if name[:2] in ("s1", "ml", "d7") else 10))
+    write(ASSETS / "rigs.json", rigs)
+    face = {"uv": [0, 0, 16, 16], "texture": "#hole"}
+    item("bullet_hole", {"textures": {"hole": "zbs:item/hole", "particle": "zbs:item/hole"},
+                         "elements": [{"from": [0, 0, 8], "to": [16, 16, 8], "faces": {"north": face, "south": face}}]})
     write(ROOT / "pack.mcmeta",
           {"pack": {"description": "ZBS", "min_format": 104, "max_format": 104}})
 

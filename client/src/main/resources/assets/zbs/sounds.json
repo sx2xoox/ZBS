@@ -1,0 +1,786 @@
+{
+ "gun.p9_standard": {
+  "sounds": [
+   "zbs:gun/p9_standard_0",
+   "zbs:gun/p9_standard_1",
+   "zbs:gun/p9_standard_2"
+  ]
+ },
+ "gun.p9_silent": {
+  "sounds": [
+   "zbs:gun/p9_silent_0",
+   "zbs:gun/p9_silent_1",
+   "zbs:gun/p9_silent_2"
+  ]
+ },
+ "gun.p9_revolver": {
+  "sounds": [
+   "zbs:gun/p9_revolver_0",
+   "zbs:gun/p9_revolver_1",
+   "zbs:gun/p9_revolver_2"
+  ]
+ },
+ "gun.p9_burst": {
+  "sounds": [
+   "zbs:gun/p9_burst_0",
+   "zbs:gun/p9_burst_1",
+   "zbs:gun/p9_burst_2"
+  ]
+ },
+ "gun.p9_rapid": {
+  "sounds": [
+   "zbs:gun/p9_rapid_0",
+   "zbs:gun/p9_rapid_1",
+   "zbs:gun/p9_rapid_2"
+  ]
+ },
+ "gun.s12_pump": {
+  "sounds": [
+   "zbs:gun/s12_pump_0",
+   "zbs:gun/s12_pump_1",
+   "zbs:gun/s12_pump_2"
+  ]
+ },
+ "gun.s12_double": {
+  "sounds": [
+   "zbs:gun/s12_double_0",
+   "zbs:gun/s12_double_1",
+   "zbs:gun/s12_double_2"
+  ]
+ },
+ "gun.s12_slug": {
+  "sounds": [
+   "zbs:gun/s12_slug_0",
+   "zbs:gun/s12_slug_1",
+   "zbs:gun/s12_slug_2"
+  ]
+ },
+ "gun.s12_auto": {
+  "sounds": [
+   "zbs:gun/s12_auto_0",
+   "zbs:gun/s12_auto_1",
+   "zbs:gun/s12_auto_2"
+  ]
+ },
+ "gun.s12_wide": {
+  "sounds": [
+   "zbs:gun/s12_wide_0",
+   "zbs:gun/s12_wide_1",
+   "zbs:gun/s12_wide_2"
+  ]
+ },
+ "gun.m9_standard": {
+  "sounds": [
+   "zbs:gun/m9_standard_0",
+   "zbs:gun/m9_standard_1",
+   "zbs:gun/m9_standard_2"
+  ]
+ },
+ "gun.m9_rapid": {
+  "sounds": [
+   "zbs:gun/m9_rapid_0",
+   "zbs:gun/m9_rapid_1",
+   "zbs:gun/m9_rapid_2"
+  ]
+ },
+ "gun.m9_silent": {
+  "sounds": [
+   "zbs:gun/m9_silent_0",
+   "zbs:gun/m9_silent_1",
+   "zbs:gun/m9_silent_2"
+  ]
+ },
+ "gun.m9_drum": {
+  "sounds": [
+   "zbs:gun/m9_drum_0",
+   "zbs:gun/m9_drum_1",
+   "zbs:gun/m9_drum_2"
+  ]
+ },
+ "gun.m9_assault": {
+  "sounds": [
+   "zbs:gun/m9_assault_0",
+   "zbs:gun/m9_assault_1",
+   "zbs:gun/m9_assault_2"
+  ]
+ },
+ "gun.r5_standard": {
+  "sounds": [
+   "zbs:gun/r5_standard_0",
+   "zbs:gun/r5_standard_1",
+   "zbs:gun/r5_standard_2"
+  ]
+ },
+ "gun.r5_precise": {
+  "sounds": [
+   "zbs:gun/r5_precise_0",
+   "zbs:gun/r5_precise_1",
+   "zbs:gun/r5_precise_2"
+  ]
+ },
+ "gun.r5_short": {
+  "sounds": [
+   "zbs:gun/r5_short_0",
+   "zbs:gun/r5_short_1",
+   "zbs:gun/r5_short_2"
+  ]
+ },
+ "gun.r5_burst": {
+  "sounds": [
+   "zbs:gun/r5_burst_0",
+   "zbs:gun/r5_burst_1",
+   "zbs:gun/r5_burst_2"
+  ]
+ },
+ "gun.r5_heavy": {
+  "sounds": [
+   "zbs:gun/r5_heavy_0",
+   "zbs:gun/r5_heavy_1",
+   "zbs:gun/r5_heavy_2"
+  ]
+ },
+ "gun.d7_standard": {
+  "sounds": [
+   "zbs:gun/d7_standard_0",
+   "zbs:gun/d7_standard_1",
+   "zbs:gun/d7_standard_2"
+  ]
+ },
+ "gun.d7_bolt": {
+  "sounds": [
+   "zbs:gun/d7_bolt_0",
+   "zbs:gun/d7_bolt_1",
+   "zbs:gun/d7_bolt_2"
+  ]
+ },
+ "gun.d7_light": {
+  "sounds": [
+   "zbs:gun/d7_light_0",
+   "zbs:gun/d7_light_1",
+   "zbs:gun/d7_light_2"
+  ]
+ },
+ "gun.d7_heavy": {
+  "sounds": [
+   "zbs:gun/d7_heavy_0",
+   "zbs:gun/d7_heavy_1",
+   "zbs:gun/d7_heavy_2"
+  ]
+ },
+ "gun.d7_silent": {
+  "sounds": [
+   "zbs:gun/d7_silent_0",
+   "zbs:gun/d7_silent_1",
+   "zbs:gun/d7_silent_2"
+  ]
+ },
+ "gun.ml_standard": {
+  "sounds": [
+   "zbs:gun/ml_standard_0",
+   "zbs:gun/ml_standard_1",
+   "zbs:gun/ml_standard_2"
+  ]
+ },
+ "gun.ml_twin": {
+  "sounds": [
+   "zbs:gun/ml_twin_0",
+   "zbs:gun/ml_twin_1",
+   "zbs:gun/ml_twin_2"
+  ]
+ },
+ "gun.ml_long": {
+  "sounds": [
+   "zbs:gun/ml_long_0",
+   "zbs:gun/ml_long_1",
+   "zbs:gun/ml_long_2"
+  ]
+ },
+ "gun.ml_blunderbuss": {
+  "sounds": [
+   "zbs:gun/ml_blunderbuss_0",
+   "zbs:gun/ml_blunderbuss_1",
+   "zbs:gun/ml_blunderbuss_2"
+  ]
+ },
+ "gun.ml_siege": {
+  "sounds": [
+   "zbs:gun/ml_siege_0",
+   "zbs:gun/ml_siege_1",
+   "zbs:gun/ml_siege_2"
+  ]
+ },
+ "gun.fun_potato": {
+  "sounds": [
+   "zbs:gun/fun_potato_0",
+   "zbs:gun/fun_potato_1",
+   "zbs:gun/fun_potato_2"
+  ]
+ },
+ "gun.fun_slime": {
+  "sounds": [
+   "zbs:gun/fun_slime_0",
+   "zbs:gun/fun_slime_1",
+   "zbs:gun/fun_slime_2"
+  ]
+ },
+ "gun.fun_air": {
+  "sounds": [
+   "zbs:gun/fun_air_0",
+   "zbs:gun/fun_air_1",
+   "zbs:gun/fun_air_2"
+  ]
+ },
+ "gun.fun_popper": {
+  "sounds": [
+   "zbs:gun/fun_popper_0",
+   "zbs:gun/fun_popper_1",
+   "zbs:gun/fun_popper_2"
+  ]
+ },
+ "gun.fun_dart": {
+  "sounds": [
+   "zbs:gun/fun_dart_0",
+   "zbs:gun/fun_dart_1",
+   "zbs:gun/fun_dart_2"
+  ]
+ },
+ "part.mag_out": {
+  "sounds": [
+   "zbs:part/mag_out_0",
+   "zbs:part/mag_out_1",
+   "zbs:part/mag_out_2"
+  ]
+ },
+ "part.mag_in": {
+  "sounds": [
+   "zbs:part/mag_in_0",
+   "zbs:part/mag_in_1",
+   "zbs:part/mag_in_2"
+  ]
+ },
+ "part.slide": {
+  "sounds": [
+   "zbs:part/slide_0",
+   "zbs:part/slide_1",
+   "zbs:part/slide_2"
+  ]
+ },
+ "part.bolt": {
+  "sounds": [
+   "zbs:part/bolt_0",
+   "zbs:part/bolt_1",
+   "zbs:part/bolt_2"
+  ]
+ },
+ "part.cylinder_open": {
+  "sounds": [
+   "zbs:part/cylinder_open_0",
+   "zbs:part/cylinder_open_1",
+   "zbs:part/cylinder_open_2"
+  ]
+ },
+ "part.shells_drop": {
+  "sounds": [
+   "zbs:part/shells_drop_0",
+   "zbs:part/shells_drop_1",
+   "zbs:part/shells_drop_2"
+  ]
+ },
+ "part.rounds_in": {
+  "sounds": [
+   "zbs:part/rounds_in_0",
+   "zbs:part/rounds_in_1",
+   "zbs:part/rounds_in_2"
+  ]
+ },
+ "part.cylinder_close": {
+  "sounds": [
+   "zbs:part/cylinder_close_0",
+   "zbs:part/cylinder_close_1",
+   "zbs:part/cylinder_close_2"
+  ]
+ },
+ "part.shell_in": {
+  "sounds": [
+   "zbs:part/shell_in_0",
+   "zbs:part/shell_in_1",
+   "zbs:part/shell_in_2"
+  ]
+ },
+ "part.break_open": {
+  "sounds": [
+   "zbs:part/break_open_0",
+   "zbs:part/break_open_1",
+   "zbs:part/break_open_2"
+  ]
+ },
+ "part.break_close": {
+  "sounds": [
+   "zbs:part/break_close_0",
+   "zbs:part/break_close_1",
+   "zbs:part/break_close_2"
+  ]
+ },
+ "part.powder": {
+  "sounds": [
+   "zbs:part/powder_0",
+   "zbs:part/powder_1",
+   "zbs:part/powder_2"
+  ]
+ },
+ "part.ram": {
+  "sounds": [
+   "zbs:part/ram_0",
+   "zbs:part/ram_1",
+   "zbs:part/ram_2"
+  ]
+ },
+ "part.cock": {
+  "sounds": [
+   "zbs:part/cock_0",
+   "zbs:part/cock_1",
+   "zbs:part/cock_2"
+  ]
+ },
+ "part.stuff": {
+  "sounds": [
+   "zbs:part/stuff_0",
+   "zbs:part/stuff_1",
+   "zbs:part/stuff_2"
+  ]
+ },
+ "part.snap": {
+  "sounds": [
+   "zbs:part/snap_0",
+   "zbs:part/snap_1",
+   "zbs:part/snap_2"
+  ]
+ },
+ "part.casing": {
+  "sounds": [
+   "zbs:part/casing_0",
+   "zbs:part/casing_1",
+   "zbs:part/casing_2"
+  ]
+ },
+ "part.casing_shell": {
+  "sounds": [
+   "zbs:part/casing_shell_0",
+   "zbs:part/casing_shell_1",
+   "zbs:part/casing_shell_2"
+  ]
+ },
+ "part.last": {
+  "sounds": [
+   "zbs:part/last_0",
+   "zbs:part/last_1",
+   "zbs:part/last_2"
+  ]
+ },
+ "part.dry": {
+  "sounds": [
+   "zbs:part/dry_0",
+   "zbs:part/dry_1",
+   "zbs:part/dry_2"
+  ]
+ },
+ "part.gear": {
+  "sounds": [
+   "zbs:part/gear_0",
+   "zbs:part/gear_1",
+   "zbs:part/gear_2"
+  ]
+ },
+ "part.hit": {
+  "sounds": [
+   "zbs:part/hit_0",
+   "zbs:part/hit_1",
+   "zbs:part/hit_2"
+  ]
+ },
+ "part.head": {
+  "sounds": [
+   "zbs:part/head_0",
+   "zbs:part/head_1",
+   "zbs:part/head_2"
+  ]
+ },
+ "part.kill": {
+  "sounds": [
+   "zbs:part/kill_0",
+   "zbs:part/kill_1",
+   "zbs:part/kill_2"
+  ]
+ },
+ "part.ricochet": {
+  "sounds": [
+   "zbs:part/ricochet_0",
+   "zbs:part/ricochet_1",
+   "zbs:part/ricochet_2"
+  ]
+ },
+ "part.toss": {
+  "sounds": [
+   "zbs:part/toss_0",
+   "zbs:part/toss_1",
+   "zbs:part/toss_2"
+  ]
+ },
+ "part.clank": {
+  "sounds": [
+   "zbs:part/clank_0",
+   "zbs:part/clank_1",
+   "zbs:part/clank_2"
+  ]
+ },
+ "part.squish": {
+  "sounds": [
+   "zbs:part/squish_0",
+   "zbs:part/squish_1",
+   "zbs:part/squish_2"
+  ]
+ },
+ "part.pop": {
+  "sounds": [
+   "zbs:part/pop_0",
+   "zbs:part/pop_1",
+   "zbs:part/pop_2"
+  ]
+ },
+ "part.explosion": {
+  "sounds": [
+   "zbs:part/explosion_0",
+   "zbs:part/explosion_1",
+   "zbs:part/explosion_2"
+  ]
+ },
+ "fx.dash": {
+  "sounds": [
+   "zbs:fx/dash_0",
+   "zbs:fx/dash_1",
+   "zbs:fx/dash_2"
+  ]
+ },
+ "fx.jump": {
+  "sounds": [
+   "zbs:fx/jump_0",
+   "zbs:fx/jump_1",
+   "zbs:fx/jump_2"
+  ]
+ },
+ "fx.kick": {
+  "sounds": [
+   "zbs:fx/kick_0",
+   "zbs:fx/kick_1",
+   "zbs:fx/kick_2"
+  ]
+ },
+ "fx.deny": {
+  "sounds": [
+   "zbs:fx/deny_0",
+   "zbs:fx/deny_1",
+   "zbs:fx/deny_2"
+  ]
+ },
+ "fx.barricade": {
+  "sounds": [
+   "zbs:fx/barricade_0",
+   "zbs:fx/barricade_1",
+   "zbs:fx/barricade_2"
+  ]
+ },
+ "fx.pad_set": {
+  "sounds": [
+   "zbs:fx/pad_set_0",
+   "zbs:fx/pad_set_1",
+   "zbs:fx/pad_set_2"
+  ]
+ },
+ "fx.pad": {
+  "sounds": [
+   "zbs:fx/pad_0",
+   "zbs:fx/pad_1",
+   "zbs:fx/pad_2"
+  ]
+ },
+ "fx.smoke": {
+  "sounds": [
+   "zbs:fx/smoke_0",
+   "zbs:fx/smoke_1",
+   "zbs:fx/smoke_2"
+  ]
+ },
+ "fx.bang": {
+  "sounds": [
+   "zbs:fx/bang_0",
+   "zbs:fx/bang_1",
+   "zbs:fx/bang_2"
+  ]
+ },
+ "fx.ringing": {
+  "sounds": [
+   "zbs:fx/ringing_0",
+   "zbs:fx/ringing_1",
+   "zbs:fx/ringing_2"
+  ]
+ },
+ "fx.confetti": {
+  "sounds": [
+   "zbs:fx/confetti_0",
+   "zbs:fx/confetti_1",
+   "zbs:fx/confetti_2"
+  ]
+ },
+ "fx.decoy": {
+  "sounds": [
+   "zbs:fx/decoy_0",
+   "zbs:fx/decoy_1",
+   "zbs:fx/decoy_2"
+  ]
+ },
+ "fx.radar": {
+  "sounds": [
+   "zbs:fx/radar_0",
+   "zbs:fx/radar_1",
+   "zbs:fx/radar_2"
+  ]
+ },
+ "fx.cloak": {
+  "sounds": [
+   "zbs:fx/cloak_0",
+   "zbs:fx/cloak_1",
+   "zbs:fx/cloak_2"
+  ]
+ },
+ "fx.slam": {
+  "sounds": [
+   "zbs:fx/slam_0",
+   "zbs:fx/slam_1",
+   "zbs:fx/slam_2"
+  ]
+ },
+ "fx.mirror": {
+  "sounds": [
+   "zbs:fx/mirror_0",
+   "zbs:fx/mirror_1",
+   "zbs:fx/mirror_2"
+  ]
+ },
+ "fx.arc": {
+  "sounds": [
+   "zbs:fx/arc_0",
+   "zbs:fx/arc_1",
+   "zbs:fx/arc_2"
+  ]
+ },
+ "fx.shock": {
+  "sounds": [
+   "zbs:fx/shock_0",
+   "zbs:fx/shock_1",
+   "zbs:fx/shock_2"
+  ]
+ },
+ "fx.lift": {
+  "sounds": [
+   "zbs:fx/lift_0",
+   "zbs:fx/lift_1",
+   "zbs:fx/lift_2"
+  ]
+ },
+ "fx.flag": {
+  "sounds": [
+   "zbs:fx/flag_0",
+   "zbs:fx/flag_1",
+   "zbs:fx/flag_2"
+  ]
+ },
+ "fx.revive": {
+  "sounds": [
+   "zbs:fx/revive_0",
+   "zbs:fx/revive_1",
+   "zbs:fx/revive_2"
+  ]
+ },
+ "fx.avenge": {
+  "sounds": [
+   "zbs:fx/avenge_0",
+   "zbs:fx/avenge_1",
+   "zbs:fx/avenge_2"
+  ]
+ },
+ "fx.heart": {
+  "sounds": [
+   "zbs:fx/heart_0",
+   "zbs:fx/heart_1",
+   "zbs:fx/heart_2"
+  ]
+ },
+ "fx.hurt": {
+  "sounds": [
+   "zbs:fx/hurt_0",
+   "zbs:fx/hurt_1",
+   "zbs:fx/hurt_2"
+  ]
+ },
+ "fx.fall": {
+  "sounds": [
+   "zbs:fx/fall_0",
+   "zbs:fx/fall_1",
+   "zbs:fx/fall_2"
+  ]
+ },
+ "fx.land": {
+  "sounds": [
+   "zbs:fx/land_0",
+   "zbs:fx/land_1",
+   "zbs:fx/land_2"
+  ]
+ },
+ "fx.click": {
+  "sounds": [
+   "zbs:fx/click_0",
+   "zbs:fx/click_1",
+   "zbs:fx/click_2"
+  ]
+ },
+ "fx.cards": {
+  "sounds": [
+   "zbs:fx/cards_0",
+   "zbs:fx/cards_1",
+   "zbs:fx/cards_2"
+  ]
+ },
+ "fx.pick": {
+  "sounds": [
+   "zbs:fx/pick_0",
+   "zbs:fx/pick_1",
+   "zbs:fx/pick_2"
+  ]
+ },
+ "fx.tick": {
+  "sounds": [
+   "zbs:fx/tick_0",
+   "zbs:fx/tick_1",
+   "zbs:fx/tick_2"
+  ]
+ },
+ "fx.start": {
+  "sounds": [
+   "zbs:fx/start_0",
+   "zbs:fx/start_1",
+   "zbs:fx/start_2"
+  ]
+ },
+ "fx.alarm": {
+  "sounds": [
+   "zbs:fx/alarm_0",
+   "zbs:fx/alarm_1",
+   "zbs:fx/alarm_2"
+  ]
+ },
+ "fx.win": {
+  "sounds": [
+   "zbs:fx/win_0",
+   "zbs:fx/win_1",
+   "zbs:fx/win_2"
+  ]
+ },
+ "fx.lose": {
+  "sounds": [
+   "zbs:fx/lose_0",
+   "zbs:fx/lose_1",
+   "zbs:fx/lose_2"
+  ]
+ },
+ "fx.hum": {
+  "sounds": [
+   "zbs:fx/hum_0",
+   "zbs:fx/hum_1",
+   "zbs:fx/hum_2"
+  ]
+ },
+ "step.stone": {
+  "sounds": [
+   "zbs:step/stone_0",
+   "zbs:step/stone_1",
+   "zbs:step/stone_2"
+  ]
+ },
+ "step.metal": {
+  "sounds": [
+   "zbs:step/metal_0",
+   "zbs:step/metal_1",
+   "zbs:step/metal_2"
+  ]
+ },
+ "step.wood": {
+  "sounds": [
+   "zbs:step/wood_0",
+   "zbs:step/wood_1",
+   "zbs:step/wood_2"
+  ]
+ },
+ "step.glass": {
+  "sounds": [
+   "zbs:step/glass_0",
+   "zbs:step/glass_1",
+   "zbs:step/glass_2"
+  ]
+ },
+ "step.grit": {
+  "sounds": [
+   "zbs:step/grit_0",
+   "zbs:step/grit_1",
+   "zbs:step/grit_2"
+  ]
+ },
+ "step.cloth": {
+  "sounds": [
+   "zbs:step/cloth_0",
+   "zbs:step/cloth_1",
+   "zbs:step/cloth_2"
+  ]
+ },
+ "impact.stone": {
+  "sounds": [
+   "zbs:impact/stone_0",
+   "zbs:impact/stone_1",
+   "zbs:impact/stone_2"
+  ]
+ },
+ "impact.metal": {
+  "sounds": [
+   "zbs:impact/metal_0",
+   "zbs:impact/metal_1",
+   "zbs:impact/metal_2"
+  ]
+ },
+ "impact.wood": {
+  "sounds": [
+   "zbs:impact/wood_0",
+   "zbs:impact/wood_1",
+   "zbs:impact/wood_2"
+  ]
+ },
+ "impact.glass": {
+  "sounds": [
+   "zbs:impact/glass_0",
+   "zbs:impact/glass_1",
+   "zbs:impact/glass_2"
+  ]
+ },
+ "impact.grit": {
+  "sounds": [
+   "zbs:impact/grit_0",
+   "zbs:impact/grit_1",
+   "zbs:impact/grit_2"
+  ]
+ },
+ "impact.cloth": {
+  "sounds": [
+   "zbs:impact/cloth_0",
+   "zbs:impact/cloth_1",
+   "zbs:impact/cloth_2"
+  ]
+ }
+}

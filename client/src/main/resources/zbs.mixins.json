@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "zbs.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["AvatarMixin", "CameraMixin", "CamouflageMixin", "FieldOfViewMixin", "HandMixin", "HeldGunMixin", "HudMixin",
+             "HumanoidModelMixin", "ItemFeatureMixin",
+             "MinecraftMixin", "MouseHandlerMixin", "MusicMixin", "TabListMixin", "ToastMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,132 @@
+# 증강 31종. effect의 {이름}은 values의 수치로 바뀐다.
+# {a%} 백분율, {+a%} 1을 넘는 만큼, {-a%} 1에서 모자라는 만큼.
+
+# ── 탄환
+ricochet:
+  name: 도탄
+  effect: 단단한 벽에 한 번 튕기고, 튕긴 탄은 {damage}배로 아프다
+  values: { damage: 1.4 }
+last-round:
+  name: 막탄 폭주
+  effect: 탄창의 마지막 한 발이 {damage}배로 터진다
+  values: { damage: 2.5 }
+slow-round:
+  name: 슬로우 탄
+  effect: 맞은 적이 {seconds}초 동안 느려진다
+  values: { seconds: 1.2, slow: 0.45 }
+twin-shot:
+  name: 쌍발 개조
+  effect: 한 번에 두 발씩 나간다. 한 발 위력은 {damage%}
+  values: { damage: 0.7, recoil: 1.2, spread: 0.9 }
+pierce:
+  name: 관통탄
+  effect: 한 칸 두께 벽을 뚫고 절반의 피해를 준다
+  values: { thickness: 1.0, damage: 0.5 }
+explosive:
+  name: 폭발 탄두
+  effect: 세 발마다 맞은 자리가 폭발해 밀어낸다
+  values: { every: 3, radius: 2.6, damage: 22, knockback: 0.7 }
+chain:
+  name: 체인 라이트닝
+  effect: 맞은 적에게서 {range}칸 안의 다른 적에게 전기가 옮는다
+  values: { range: 5, damage: 0.6 }
+gravity-round:
+  name: 중력 탄두
+  effect: 맞은 적을 {seconds}초 동안 허공에 띄운다
+  values: { seconds: 1.5, cooldown: 4 }
+homing:
+  name: 자동 유도
+  effect: 조준이 조금 빗나가도 {cooldown}초마다 한 발은 따라가 맞는다
+  values: { degrees: 6, cooldown: 3 }
+recoil-master:
+  name: 리코일 마스터
+  effect: 앉아서 쏘면 반동이 거의 없다
+  values: { recoil: 0.06 }
+
+# ── 기동과 지형
+double-jump:
+  name: 2단 점프
+  effect: 공중에서 한 번 더 뛴다
+  values: { power: 0.52 }
+dash:
+  name: 전술 대시
+  effect: 바라보는 쪽으로 미끄러지듯 튀어 나간다
+  values: { power: 1.25, cooldown: 5 }
+barricade:
+  name: 간이 엄폐물
+  effect: 눈앞에 강철 벽을 세운다. 라운드마다 {uses}번
+  values: { uses: 2 }
+low-gravity:
+  name: 저중력
+  effect: 훨씬 높이 뛰고 천천히 떨어진다
+  values: { jump: 2.2, gravity: 0.45 }
+jump-pad:
+  name: 점프 패드
+  effect: 누구든 밟으면 높이 튀는 판을 놓는다
+  values: { uses: 1, power: 1.15 }
+wall-kick:
+  name: 벽 타기
+  effect: 벽에 붙어 점프하면 벽을 차고 오른다
+  values: { power: 0.55 }
+revive-flag:
+  name: 부활 깃발
+  effect: 죽으면 {seconds}초 뒤 그 자리에서 체력 {health%}로 한 번 살아난다
+  values: { seconds: 3, health: 0.4 }
+small:
+  name: 소형화
+  effect: 몸이 {-scale%} 작아지고 빨라진다. 최대 체력은 {-health%} 준다
+  values: { scale: 0.8, speed: 1.15, health: 0.88 }
+
+# ── 위험과 심리전
+glass-cannon:
+  name: 유리 대포
+  effect: 피해 {damage}배, 최대 체력 {-health%} 감소
+  values: { damage: 1.6, health: 0.65 }
+vampire:
+  name: 흡혈 탄
+  effect: 준 피해의 {heal%}만큼 체력을 되찾는다
+  values: { heal: 0.25 }
+avenger:
+  name: 복수자
+  effect: 팀원이 죽으면 바로 장전되고 {seconds}초 동안 빠르게 쏜다
+  values: { seconds: 6, rate: 1.4 }
+smoke:
+  name: 연막탄
+  effect: 시야를 막는 연막을 던진다. 라운드마다 {uses}개
+  values: { uses: 1, seconds: 9, radius: 3.6 }
+flashbang:
+  name: 섬광탄
+  effect: 벽에 튕기는 섬광탄을 던진다. 라운드마다 {uses}개
+  values: { uses: 1, fuse: 1.4, range: 22 }
+decoy:
+  name: 가짜 분신
+  effect: 똑바로 달리는 분신을 보낸다. 쏜 적의 위치가 드러난다
+  values: { uses: 2, seconds: 7, reveal: 3 }
+radar:
+  name: 레이더 핑
+  effect: "{every}초마다 모든 적의 윤곽이 잠깐 보인다"
+  values: { every: 5, seconds: 0.6 }
+camouflage:
+  name: 은신 위장
+  effect: "{still}초 동안 가만히 있으면 거의 보이지 않는다"
+  values: { still: 1.5 }
+dice:
+  name: 도박사의 주사위
+  effect: 라운드마다 프리즘 증강 하나를 무작위로 빌린다
+  values: { }
+mirror:
+  name: 거울 방패
+  effect: 라운드마다 처음 맞는 한 발을 쏜 사람에게 돌려준다
+  values: { }
+fast-reload:
+  name: 고속 장전
+  effect: 장전이 {-reload%} 빨라지고 탄창이 {+magazine%} 커진다
+  values: { reload: 0.6, magazine: 1.35 }
+reaper:
+  name: 사신
+  effect: 적을 잡으면 탄창이 차고 체력을 되찾으며 {seconds}초 동안 질주한다
+  values: { heal: 0.4, seconds: 3, speed: 1.6 }
+fun-god:
+  name: 예능의 신
+  effect: 장난감 총이 최강이 된다. 다른 총은 약해진다
+  values: { normal-damage: 0.8, normal-reload: 1.15 }

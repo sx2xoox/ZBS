@@ -1,0 +1,10 @@
+hash-format = "sha256"
+
+[[files]]
+file = "mods/fabric-api.pw.toml"
+hash = "439deed16566f9afb1d941b43fa03e3ce7eb42aafb60329f4a926fadd51d4f27"
+metafile = true
+
+[[files]]
+file = "mods/zbs-client.jar"
+hash = "fc2b89e1553e8ffbef0428159f803780c6687f498ade486a0464eaa74b277074"

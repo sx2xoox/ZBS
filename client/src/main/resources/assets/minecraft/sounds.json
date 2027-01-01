@@ -1,0 +1,4272 @@
+{
+ "block.amethyst_block.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/glass_0"
+   },
+   {
+    "name": "zbs:step/glass_1"
+   },
+   {
+    "name": "zbs:step/glass_2"
+   }
+  ]
+ },
+ "block.amethyst_block.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/glass_0"
+   },
+   {
+    "name": "zbs:step/glass_1"
+   },
+   {
+    "name": "zbs:step/glass_2"
+   }
+  ]
+ },
+ "block.amethyst_block.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/glass_0"
+   },
+   {
+    "name": "zbs:impact/glass_1"
+   },
+   {
+    "name": "zbs:impact/glass_2"
+   }
+  ]
+ },
+ "block.amethyst_cluster.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/glass_0"
+   },
+   {
+    "name": "zbs:step/glass_1"
+   },
+   {
+    "name": "zbs:step/glass_2"
+   }
+  ]
+ },
+ "block.amethyst_cluster.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/glass_0"
+   },
+   {
+    "name": "zbs:step/glass_1"
+   },
+   {
+    "name": "zbs:step/glass_2"
+   }
+  ]
+ },
+ "block.amethyst_cluster.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/glass_0"
+   },
+   {
+    "name": "zbs:impact/glass_1"
+   },
+   {
+    "name": "zbs:impact/glass_2"
+   }
+  ]
+ },
+ "block.ancient_debris.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.ancient_debris.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.ancient_debris.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.anvil.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.anvil.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.anvil.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/metal_0"
+   },
+   {
+    "name": "zbs:impact/metal_1"
+   },
+   {
+    "name": "zbs:impact/metal_2"
+   }
+  ]
+ },
+ "block.azalea.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.azalea.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.azalea.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.azalea_leaves.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.azalea_leaves.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.azalea_leaves.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.bamboo.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.bamboo.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.bamboo.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.bamboo_wood.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.bamboo_wood.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.bamboo_wood.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.bamboo_wood_hanging_sign.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.bamboo_wood_hanging_sign.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.bamboo_wood_hanging_sign.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.basalt.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.basalt.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.basalt.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.big_dripleaf.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.big_dripleaf.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.big_dripleaf.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.bone_block.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.bone_block.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.bone_block.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.calcite.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.calcite.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.calcite.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.candle.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/glass_0"
+   },
+   {
+    "name": "zbs:step/glass_1"
+   },
+   {
+    "name": "zbs:step/glass_2"
+   }
+  ]
+ },
+ "block.candle.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/glass_0"
+   },
+   {
+    "name": "zbs:step/glass_1"
+   },
+   {
+    "name": "zbs:step/glass_2"
+   }
+  ]
+ },
+ "block.candle.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/glass_0"
+   },
+   {
+    "name": "zbs:impact/glass_1"
+   },
+   {
+    "name": "zbs:impact/glass_2"
+   }
+  ]
+ },
+ "block.cave_vines.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.cave_vines.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.cave_vines.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.chain.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.chain.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.chain.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/metal_0"
+   },
+   {
+    "name": "zbs:impact/metal_1"
+   },
+   {
+    "name": "zbs:impact/metal_2"
+   }
+  ]
+ },
+ "block.cherry_leaves.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.cherry_leaves.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.cherry_leaves.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.cherry_sapling.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.cherry_sapling.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.cherry_sapling.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.cherry_wood.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.cherry_wood.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.cherry_wood.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.cherry_wood_hanging_sign.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.cherry_wood_hanging_sign.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.cherry_wood_hanging_sign.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.chiseled_bookshelf.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.chiseled_bookshelf.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.chiseled_bookshelf.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.cobweb.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.cobweb.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.cobweb.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.copper.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.copper.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.copper.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/metal_0"
+   },
+   {
+    "name": "zbs:impact/metal_1"
+   },
+   {
+    "name": "zbs:impact/metal_2"
+   }
+  ]
+ },
+ "block.copper_bulb.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.copper_bulb.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.copper_bulb.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/metal_0"
+   },
+   {
+    "name": "zbs:impact/metal_1"
+   },
+   {
+    "name": "zbs:impact/metal_2"
+   }
+  ]
+ },
+ "block.copper_grate.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.copper_grate.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.copper_grate.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/metal_0"
+   },
+   {
+    "name": "zbs:impact/metal_1"
+   },
+   {
+    "name": "zbs:impact/metal_2"
+   }
+  ]
+ },
+ "block.coral_block.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.coral_block.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.coral_block.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.creaking_heart.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.creaking_heart.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.creaking_heart.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.decorated_pot.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/glass_0"
+   },
+   {
+    "name": "zbs:step/glass_1"
+   },
+   {
+    "name": "zbs:step/glass_2"
+   }
+  ]
+ },
+ "block.decorated_pot.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/glass_0"
+   },
+   {
+    "name": "zbs:step/glass_1"
+   },
+   {
+    "name": "zbs:step/glass_2"
+   }
+  ]
+ },
+ "block.decorated_pot.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/glass_0"
+   },
+   {
+    "name": "zbs:impact/glass_1"
+   },
+   {
+    "name": "zbs:impact/glass_2"
+   }
+  ]
+ },
+ "block.deepslate.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.deepslate.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.deepslate.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.deepslate_bricks.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.deepslate_bricks.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.deepslate_bricks.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.deepslate_tiles.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.deepslate_tiles.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.deepslate_tiles.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.dripstone_block.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.dripstone_block.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.dripstone_block.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.flowering_azalea.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.flowering_azalea.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.flowering_azalea.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.froglight.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/glass_0"
+   },
+   {
+    "name": "zbs:step/glass_1"
+   },
+   {
+    "name": "zbs:step/glass_2"
+   }
+  ]
+ },
+ "block.froglight.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/glass_0"
+   },
+   {
+    "name": "zbs:step/glass_1"
+   },
+   {
+    "name": "zbs:step/glass_2"
+   }
+  ]
+ },
+ "block.froglight.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/glass_0"
+   },
+   {
+    "name": "zbs:impact/glass_1"
+   },
+   {
+    "name": "zbs:impact/glass_2"
+   }
+  ]
+ },
+ "block.fungus.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.fungus.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.fungus.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.gilded_blackstone.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.gilded_blackstone.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.gilded_blackstone.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.glass.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/glass_0"
+   },
+   {
+    "name": "zbs:step/glass_1"
+   },
+   {
+    "name": "zbs:step/glass_2"
+   }
+  ]
+ },
+ "block.glass.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/glass_0"
+   },
+   {
+    "name": "zbs:step/glass_1"
+   },
+   {
+    "name": "zbs:step/glass_2"
+   }
+  ]
+ },
+ "block.glass.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/glass_0"
+   },
+   {
+    "name": "zbs:impact/glass_1"
+   },
+   {
+    "name": "zbs:impact/glass_2"
+   }
+  ]
+ },
+ "block.grass.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.grass.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.grass.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.gravel.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.gravel.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.gravel.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.hanging_roots.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.hanging_roots.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.hanging_roots.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.hanging_sign.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.hanging_sign.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.hanging_sign.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.heavy_core.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.heavy_core.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.heavy_core.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/metal_0"
+   },
+   {
+    "name": "zbs:impact/metal_1"
+   },
+   {
+    "name": "zbs:impact/metal_2"
+   }
+  ]
+ },
+ "block.honey_block.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.honey_block.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.honey_block.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.iron.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.iron.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.iron.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/metal_0"
+   },
+   {
+    "name": "zbs:impact/metal_1"
+   },
+   {
+    "name": "zbs:impact/metal_2"
+   }
+  ]
+ },
+ "block.ladder.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.ladder.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.ladder.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.lantern.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.lantern.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.lantern.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/metal_0"
+   },
+   {
+    "name": "zbs:impact/metal_1"
+   },
+   {
+    "name": "zbs:impact/metal_2"
+   }
+  ]
+ },
+ "block.leaf_litter.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.leaf_litter.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.leaf_litter.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.lodestone.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.lodestone.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.lodestone.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/metal_0"
+   },
+   {
+    "name": "zbs:impact/metal_1"
+   },
+   {
+    "name": "zbs:impact/metal_2"
+   }
+  ]
+ },
+ "block.mangrove_roots.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.mangrove_roots.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.mangrove_roots.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.metal.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.metal.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.metal.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/metal_0"
+   },
+   {
+    "name": "zbs:impact/metal_1"
+   },
+   {
+    "name": "zbs:impact/metal_2"
+   }
+  ]
+ },
+ "block.moss.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.moss.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.moss.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.moss_carpet.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.moss_carpet.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.moss_carpet.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.mud.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.mud.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.mud.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.mud_bricks.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.mud_bricks.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.mud_bricks.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.muddy_mangrove_roots.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.muddy_mangrove_roots.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.muddy_mangrove_roots.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.nether_bricks.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.nether_bricks.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.nether_bricks.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.nether_gold_ore.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.nether_gold_ore.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.nether_gold_ore.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.nether_ore.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.nether_ore.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.nether_ore.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.nether_sprouts.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.nether_sprouts.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.nether_sprouts.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.nether_wood.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.nether_wood.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.nether_wood.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.nether_wood_hanging_sign.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.nether_wood_hanging_sign.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.nether_wood_hanging_sign.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.netherite_block.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.netherite_block.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.netherite_block.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/metal_0"
+   },
+   {
+    "name": "zbs:impact/metal_1"
+   },
+   {
+    "name": "zbs:impact/metal_2"
+   }
+  ]
+ },
+ "block.netherrack.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.netherrack.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.netherrack.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.nylium.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.nylium.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.nylium.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.packed_mud.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.packed_mud.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.packed_mud.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.pink_petals.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.pink_petals.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.pink_petals.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.pointed_dripstone.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.pointed_dripstone.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.pointed_dripstone.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.polished_deepslate.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.polished_deepslate.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.polished_deepslate.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.polished_tuff.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.polished_tuff.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.polished_tuff.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.powder_snow.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.powder_snow.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.powder_snow.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.resin.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.resin.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.resin.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.resin_bricks.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.resin_bricks.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.resin_bricks.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.rooted_dirt.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.rooted_dirt.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.rooted_dirt.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.roots.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.roots.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.roots.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.sand.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.sand.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.sand.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.scaffolding.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.scaffolding.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.scaffolding.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.sculk.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.sculk.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.sculk.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.shelf.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.shelf.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.shelf.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.shroomlight.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.shroomlight.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.shroomlight.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.slime_block.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.slime_block.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.slime_block.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.small_dripleaf.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.small_dripleaf.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.small_dripleaf.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.snow.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.snow.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.snow.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.soul_sand.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.soul_sand.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.soul_sand.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.soul_soil.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.soul_soil.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.soul_soil.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.spawner.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.spawner.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.spawner.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/metal_0"
+   },
+   {
+    "name": "zbs:impact/metal_1"
+   },
+   {
+    "name": "zbs:impact/metal_2"
+   }
+  ]
+ },
+ "block.sponge.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.sponge.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.sponge.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.spore_blossom.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.spore_blossom.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.spore_blossom.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.stem.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.stem.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.stem.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.stone.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.stone.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.stone.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.suspicious_gravel.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.suspicious_gravel.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.suspicious_gravel.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.suspicious_sand.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.suspicious_sand.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.suspicious_sand.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.trial_spawner.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.trial_spawner.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.trial_spawner.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/metal_0"
+   },
+   {
+    "name": "zbs:impact/metal_1"
+   },
+   {
+    "name": "zbs:impact/metal_2"
+   }
+  ]
+ },
+ "block.tuff.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.tuff.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.tuff.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.tuff_bricks.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.tuff_bricks.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/stone_0"
+   },
+   {
+    "name": "zbs:step/stone_1"
+   },
+   {
+    "name": "zbs:step/stone_2"
+   }
+  ]
+ },
+ "block.tuff_bricks.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/stone_0"
+   },
+   {
+    "name": "zbs:impact/stone_1"
+   },
+   {
+    "name": "zbs:impact/stone_2"
+   }
+  ]
+ },
+ "block.vault.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.vault.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/metal_0"
+   },
+   {
+    "name": "zbs:step/metal_1"
+   },
+   {
+    "name": "zbs:step/metal_2"
+   }
+  ]
+ },
+ "block.vault.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/metal_0"
+   },
+   {
+    "name": "zbs:impact/metal_1"
+   },
+   {
+    "name": "zbs:impact/metal_2"
+   }
+  ]
+ },
+ "block.vine.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.vine.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.vine.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.wart_block.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.wart_block.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.wart_block.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "block.weeping_vines.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.weeping_vines.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.weeping_vines.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.wet_grass.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.wet_grass.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/grit_0"
+   },
+   {
+    "name": "zbs:step/grit_1"
+   },
+   {
+    "name": "zbs:step/grit_2"
+   }
+  ]
+ },
+ "block.wet_grass.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/grit_0"
+   },
+   {
+    "name": "zbs:impact/grit_1"
+   },
+   {
+    "name": "zbs:impact/grit_2"
+   }
+  ]
+ },
+ "block.wood.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.wood.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/wood_0"
+   },
+   {
+    "name": "zbs:step/wood_1"
+   },
+   {
+    "name": "zbs:step/wood_2"
+   }
+  ]
+ },
+ "block.wood.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/wood_0"
+   },
+   {
+    "name": "zbs:impact/wood_1"
+   },
+   {
+    "name": "zbs:impact/wood_2"
+   }
+  ]
+ },
+ "block.wool.step": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.wool.fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:step/cloth_0"
+   },
+   {
+    "name": "zbs:step/cloth_1"
+   },
+   {
+    "name": "zbs:step/cloth_2"
+   }
+  ]
+ },
+ "block.wool.hit": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:impact/cloth_0"
+   },
+   {
+    "name": "zbs:impact/cloth_1"
+   },
+   {
+    "name": "zbs:impact/cloth_2"
+   }
+  ]
+ },
+ "entity.player.small_fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:fx/land_0"
+   },
+   {
+    "name": "zbs:fx/land_1"
+   },
+   {
+    "name": "zbs:fx/land_2"
+   }
+  ]
+ },
+ "entity.player.big_fall": {
+  "replace": true,
+  "sounds": [
+   {
+    "name": "zbs:fx/land_0"
+   },
+   {
+    "name": "zbs:fx/land_1"
+   },
+   {
+    "name": "zbs:fx/land_2"
+   }
+  ]
+ }
+}

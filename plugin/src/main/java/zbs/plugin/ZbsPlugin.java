@@ -1,143 +1,102 @@
 package zbs.plugin;
 
+import io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent;
 import java.io.IOException;
-import java.util.logging.Level;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.Set;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
-import org.bukkit.World;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.plugin.java.JavaPlugin;
-import zbs.core.noise.NoiseBus;
-import zbs.core.zone.BoxZoneResolver;
-import zbs.core.zone.ZoneResolver;
+import zbs.plugin.arena.Arenas;
 import zbs.plugin.command.ZbsCommand;
 import zbs.plugin.config.ConfigException;
 import zbs.plugin.config.GameConfig;
-import zbs.plugin.config.Messages;
-import zbs.plugin.death.CorpseService;
-import zbs.plugin.hud.Hud;
-import zbs.plugin.item.ItemFactory;
-import zbs.plugin.loot.LootService;
-import zbs.plugin.pack.PackServer;
-import zbs.plugin.weapon.WeaponListener;
-import zbs.plugin.weapon.WeaponService;
-import zbs.plugin.world.MovementNoise;
-import zbs.plugin.world.TestTown;
-import zbs.plugin.world.WorldGuard;
-import zbs.plugin.zombie.ZombieDirector;
-import zbs.plugin.zombie.ZombieFactory;
-import zbs.plugin.zombie.ZombieListener;
+import zbs.plugin.match.Match;
+import zbs.plugin.match.Records;
+import zbs.plugin.net.ModLink;
 
-/** 각 기능을 만들어 서로 연결하고, 하나의 틱 작업으로 순서대로 돌린다. */
+/** 증강 라운드 총격전. */
 public final class ZbsPlugin extends JavaPlugin implements Listener {
 
-    private static final double PLAYER_HEAD_FRACTION = 0.25;
+    /** 접속한 뒤 모드가 답하기를 기다리는 시간(틱). */
+    private static final int MOD_WAIT = 200;
 
-    private final NoiseBus noise = new NoiseBus();
+    /** 예전에 배포한 설정 파일의 SHA-256. 기본 설정을 바꿔 배포할 때 이전 것을 더한다. */
+    private static final Set<String> SHIPPED = Set.of(
+            // 1.0.0~1.2.0, 1.3.0~1.5.0 config.yml
+            "03539530108288840850f659b25bf8cc4e9b9f3cc1d5cd6e1edaa9a2f6a13f21",
+            "478832f42cab4a770c0a9264afc0c4796628caa413cfe3fd84d1491ebaf7e5c6",
+            // 1.6.0, 1.7.0 config.yml
+            "2e34a882b10b8c431ed3eff3d2d09ecbb01cc5c75097f874062fe4adee021cd6",
+            // 1.8.0 config.yml
+            "e0e70f8b01215e706ac39c2e44bd8bc6d50d7003db0d8837157912690246c6e4",
+            // 1.9.0~1.12.0 config.yml
+            "527348ade822cb43dd2b3954ded2095c43a344ad472dee6a7f5353c9864c7843",
+            // 1.0.0, 1.1.0 weapons.yml
+            "20f3ab85ee958ad2041c027f9002ad1a51ad011b50f0f73bdf284e50d994daa4",
+            // 1.2.0 weapons.yml
+            "4fe3d00252efd6b70d15fadd90c0745f45775b5b677a953e1dbe56ec9600ffba");
+
     private GameConfig config;
-    private ZoneResolver zones;
-    private Messages messages;
-    private ItemFactory items;
-    private WeaponService weapons;
-    private ZombieFactory zombieFactory;
-    private ZombieDirector zombies;
-    private LootService loot;
-    private CorpseService corpses;
-    private Hud hud;
-    private MovementNoise movement;
-    private PackServer pack;
+    private Arenas arenas;
+    private Match match;
+    private ModLink link;
 
     @Override
     public void onEnable() {
         for (String file : GameConfig.FILES) {
-            if (!getDataFolder().toPath().resolve(file).toFile().exists()) {
-                saveResource(file, false);
+            Path saved = getDataFolder().toPath().resolve(file);
+            if (!Files.exists(saved) || untouched(saved)) {
+                saveResource(file, true);
             }
         }
         try {
-            apply(GameConfig.load(getDataFolder().toPath()));
+            config = GameConfig.load(getDataFolder().toPath());
         } catch (ConfigException e) {
             getLogger().severe("설정 오류로 시작하지 않음: " + e.getMessage());
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        messages = new Messages(config.messages());
-        items = new ItemFactory(this, this::config);
-        zombieFactory = new ZombieFactory(this);
-        zombies = new ZombieDirector(this::config, () -> zones, noise, zombieFactory);
-        weapons = new WeaponService(this, this::config, items, noise, messages, this::headFraction);
-        loot = new LootService(this, this::config, () -> zones, items);
-        corpses = new CorpseService(this, this::config, messages);
-        hud = new Hud(this::config, items, weapons, messages, noise);
-        movement = new MovementNoise(this::config, noise);
+        arenas = new Arenas();
+        link = new ModLink(this, this::config);
+        match = new Match(this, this::config, arenas, link::send,
+                new Records(getDataFolder().toPath().resolve("records.yml"), getLogger()));
+        link.listen(match::join, match::receive);
+        listen(this, link, new Guard(this::match));
+        registerCommand("zbs", "경기 관리", new ZbsCommand(this));
+        Bukkit.getScheduler().runTaskTimer(this, match::tick, 1, 1);
+    }
 
-        listen(this, new WeaponListener(weapons, items), new ZombieListener(zombieFactory), loot, corpses, movement,
-                new WorldGuard(this::config));
-        startPackServer();
-        TestTown.reopen(loot::mark);
-        ZbsCommand command = new ZbsCommand(this);
-        getCommand("zbs").setExecutor(command);
-        getCommand("zbs").setTabCompleter(command);
-        Bukkit.getScheduler().runTaskTimer(this, this::tick, 1, 1);
+    /** 예전 판이 만든 그대로인 파일. 서버 주인이 고쳤으면 건드리지 않는다. */
+    private static boolean untouched(Path file) {
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file));
+            return SHIPPED.contains(HexFormat.of().formatHex(hash));
+        } catch (IOException | NoSuchAlgorithmException e) {
+            return false;
+        }
     }
 
     @Override
     public void onDisable() {
-        if (zombies != null) {
-            zombies.removeAll();
-        }
-        if (corpses != null) {
-            corpses.save();
-        }
-        if (pack != null) {
-            pack.close();
-        }
-    }
-
-    private void tick() {
-        long now = Bukkit.getCurrentTick();
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            weapons.tick(player, now);
-            if (now % 10 == 0) {
-                movement.sample(player);
-            }
-            if (now % 2 == 0) {
-                hud.update(player, now);
-            }
-        }
-        zombies.tick(now);
-        if (now % 20 == 0) {
-            corpses.expire();
+        if (match != null) {
+            match.close();
         }
     }
 
     /** 전부 유효할 때만 교체한다. 실패하면 예외를 던지고 이전 설정을 그대로 쓴다. */
     public void reloadGameConfig() {
-        apply(GameConfig.load(getDataFolder().toPath()));
-        messages.replace(config.messages());
-        zombies.reconfigure();
-    }
-
-    private void apply(GameConfig loaded) {
-        config = loaded;
-        zones = new BoxZoneResolver(loaded.zones());
-    }
-
-    private void startPackServer() {
-        if (!config.settings().pack().enabled()) {
-            return;
-        }
-        try {
-            pack = new PackServer(this, config.settings().pack(), messages);
-            listen(pack);
-        } catch (IOException e) {
-            getLogger().log(Level.SEVERE, "리소스팩 서버를 열지 못함 (포트 " + config.settings().pack().port()
-                    + "). 총기 모델이 보이지 않음.", e);
-        }
+        config = GameConfig.load(getDataFolder().toPath());
+        match.all().forEach(fighter -> link.send(fighter.player(), link.catalog()));
     }
 
     private void listen(Listener... listeners) {
@@ -146,43 +105,37 @@ public final class ZbsPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    private double headFraction(Entity entity) {
-        String type = zombieFactory.typeOf(entity);
-        var def = type == null ? null : config.zombies().get(type);
-        return def == null ? PLAYER_HEAD_FRACTION : def.spec().headFraction();
+    @EventHandler
+    public void onSpawnLocation(AsyncPlayerSpawnLocationEvent event) {
+        event.setSpawnLocation(arenas.lobby());
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        event.joinMessage(null);
+        Player player = event.getPlayer();
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            if (player.isOnline() && match.fighter(player) == null) {
+                player.kick(Component.text("ZBS 런처로 게임을 켜야 접속할 수 있습니다."));
+            }
+        }, MOD_WAIT);
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        hud.forget(event.getPlayer());
-    }
-
-    /** 테스트 구역에서 죽으면 테스트 구역 입구에서 다시 시작한다. */
-    @EventHandler
-    public void onRespawn(PlayerRespawnEvent event) {
-        World world = event.getPlayer().getWorld();
-        if (world.getName().equals(TestTown.WORLD)) {
-            event.setRespawnLocation(world.getSpawnLocation());
-        }
+        event.quitMessage(null);
+        match.leave(event.getPlayer());
     }
 
     public GameConfig config() {
         return config;
     }
 
-    public NoiseBus noise() {
-        return noise;
+    public Arenas arenas() {
+        return arenas;
     }
 
-    public ItemFactory items() {
-        return items;
-    }
-
-    public ZombieDirector zombies() {
-        return zombies;
-    }
-
-    public LootService loot() {
-        return loot;
+    public Match match() {
+        return match;
     }
 }

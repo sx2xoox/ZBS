@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 윈도우 10/11에 들어 있는 .NET Framework로 돌아가므로 따로 깔 것이 없다. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>ZBS</AssemblyName>
+    <RootNamespace>Zbs.Launcher</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>ZBS</Product>
+    <AssemblyTitle>ZBS</AssemblyTitle>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ApplicationIcon>zbs.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DebugType>none</DebugType>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.IO.Compression" />
+    <!-- tools/build_modpack.py가 만든 인스턴스 묶음 -->
+    <EmbeddedResource Include="../build/ZBS.zip" LogicalName="instance.zip" />
+  </ItemGroup>
+
+</Project>

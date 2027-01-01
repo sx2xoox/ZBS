@@ -80,6 +80,11 @@ final class Node {
         return value;
     }
 
+    /** 초로 적은 값을 틱으로 바꾼다. */
+    int seconds(String key) {
+        return (int) Math.round(number(key) * 20);
+    }
+
     boolean flag(String key) {
         if (section.get(key) instanceof Boolean value) {
             return value;
@@ -108,6 +113,24 @@ final class Node {
 
     ConfigException error(String key, String problem) {
         return new ConfigException(at(key) + " — " + problem);
+    }
+
+    /** 덮어쓸 항목만 적은 노드를 기본값 위에 얹는다. 목록은 통째로 바뀐다. */
+    Node over(Node base) {
+        MemoryConfiguration merged = new MemoryConfiguration();
+        for (Node layer : List.of(base, this)) {
+            layer.section.getValues(true).forEach((key, value) -> {
+                if (!(value instanceof ConfigurationSection)) {
+                    merged.set(key, value);
+                }
+            });
+        }
+        return new Node(path, merged);
+    }
+
+    Node drop(String key) {
+        section.set(key, null);
+        return this;
     }
 
     private String at(String key) {

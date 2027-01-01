@@ -11,9 +11,9 @@ public final class Ballistics {
         if (distance > spec.falloffStart()) {
             double span = spec.range() - spec.falloffStart();
             double t = span <= 0 ? 1.0 : Math.min(1.0, (distance - spec.falloffStart()) / span);
-            factor = 1.0 - t * (1.0 - spec.falloffMinFactor());
+            factor = 1.0 - t * (1.0 - spec.falloffMin());
         }
-        return spec.damage() * factor * (headshot ? spec.headshotMultiplier() : 1.0);
+        return spec.damage() * factor * (headshot ? spec.headMultiplier() : 1.0);
     }
 
     /** @param headFraction 키에서 머리가 차지하는 비율 */
@@ -21,9 +21,16 @@ public final class Ballistics {
         return hitY >= feetY + height * (1.0 - headFraction);
     }
 
-    public static double spreadDegrees(WeaponSpec spec, boolean aiming, boolean moving) {
-        double base = aiming ? spec.aimSpreadDegrees() : spec.hipSpreadDegrees();
-        return moving ? base * spec.movingSpreadFactor() : base;
+    /** @param bloom 연사로 벌어진 정도. {@link Bloom} */
+    public static double spreadDegrees(WeaponSpec spec, boolean aiming, boolean moving, double bloom) {
+        double base = aiming ? spec.spreadAim() : spec.spreadHip();
+        return base * (moving ? spec.movingFactor() : 1) + bloom * (aiming ? 0.35 : 1);
+    }
+
+    /** 벽 면의 법선을 기준으로 튕긴 방향. */
+    public static double[] reflect(double x, double y, double z, double nx, double ny, double nz) {
+        double twice = 2 * (x * nx + y * ny + z * nz);
+        return new double[] {x - twice * nx, y - twice * ny, z - twice * nz};
     }
 
     /**

@@ -1,0 +1,1 @@
+{"textures":{"hole":"zbs:item/hole","particle":"zbs:item/hole"},"elements":[{"from":[0,0,8],"to":[16,16,8],"faces":{"north":{"uv":[0,0,16,16],"texture":"#hole"},"south":{"uv":[0,0,16,16],"texture":"#hole"}}}]}

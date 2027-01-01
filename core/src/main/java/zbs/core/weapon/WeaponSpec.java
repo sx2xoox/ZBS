@@ -1,48 +1,50 @@
 package zbs.core.weapon;
 
-/** 총기 하나의 순수 수치. 소리·모델 같은 표현 정보는 플러그인 쪽에서 붙인다. */
-public record WeaponSpec(
-        String id,
-        String ammoId,
-        int magazineSize,
-        FireMode fireMode,
-        int fireIntervalTicks,
-        int pellets,
-        double damage,
-        double headshotMultiplier,
-        double range,
-        double falloffStart,
-        double falloffMinFactor,
-        double hipSpreadDegrees,
-        double aimSpreadDegrees,
-        double movingSpreadFactor,
-        ReloadStyle reloadStyle,
-        int reloadTicks,
-        RecoilSpec recoil,
-        String noiseId) {
+/**
+ * 총 한 정의 수치. 피해는 체력 100 기준, 시간은 틱, 각도는 도, 거리는 블록이다.
+ *
+ * @param burst      BURST에서 한 번 당길 때 나가는 발 수. 나머지는 1
+ * @param burstGap   점사 안에서의 발 간격
+ * @param zoom       조준할 때 시야 배율
+ * @param scope      조준하면 조준경 화면을 띄운다
+ * @param quiet      소음기. 총성이 멀리 가지 않고 탄 궤적이 보이지 않는다
+ * @param smoke      하얀 화약 연기를 뿜는다
+ * @param confetti   가까이 맞으면 종이 조각이 시야를 가린다
+ * @param knockback  맞은 상대를 밀어내는 세기
+ * @param projectile 날아가는 탄. 즉시 판정이면 null
+ */
+public record WeaponSpec(String id, WeaponClass type, String name, int magazine, FireMode mode, int burst,
+                         double interval, double burstGap, int pellets, double damage, double headMultiplier,
+                         double range, double falloffStart, double falloffMin, double spreadHip, double spreadAim,
+                         double movingFactor, ReloadStyle reloadStyle, int reloadTicks, RecoilSpec recoil,
+                         double aimSlow, double zoom, boolean scope, boolean quiet, boolean smoke, boolean confetti,
+                         double knockback, Projectile projectile) {
+
+    public enum FireMode { SEMI, AUTO, BURST }
+
+    public enum ReloadStyle { MAGAZINE, SINGLE }
+
+    /**
+     * @param speed   틱당 이동 거리
+     * @param gravity 틱마다 줄어드는 상승 속도
+     * @param bounces 벽에 튕기는 횟수
+     * @param radius  터질 때 피해가 닿는 거리. 0이면 터지지 않는다
+     */
+    public record Projectile(double speed, double gravity, int bounces, double radius) {
+    }
 
     public WeaponSpec {
-        require(magazineSize > 0, id, "magazine", "1 이상");
-        require(fireIntervalTicks > 0, id, "fire-interval-ticks", "1 이상");
-        require(pellets > 0, id, "pellets", "1 이상");
-        require(damage > 0, id, "damage", "0보다 커야 함");
-        require(headshotMultiplier >= 1, id, "headshot-multiplier", "1 이상");
-        require(range > 0, id, "range", "0보다 커야 함");
-        require(falloffStart >= 0 && falloffStart <= range, id, "falloff-start", "0~range");
-        require(falloffMinFactor >= 0 && falloffMinFactor <= 1, id, "falloff-min-factor", "0~1");
-        require(hipSpreadDegrees >= 0 && aimSpreadDegrees >= 0, id, "spread", "0 이상");
-        require(movingSpreadFactor >= 1, id, "moving-spread-factor", "1 이상");
-        require(reloadTicks > 0, id, "reload.ticks", "1 이상");
-    }
-
-    private static void require(boolean ok, String id, String key, String rule) {
-        if (!ok) {
-            throw new IllegalArgumentException(id + "." + key + " 값이 잘못됨 (" + rule + ")");
+        if (magazine < 1 || pellets < 1 || burst < 1 || reloadTicks < 1) {
+            throw new IllegalArgumentException("탄창·발 수·재장전은 1 이상이어야 함");
+        }
+        if (interval < 1 || mode == FireMode.BURST && (burst < 2 || burstGap < 1)) {
+            throw new IllegalArgumentException("발사 간격은 1틱 이상, 점사는 2발 이상이어야 함");
+        }
+        if (damage < 0 || range <= 0 || falloffStart > range || falloffMin < 0 || falloffMin > 1) {
+            throw new IllegalArgumentException("피해나 사거리 값이 잘못됨");
+        }
+        if (aimSlow < 0 || aimSlow >= 1 || zoom < 1) {
+            throw new IllegalArgumentException("aim-slow는 0 이상 1 미만, zoom은 1 이상이어야 함");
         }
     }
-
-    public enum FireMode { SEMI, AUTO }
-
-    /** MAGAZINE은 한 번에 교체, SINGLE은 한 발씩 장전하며 도중에 끊고 쏠 수 있다. */
-    public enum ReloadStyle { MAGAZINE, SINGLE }
 }
