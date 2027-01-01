@@ -235,16 +235,13 @@ final class Drill {
         effects.sound(at, "zbs:fx.fall", 1, 1);
     }
 
-    /** 사람과 같은 총을 준다. 봇은 날아가는 탄을 다루지 못해, 그런 총이면 다른 것을 든다. */
-    void arm(GunDef gun, List<GunDef> all) {
-        List<GunDef> hitscan = all.stream().filter(g -> g.spec().projectile() == null).toList();
+    /** 사람과 같은 총을 준다. */
+    void arm(GunDef gun) {
         for (Foe foe : foes) {
             if (foe.bot != null) {
-                GunDef own = gun.spec().projectile() == null ? gun
-                        : hitscan.get(ThreadLocalRandom.current().nextInt(hitscan.size()));
-                foe.puppet.body().getEquipment().setItem(EquipmentSlot.HAND, items.gun(own));
-                foe.bot.arm(own);
-                foe.gun = own.id();
+                foe.puppet.body().getEquipment().setItem(EquipmentSlot.HAND, items.gun(gun));
+                foe.bot.arm(gun);
+                foe.gun = gun.id();
             }
         }
     }

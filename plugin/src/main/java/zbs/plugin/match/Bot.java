@@ -503,6 +503,9 @@ final class Bot implements Rival {
         if (enemy != null) {
             // 가슴과 목 사이를 겨눈다.
             Vector way = enemy.eye().subtract(0, 0.4, 0).toVector().subtract(eye().toVector());
+            if (gun != null && spec.projectile() != null) {
+                lead(way, spec.projectile());
+            }
             wantedYaw = Math.toDegrees(Math.atan2(-way.getX(), way.getZ()));
             wantedPitch = -Math.toDegrees(Math.atan2(way.getY(), Math.hypot(way.getX(), way.getZ())));
         } else if (path.isEmpty() && clue != null) {
@@ -510,6 +513,14 @@ final class Bot implements Rival {
         }
         yaw += Math.clamp(offset(), -TURN, TURN);
         pitch += Math.clamp(wantedPitch - pitch, -TURN, TURN);
+    }
+
+    /** 날아가는 탄은 상대가 갈 곳을, 떨어질 만큼 높여 겨눈다. */
+    private void lead(Vector way, WeaponSpec.Projectile shape) {
+        double ticks = Math.min(way.length() / shape.speed(), 40);
+        Vector moved = enemy.box(0).getCenter().subtract(enemy.box(4).getCenter()).multiply(0.25);
+        way.add(moved.setY(0).multiply(ticks));
+        way.setY(way.getY() + shape.gravity() * ticks * ticks / 2);
     }
 
     private double offset() {

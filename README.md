@@ -17,7 +17,7 @@
 ./gradlew build
 ```
 
-`plugin/build/libs/ZBS-1.13.0.jar`를 서버의 `plugins/`에 넣는다.
+`plugin/build/libs/ZBS-1.13.1.jar`를 서버의 `plugins/`에 넣는다.
 
 클라이언트 모드와 모드팩은 따로 만든다. 총 모델과 텍스처는 모드 안에 들어간다.
 

@@ -33,15 +33,17 @@ public final class Marksman {
     private final Field field;
     private final Effects effects;
     private final Combat combat;
+    private final Projectiles projectiles;
     private final Deque<Noise> noises = new ArrayDeque<>();
 
     public Marksman(Supplier<GameConfig> config, Supplier<Collection<Fighter>> fighters, Field field,
-                    Effects effects, Combat combat) {
+                    Effects effects, Combat combat, Projectiles projectiles) {
         this.config = config;
         this.fighters = fighters;
         this.field = field;
         this.effects = effects;
         this.combat = combat;
+        this.projectiles = projectiles;
     }
 
     /** 총소리. */
@@ -106,6 +108,10 @@ public final class Marksman {
         for (int i = 0; i < spec.pellets(); i++) {
             double[] d = Ballistics.deviate(aim[0], aim[1], aim[2], spread, random.nextDouble(), random.nextDouble());
             Vector way = new Vector(d[0], d[1], d[2]);
+            if (spec.projectile() != null) {
+                launch(who, eye, way, gun, spec, power);
+                continue;
+            }
             RayTraceResult wall = eye.getWorld().rayTraceBlocks(eye, way, spec.range(), FluidCollisionMode.NEVER, true);
             Vector stop = wall == null ? eye.toVector().add(way.clone().multiply(spec.range())) : wall.getHitPosition();
             Target hit = null;
@@ -132,32 +138,88 @@ public final class Marksman {
                 effects.impact(wall.getHitBlock(), wall.getHitBlockFace(), stop, config.get().rules().bulletHoles());
             }
         }
+        if (struck != null) {
+            strike(who, spec, struck, new Combat.Blow(damage, head, true, "", who), look);
+        }
+    }
+
+    private void launch(Rival who, Location eye, Vector way, GunDef gun, WeaponSpec spec, double power) {
+        WeaponSpec.Projectile shape = spec.projectile();
+        projectiles.launch(new Projectiles.Gunner() {
+            @Override
+            public Gunfire.Contact aim(Vector from, Vector direction, double reach) {
+                Gunfire.Contact best = null;
+                for (Target target : prey(who)) {
+                    BoundingBox box = target.box(0);
+                    RayTraceResult contact = box.rayTrace(from, direction,
+                            best == null ? reach : best.at().distance(from));
+                    if (contact != null) {
+                        best = new Gunfire.Contact(target, contact.getHitPosition(), box);
+                    }
+                }
+                return best;
+            }
+
+            @Override
+            public void hit(Gunfire.Contact contact, boolean head, Vector direction, double travelled) {
+                strike(who, spec, contact.target(), new Combat.Blow(Ballistics.damage(spec, 0, head) * power, head,
+                        true, "", who), direction);
+            }
+
+            @Override
+            public void finish(Location where, Target struck) {
+                if (shape.radius() > 0) {
+                    explode(who, spec, where, struck, power);
+                }
+            }
+        }, eye, way, gun, shape, shape.bounces());
+    }
+
+    /** 터지는 탄. 직접 맞은 것은 폭발 피해를 받지 않는다. */
+    private void explode(Rival who, WeaponSpec spec, Location where, Target spared, double power) {
+        double radius = spec.projectile().radius();
+        effects.burst(where, radius);
+        for (Target near : prey(who)) {
+            Vector away = near.box(0).getCenter().subtract(where.toVector());
+            double distance = Math.max(0, away.length() - 0.5);
+            if (near != spared && distance <= radius
+                    && Effects.sees(where.clone().add(0, 0.1, 0), near.eye())) {
+                double strength = 1 - 0.6 * distance / radius;
+                strike(who, spec, near, new Combat.Blow(spec.damage() * power * 0.7 * strength, false, false,
+                        spec.name(), who), away);
+            }
+        }
+    }
+
+    /** 맞은 것 하나의 피해와 증강 효과를 처리한다. */
+    private void strike(Rival who, WeaponSpec spec, Target struck, Combat.Blow blow, Vector way) {
+        boolean slows = blow.bullet() && who.augments().contains(Augment.SLOW_ROUND);
         if (struck instanceof Fighter victim) {
             double before = victim.health;
-            if (!combat.hurt(victim, null, new Combat.Blow(damage, head, true, "", who))) {
+            if (!combat.hurt(victim, null, blow)) {
                 return;
             }
             if (victim.alive) {
                 if (spec.knockback() > 0) {
-                    combat.push(victim, look, spec.knockback());
+                    combat.push(victim, way, spec.knockback());
                 }
-                if (who.augments().contains(Augment.SLOW_ROUND)) {
+                if (slows) {
                     combat.slow(victim);
                 }
-                if (who.augments().contains(Augment.GRAVITY_ROUND)) {
+                if (blow.bullet() && who.augments().contains(Augment.GRAVITY_ROUND)) {
                     combat.lift(victim);
                 }
             }
-            who.landed(Math.min(before, damage), !victim.alive);
+            who.landed(Math.min(before, blow.damage()), !victim.alive);
         } else if (struck instanceof Puppet puppet) {
-            if (!puppet.hit(null, new Puppet.Hurt(damage, head, true, who.entityId()))) {
+            if (!puppet.hit(null, new Puppet.Hurt(blow.damage(), blow.head(), blow.bullet(), who.entityId()))) {
                 return;
             }
             boolean killed = !puppet.body().isValid();
-            if (!killed && who.augments().contains(Augment.SLOW_ROUND)) {
-                puppet.slowedUntil = now + tuning().ticks(Augment.SLOW_ROUND, "seconds");
+            if (!killed && slows) {
+                puppet.slowedUntil = Bukkit.getCurrentTick() + tuning().ticks(Augment.SLOW_ROUND, "seconds");
             }
-            who.landed(puppet.decoy() ? 0 : damage, killed && !puppet.decoy());
+            who.landed(puppet.decoy() ? 0 : blow.damage(), killed && !puppet.decoy());
         }
     }
 

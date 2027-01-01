@@ -121,7 +121,7 @@ public final class Match {
         combat = new Combat(config, this::all, this::fighting, field, effects, net, this::down);
         Projectiles projectiles = new Projectiles(config, this::all, field, effects, combat);
         postures = new Postures(this::all, net);
-        marksman = new Marksman(config, this::all, field, effects, combat);
+        marksman = new Marksman(config, this::all, field, effects, combat, projectiles);
         guns = new Gunfire(config, this::all, field, effects, combat, projectiles, this::mayShoot, net);
         projectiles.connect(guns);
         abilities = new Abilities(config, this::all, field, effects, combat, projectiles, net);
@@ -520,7 +520,7 @@ public final class Match {
             abilities.refill(fighter);
         }
         if (drill != null) {
-            drill.arm(roundGun, List.copyOf(config.get().guns().values()));
+            drill.arm(roundGun);
         }
         enter(Phase.READY, rules().readyTicks(), roundGun.spec().name());
         rosterChanged = true;
@@ -892,7 +892,7 @@ public final class Match {
             roundGun = gun;
             team(null).stream().filter(f -> f.alive).forEach(f -> give(f, gun));
             if (drill != null) {
-                drill.arm(gun, List.copyOf(config.get().guns().values()));
+                drill.arm(gun);
             }
         }
     }

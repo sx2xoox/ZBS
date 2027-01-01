@@ -43,16 +43,53 @@ public final class Projectiles {
         guns = gunfire;
     }
 
+    /** 탄을 쏜 쪽. 사람과 봇은 맞힐 수 있는 상대와 맞은 뒤의 일이 다르다. */
+    interface Gunner {
+        /** 선분과 만나는 가장 가까운 표적. 없으면 null. */
+        Gunfire.Contact aim(Vector from, Vector direction, double reach);
+
+        void hit(Gunfire.Contact contact, boolean head, Vector direction, double travelled);
+
+        /** @param struck 직접 맞은 것. 벽에 부딪혔으면 null */
+        void finish(Location where, Target struck);
+    }
+
     void launch(Fighter shooter, Location eye, Vector direction, double power) {
         WeaponSpec spec = shooter.spec;
         GunDef gun = shooter.gun;
         WeaponSpec.Projectile shape = spec.projectile();
-        Location from = eye.clone().add(direction.clone().multiply(0.6)).subtract(0, 0.12, 0);
-        ItemDisplay body = body(from, gun.projectileItem(), shape.radius() > 0 ? 0.55f : 0.32f);
         // 튕기는 횟수에 도탄 증강을 더한다.
         int bounces = shape.bounces() + (shooter.has(Augment.RICOCHET) ? 1 : 0);
-        field.run(new Flight(shooter, spec, body, eye.toVector(), direction.clone().multiply(shape.speed()), shape,
-                bounces, power));
+        boolean explosive = guns.explosiveShot(shooter);
+        launch(new Gunner() {
+            @Override
+            public Gunfire.Contact aim(Vector from, Vector way, double reach) {
+                return Gunfire.nearest(fighters.get(), field, shooter, from, way, reach, 0);
+            }
+
+            @Override
+            public void hit(Gunfire.Contact contact, boolean head, Vector way, double travelled) {
+                guns.strike(shooter, contact.target(), Ballistics.damage(spec, 0, head) * power, head, way,
+                        travelled);
+            }
+
+            @Override
+            public void finish(Location where, Target struck) {
+                if (shape.radius() > 0) {
+                    combat.explode(where, shape.radius(), spec.damage() * power * 0.7, spec.knockback(), shooter,
+                            struck instanceof Fighter fighter ? fighter : null, spec.name());
+                }
+                if (explosive) {
+                    guns.explode(shooter, where);
+                }
+            }
+        }, eye, direction, gun, shape, bounces);
+    }
+
+    void launch(Gunner gunner, Location eye, Vector direction, GunDef gun, WeaponSpec.Projectile shape, int bounces) {
+        Location from = eye.clone().add(direction.clone().multiply(0.6)).subtract(0, 0.12, 0);
+        ItemDisplay body = body(from, gun.projectileItem(), shape.radius() > 0 ? 0.55f : 0.32f);
+        field.run(new Flight(gunner, body, eye.toVector(), direction.clone().multiply(shape.speed()), shape, bounces));
     }
 
     private ItemDisplay body(Location at, Material item, float scale) {
@@ -111,30 +148,24 @@ public final class Projectiles {
 
     private final class Flight implements Field.Task {
 
-        private final Fighter shooter;
-        private final WeaponSpec spec;
+        private final Gunner gunner;
         private final ItemDisplay body;
         private final World world;
         private final Vector at;
         private final Vector velocity;
         private final WeaponSpec.Projectile shape;
-        private final double power;
-        private final boolean explosive;
         private int bounces;
         private double travelled;
 
-        Flight(Fighter shooter, WeaponSpec spec, ItemDisplay body, Vector at, Vector velocity,
-               WeaponSpec.Projectile shape, int bounces, double power) {
-            this.shooter = shooter;
-            this.spec = spec;
+        Flight(Gunner gunner, ItemDisplay body, Vector at, Vector velocity, WeaponSpec.Projectile shape,
+               int bounces) {
+            this.gunner = gunner;
             this.body = body;
             this.world = body.getWorld();
             this.at = at;
             this.velocity = velocity;
             this.shape = shape;
             this.bounces = bounces;
-            this.power = power;
-            this.explosive = guns.explosiveShot(shooter);
         }
 
         @Override
@@ -147,7 +178,7 @@ public final class Projectiles {
                 RayTraceResult wall = world.rayTraceBlocks(at.toLocation(world), direction, length,
                         FluidCollisionMode.NEVER, true);
                 double reach = wall == null ? length : wall.getHitPosition().distance(at);
-                Gunfire.Contact contact = Gunfire.nearest(fighters.get(), field, shooter, at, direction, reach, 0);
+                Gunfire.Contact contact = gunner.aim(at, direction, reach);
                 if (contact != null) {
                     land(contact, direction);
                     return false;
@@ -179,24 +210,13 @@ public final class Projectiles {
             boolean head = contact.head(config.get().rules().headFraction());
             Location where = contact.at().toLocation(world);
             effects.flesh(where, head, contact.target());
-            guns.strike(shooter, contact.target(), Ballistics.damage(spec, 0, head) * power, head, direction,
-                    travelled);
-            finish(where, contact.target() instanceof Fighter fighter ? fighter : null);
+            gunner.hit(contact, head, direction, travelled);
+            gunner.finish(where, contact.target());
         }
 
         private void crash(RayTraceResult wall) {
             effects.impact(wall.getHitBlock(), wall.getHitBlockFace(), wall.getHitPosition(), 0);
-            finish(at.toLocation(world).subtract(velocity.clone().normalize().multiply(0.15)), null);
-        }
-
-        private void finish(Location where, Fighter struck) {
-            if (shape.radius() > 0) {
-                combat.explode(where, shape.radius(), spec.damage() * power * 0.7, spec.knockback(), shooter,
-                        struck, spec.name());
-            }
-            if (explosive) {
-                guns.explode(shooter, where);
-            }
+            gunner.finish(at.toLocation(world).subtract(velocity.clone().normalize().multiply(0.15)), null);
         }
 
         @Override
